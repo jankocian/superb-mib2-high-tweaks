@@ -1,0 +1,92 @@
+# Superb add-on: menu page on the unit. One extra page file; no factory page is changed.
+screen Superb Main
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "superb-mib2-high-tweaks by jankocian"
+    poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh status"
+    label   "Status (read only)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh confirm"
+    label   "Confirm: everything works (in the first start after a change)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh retry"
+    label   "Try again: give the set one more trial start"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "-- Features: restart after a change --"
+    poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh on nav"
+    label   "Phone navigation and music in the cluster: ON"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh off nav"
+    label   "Phone navigation and music in the cluster: OFF"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-on"
+    label   "CarPlay starts first: ON (needs the line above, confirmed)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-off"
+    label   "CarPlay starts first: OFF"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh on wheel"
+    label   "New steering wheel buttons: ON"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wheel"
+    label   "New steering wheel buttons: OFF"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons maps"
+    label   "NAV, PHONE, MEDIA open CarPlay: ON (needs the wheel buttons on)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons last"
+    label   "The same, but NAV shows CarPlay as it was left"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons off"
+    label   "NAV, PHONE, MEDIA open CarPlay: OFF"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu bap"
+    label   "Arrows move the cluster menu: ON (needs the wheel and phone navigation on)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu off"
+    label   "Arrows move the cluster menu: OFF"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheel-show"
+    label   "Show pressed steering wheel buttons"
+
+screen Superb_Wireless Superb
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wireless-test"
+    label   "1. Test: Bluetooth only looks (then restart, wait 2 min)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh on wireless"
+    label   "2. Wireless CarPlay: ON (restart, then Confirm)"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wireless"
+    label   "Wireless CarPlay: OFF (restart after)"
+
+screen Superb_Remove Superb
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh remove"
+    label   "Remove everything (factory files back)"

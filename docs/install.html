@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superb add-on — full installation guide</title>
+<style>
+  :root{
+    --ink:#1b1f24;--muted:#5b6672;--line:#e3e7ec;--bg:#fff;--soft:#f6f8fa;
+    --brand:#0b6b57;--brand-soft:#e7f4f0;--warn:#9a3412;--warn-soft:#fdeee2;
+    --tip:#1e4e8c;--tip-soft:#e9f1fb;--radius:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 22px 96px;counter-reset:sec}
+  header.top{border-bottom:2px solid var(--brand);padding-bottom:18px;margin-bottom:8px}
+  .kicker{color:var(--brand);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+  h1{font-size:30px;line-height:1.2;margin:.15em 0 .1em}
+  .sub{color:var(--muted);font-size:15px}
+  h2{font-size:21px;margin:2.2em 0 .5em;padding-top:.3em;border-top:1px solid var(--line);counter-increment:sec}
+  h2::before{content:counter(sec) ". ";color:var(--brand);font-variant-numeric:tabular-nums}
+  h3{font-size:16.5px;margin:1.4em 0 .3em}
+  p{margin:.5em 0}
+  a{color:var(--brand)}
+  code,.menu{font-family:var(--mono);font-size:.9em}
+  .menu{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+  ol,ul{padding-left:1.3em;margin:.5em 0}
+  li{margin:.3em 0}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:20px 0}
+  .toc ol{columns:2;column-gap:28px;margin:.3em 0}
+  @media(max-width:560px){.toc ol{columns:1}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:14px 0;background:#fff}
+  .card h3{margin-top:0}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:8px}
+  .tag.rec{background:var(--brand-soft);color:var(--brand)}
+  .tag.opt{background:#eef1f4;color:var(--muted)}
+  .tag.exp{background:var(--warn-soft);color:var(--warn)}
+  .note{border-left:4px solid var(--line);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .note.warn{border-color:#d4722c;background:var(--warn-soft)}
+  .note.tip{border-color:#4a86d6;background:var(--tip-soft)}
+  .note.safe{border-color:var(--brand);background:var(--brand-soft)}
+  .note b{display:block;margin-bottom:2px}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding:4px 0 12px 44px;margin:0}
+  .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;background:var(--brand);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+  kbd{font-family:var(--mono);font-size:.85em;background:#fff;border:1px solid #cfd6dd;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+  .flag{color:var(--warn);font-weight:600}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media print{body{font-size:12pt}.wrap{max-width:none;padding:0}.toc,.card,.note,table{break-inside:avoid}h2{break-after:avoid}a{color:var(--ink);text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">Škoda Superb III · Columbus (MIB2 High / MHI2, SKG11)</div>
+  <h1>Full installation guide</h1>
+  <p class="sub">From an older firmware, all the way to the working add-on: update to K3343, install M.I.B. and the
+    engineering menu, then the add-on. Every step, with the exact sources to double-check.</p>
+</header>
+
+<div class="note safe">
+  <b>Why this is safe to try</b>
+  The add-on changes no factory file; your originals stay on the unit and are checked byte-for-byte, every feature is
+  off until you switch it on, each switch is a self-reverting trial, and one button puts everything back. The firmware
+  update and M.I.B. steps below are standard, well-documented community procedures on MIB2 High — the real risk is a
+  power cut mid-flash, so keep the unit powered and don't interrupt it.
+</div>
+
+<div class="note warn">
+  <b>Two hidden menus — don't mix them up</b>
+  <ul style="margin:.3em 0">
+    <li><b>Red menu</b> = Service / Software-Update. Always there. Enter by holding the <kbd>MENU</kbd> hard-key ~3&nbsp;s.
+      <b>All flashing happens here</b> (the firmware <i>and</i> the M.I.B. launcher).</li>
+    <li><b>Green menu (GEM)</b> = the modding/engineering menu. Appears only after Developer Mode is on (M.I.B. turns it on).
+      Enter by holding <kbd>MENU</kbd> ~20&nbsp;s → <b>Testmode</b> → <b>Green menu</b>. The <span class="menu">==&gt;&gt;m.i.b&lt;&lt;==</span>
+      entry and this add-on's <span class="menu">Superb</span> pages live here.</li>
+  </ul>
+  (On Audi the Red-menu combo is <kbd>NAV/MAP</kbd>+<kbd>MEDIA</kbd> — not relevant for your Škoda, noted only.)
+</div>
+
+<div class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#need">What you need</a></li>
+    <li><a href="#fw">Update the firmware to K3343</a></li>
+    <li><a href="#mib">Install M.I.B. &amp; the engineering menu</a></li>
+    <li><a href="#card">Prepare the add-on card (SD or USB)</a></li>
+    <li><a href="#install">Install the add-on</a></li>
+    <li><a href="#trial">How trial &amp; Confirm work</a></li>
+    <li><a href="#features">Switch on the features</a></li>
+    <li><a href="#trouble">If something goes wrong</a></li>
+    <li><a href="#remove">Remove everything</a></li>
+    <li><a href="#carplay">Tip: snappier CarPlay</a></li>
+    <li><a href="#resources">Resources &amp; links</a></li>
+  </ol>
+</div>
+
+<h2 id="need">What you need</h2>
+<ul>
+  <li>Your Superb III with Columbus / MIB2 High, working normally (radio, factory nav, phone, camera, wired CarPlay).</li>
+  <li>A charger or the engine running — <b>power must stay on</b> through the firmware and M.I.B. steps.</li>
+  <li>A <b>full-size SD card</b> (not microSD), freshly <b>FAT32</b>: ≥8&nbsp;GB for the firmware, ≥4&nbsp;GB for M.I.B.
+    A FAT32 USB stick also works for the firmware and for the add-on.</li>
+  <li>For later: a second FAT32 SD/USB for the add-on card.</li>
+</ul>
+<div class="note tip"><b>Keep a recovery SD</b> Before flashing, keep a copy of a known-good MIB2 High image on a spare
+  card. If an update ever goes wrong you re-flash it (see <a href="#trouble">troubleshooting</a>).</div>
+
+<h2 id="fw">Update the firmware to K3343</h2>
+<p>Your add-on is built only for <code>MHI2_ER_SKG11_K3343</code> (MU1433) — the newest and <b>last</b> MIB2 High build.
+  Our records put your car on an older train (<code>P3260</code> / MU0702), so you update up to K3343 first. This is a
+  normal forward update (you can only go up a series); it does <b>not</b> close the door on the add-on — K3343 is exactly
+  what the add-on is proven on. (The “signature-locked, newest firmware needed” horror stories are about MIB2
+  <i>Standard</i> / Discover Media, not your MIB2 High.)</p>
+
+<div class="note tip"><b>Firmware vs. the add-on — three separate layers</b>
+  <ol style="margin:.3em 0">
+    <li><b>Firmware (K3343)</b> — the car's own stock software. Updated once, separately (this section). The add-on never
+      reflashes it and doesn't carry it.</li>
+    <li><b>M.I.B. root</b> — makes the unit writable and adds the green menu. This is the one firmware-level change, and
+      M.I.B. does it (next section), not the add-on.</li>
+    <li><b>The add-on</b> — ~2&nbsp;MB of extra files beside the factory software, plus <b>one small, reversible edit to the
+      start script</b> so our code loads in front of the factory code for the features you turn on. Factory programs are
+      untouched; Remove restores the start script (checksum-verified).</li>
+  </ol>
+  So a unit already on K3343 and rooted needs <b>only the add-on card</b> — not the firmware image. The firmware is needed
+  only to get a unit onto K3343 in the first place.</div>
+
+<ol class="steps">
+  <li><b>Check your current version.</b> Hold <kbd>MENU</kbd> ~3&nbsp;s → Red menu → <b>Version information</b>. If it
+    already reads <code>…K3343…</code>&nbsp;(MU1433), skip to <a href="#mib">M.I.B.</a>; if it reads <code>…P3260…</code>
+    (or any older train), continue.</li>
+  <li><b>Factory-reset first.</b> A big jump (MU0702→MU1433) flashes cleaner from a reset state — it's the community norm
+    for large jumps and for units that “keep reverting”. Do it from the car's normal
+    <span class="menu">Settings → Factory settings / reset</span>, then reboot.
+    <span class="flag">(The exact Škoda wording varies — confirm the on-screen label.)</span></li>
+  <li><b>Prepare the firmware medium.</b> Format a full-size SD (≥8&nbsp;GB) or USB as FAT32. Extract the firmware archive
+    and copy its <b>contents to the root</b> — <code>metainfo2.txt</code> and the train folders must sit directly at the
+    root (not inside a parent folder, not left as a <code>.7z</code>). <code>metainfo2.txt</code> is the manifest the unit
+    reads. Put the SD in <b>slot&nbsp;1</b> (glovebox/left) and remove any other media.</li>
+  <li><b>Start the flash.</b> Turn off blower, heated seats and lights (less load), connect the charger / keep a door open.
+    Hold <kbd>MENU</kbd> ~3&nbsp;s → Red menu → <b>Software Update</b> → choose <b>SD1</b> (or USB) → <b>Standard</b>. For
+    a big jump, enable the <b>“All / do all”</b> toggle at the top; if a standard update refuses to start, use the Green
+    menu's <span class="menu">swdl → user-defined / ignore region &amp; variant</span>. Scroll down → <b>Start</b> → confirm.</li>
+  <li><b>Wait it out.</b> The unit reboots and goes dark several times — that's normal. ~20–25&nbsp;min from USB, up to
+    ~1&nbsp;hr from SD. <b>Do not interrupt it or cut power.</b></li>
+  <li><b>Verify.</b> Red menu → <b>Version information</b> should now read <code>MHI2_ER_SKG11_K3343</code>&nbsp;(MU1433).</li>
+</ol>
+<div class="note warn"><b>Expected after any manual flash:</b> a <code>B201A / DTC&nbsp;1555 “Checking SVM”</code> fault in
+  module 5F, and possibly a Bose/Canton amp wanting its dataset. The SVM fault is normal and you clear it in the next
+  section with M.I.B.'s <b>SVM fix</b> (or via VCDS on 5F). It does not mean the flash failed.</div>
+<p>Where to get the K3343 image and a flashing walkthrough: see <a href="#resources">Resources</a>. The firmware is not
+  officially distributed — get it from the community sources listed there, <b>verify its SHA-256</b>, and source it
+  responsibly for your own car.</p>
+
+<h2 id="mib">Install M.I.B. &amp; the engineering menu <span class="tag rec">recommended tool</span></h2>
+<p>The firmware update <b>wipes the engineering menu</b> (it clears that partition), so you install M.I.B. fresh now —
+  whether or not it was there before. M.I.B. is the actively-maintained tool: it turns on the green menu, applies the
+  K3343 root patch the add-on needs, does your backup, and fixes the SVM fault. Its compatibility table lists
+  <code>SKG11_K3343_MU1433</code> as tested. (The MQB Coding Toolbox is optional, for later VCDS-style coding — avoid its
+  unfinished “pro” flashing.)</p>
+
+<ol class="steps">
+  <li><b>Prepare the M.I.B. SD.</b> Full-size SD (≥4&nbsp;GB), fresh FAT32, not write-protected. Unpack the M.I.B. archive
+    to the <b>root</b> (<code>metainfo2.txt</code> at root). Put the pre-patched root patch(es) in a <code>/patches</code>
+    folder (copy all, or just the K3343 one — M.I.B. auto-selects). Patches come from
+    <a href="https://mib.mibsolution.one/">mib.mibsolution.one</a>. (It needs GEM&nbsp;4.1+ and bumps an older GEM itself.)</li>
+  <li><b>Install the M.I.B. launcher</b> (this also turns on Developer Mode / the green menu). Charged + external power.
+    <br><b>Easiest:</b> on the SD root rename <code>_Swdlautorun.txt</code> → <code>Swdlautorun.txt</code>, put the SD in
+    slot&nbsp;1 — it starts within ~60&nbsp;s. <br><b>Or manually:</b> hold <kbd>MENU</kbd> ~3&nbsp;s → Red menu →
+    <b>Software Update</b> → SD1 → Standard → select the <b>“FREE for all — M.I.B. Launcher”</b> entry
+    <span class="flag">(the version string varies by release — pick whatever the current package shows)</span> → Start.
+    The unit reboots ~3×, ~5–10&nbsp;min. If “Start diagnostic tester?” appears, press <b>Cancel</b>. <b>Leave the SD in</b>
+    — “no SD, no M.I.B.”.</li>
+  <li><b>Open M.I.B. in the green menu.</b> Hold <kbd>MENU</kbd> ~20&nbsp;s → <b>Testmode</b> → <b>Green menu</b> → select
+    <span class="menu">==&gt;&gt;m.i.b&lt;&lt;==</span>. <span class="flag">(The hold is reported as ~10–30&nbsp;s; ~20&nbsp;s
+    is typical.)</span> Touch in the green menu: tap near the bottom = down, top = up, tap-and-hold the centre = select.</li>
+  <li><b>Back up first.</b> M.I.B. → <b>Backup &amp; Restore</b> → <b>Backup</b> (or <b>Advanced backup</b>). It saves to
+    the SD — copy that backup onto a computer and keep it.</li>
+  <li><b>Apply the root patch.</b> M.I.B. → <b>Patch IFS-Root-AIO</b> → <b>AIO_PATCH</b>. This applies the K3343 root the
+    add-on needs (it makes the unit writable for our files). Let it finish.</li>
+  <li><b>Clear the SVM fault.</b> Run M.I.B.'s <b>SVM fix</b> to clear the <code>B201A</code> from the firmware flash.</li>
+  <li><b>Optional:</b> CarPlay/Android-Auto widescreen (<b>ACTIVATE_CP_AA</b> / <b>POG24_WIDESCREEN</b>) only if you want
+    it; <b>skip POG11</b> (Porsche). Use <b>ADD_FEC</b> only for a licensed feature you actually have.</li>
+  <li><b>Confirm.</b> Hold <kbd>MENU</kbd> ~20&nbsp;s → the green menu shows <span class="menu">==&gt;&gt;m.i.b&lt;&lt;==</span>
+    = success (<b>CODING_CHECK</b> verifies the patch state). You're ready for the add-on.</li>
+</ol>
+
+<h2 id="card">Prepare the add-on card (SD or USB)</h2>
+<ol class="steps">
+  <li>Format a FAT32 SD card or USB stick (this is separate from the M.I.B./firmware media).</li>
+  <li>Copy <b>everything from the add-on card folder</b> onto it (the <code>superb/</code>, <code>esd/</code>,
+    <code>Custom/</code> folders and the files beside them).</li>
+  <li>On a computer, verify the copy: <code>python3 -I tools/build_card.py verify /Volumes/YOURCARD</code> — it must print
+    <code>OK … files</code>. If anything is reported damaged, copy again.</li>
+</ol>
+<div class="note tip"><b>SD or USB, your choice</b> The add-on finds itself wherever it runs. You just pick the matching
+  menu page in the next step: <span class="menu">Superb_Card</span> for the SD card,
+  <span class="menu">Superb_Card_USB</span> for the stick.</div>
+
+<h2 id="install">Install the add-on</h2>
+<ol class="steps">
+  <li>Insert the add-on medium (SD slot&nbsp;1, or the USB socket). Open the green menu (hold <kbd>MENU</kbd> ~20&nbsp;s →
+    Testmode → Green menu) and open <span class="menu">Superb_Card</span> (SD) or <span class="menu">Superb_Card_USB</span>
+    (USB) — the page that matches where you put the files.</li>
+  <li><b>1. Check this unit (read only)</b> — must say <code>OK: firmware K3343</code>. If not, stop and take a photo;
+    do not continue.</li>
+  <li><b>2. Install (switches nothing on)</b> — about 2&nbsp;minutes. Wait for <code>OK: installed</code>.</li>
+  <li>Restart: hold the volume knob until the screen goes dark and returns. The green menu now has a <span class="menu">Superb</span>
+    page. The card/stick is no longer needed.</li>
+</ol>
+
+<h2 id="trial">How trial &amp; Confirm work <span class="tag rec">read this</span></h2>
+<p>This is the safety net behind every feature. When you switch one on and restart, that first start is a <b>trial</b>:</p>
+<ul>
+  <li>Looks right → <span class="menu">Superb</span> → <b>Confirm</b> <i>in that same start</i>. It stays on.</li>
+  <li>Looks wrong → just <b>restart</b>; the unit comes back fully factory.</li>
+  <li><b>Try again</b> gives a feature one more trial if you missed the Confirm.</li>
+  <li>Even after Confirm, three quick restarts in a row fall back to factory — an extra catch.</li>
+</ul>
+<p><b>Switch on one feature at a time</b>, confirm it, then the next. <b>Status (read only)</b> shows what's on.</p>
+
+<h2 id="features">Switch on the features</h2>
+<p>All on the <span class="menu">Superb</span> page; each independent and reversible.</p>
+
+<div class="card">
+  <h3>Phone navigation &amp; music in the cluster <span class="tag rec">start here</span></h3>
+  <ol class="steps">
+    <li><b>Phone navigation and music in the cluster: ON</b> → wait for <code>OK</code> → restart.</li>
+    <li>In the trial start, check radio, navigation, phone, camera and CarPlay over the cable.</li>
+    <li>All good → <b>Confirm</b> in that start. If CarPlay won't connect, press the <b>OFF</b> line and restart.</li>
+    <li>Test a short Apple Maps route, then Google Maps: arrow, distance, a wrong turn, ending the route, unplugging
+      mid-route, and a factory route (it must take over).</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>The 2021 steering wheel <span class="tag rec">the main one</span></h3>
+  <p>In your older car the new wheel's buttons did little or nothing. This makes them all work, and adds the map/no-map
+    arrows — the part you care about most. It's two switches on the <span class="menu">Superb</span> page; do them in order.</p>
+
+  <p style="margin:.9em 0 .2em;font-weight:700">Part 1 — make the buttons work</p>
+  <p><b>New steering wheel buttons: ON</b> → <code>OK</code> → restart → press each button → <b>Confirm</b>. After that:</p>
+  <table>
+    <tr><th>Button</th><th>Before</th><th>Now (on the big screen)</th></tr>
+    <tr><td>Steering-wheel heating</td><td>dead</td><td>turns the heating on / off</td></tr>
+    <tr><td>Assist</td><td>dead</td><td>opens the Car menu</td></tr>
+    <tr><td>Travel Assist</td><td>dead</td><td>opens Navigation</td></tr>
+    <tr><td>Menu / OK</td><td>no effect</td><td>opens CarPlay (or the main menu with no phone)</td></tr>
+    <tr><td>Back</td><td>no effect</td><td>opens the main menu</td></tr>
+  </table>
+  <p><b>Show pressed steering wheel buttons</b> lists what the unit received, if you want to check.</p>
+
+  <p style="margin:1.1em 0 .2em;font-weight:700">Part 2 — arrows move the cluster menu (map / no-map)</p>
+  <p>The key extra: it lets the <b>Menu</b> (up) and <b>Back</b> (down) buttons move the small display between the dials.
+    Needs Part&nbsp;1 and <b>Phone navigation and music</b> both on and confirmed.</p>
+  <ol class="steps">
+    <li><b>Arrows move the cluster menu: ON</b>. No restart.</li>
+    <li>With a route running, <b>Menu</b> (up) shows the phone map in the dials. <b>Back</b> (down), <b>any time</b>, resets
+      the dials to the trip view — so you can always clear the map again.</li>
+    <li>Undo: <b>Arrows move the cluster menu: OFF</b>, or switch the wheel or nav feature off.</li>
+  </ol>
+  <div class="note"><b>One honest point</b> Back reliably clears the CarPlay map; the car's <i>own</i> factory route, if one
+    is running, is the car's to show and may stay — confirm on your first drive. It only switches between the map and the
+    trip view, and puts nothing new on the car's network.</div>
+</div>
+
+<div class="card">
+  <h3>NAV / PHONE / MEDIA open CarPlay <span class="tag opt">optional</span></h3>
+  <ol class="steps">
+    <li>Steering-wheel feature on; iPhone connected. <b>NAV, PHONE, MEDIA open CarPlay: ON</b>. No restart.</li>
+    <li>If NAV opens Apple Maps instead of your app, use <b>The same, but NAV shows CarPlay as it was left</b>.
+      Undo: the <b>OFF</b> line. Hold a button 2&nbsp;s for the car's own function.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>Wireless CarPlay <span class="tag opt">do last</span></h3>
+  <p>CarPlay over the car's Wi-Fi, no adapter. Phone must already work over the cable.
+     <span class="menu">Superb_Wireless</span> page:</p>
+  <ol class="steps">
+    <li><b>1. Test: Bluetooth only looks</b> → <code>OK</code> → restart → wait 2&nbsp;min → make a Bluetooth call, play music.</li>
+    <li>Good → <b>2. Wireless CarPlay: ON</b> → restart → turn on the car's Wi-Fi hotspot, pair, tap the car in the phone's
+      Bluetooth settings (first connect can take a minute).</li>
+    <li>CarPlay, sound, mic, calls, radio, factory nav all good → <b>Confirm</b> in that start (earliest after 2&nbsp;min).
+      Without Confirm, screen and Bluetooth return factory next restart.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>CarPlay starts first <span class="tag exp">experiment — leave off</span></h3>
+  <p>Moves CarPlay ahead of nav/voice after a cold start. Unconfirmed in any car; leave it off unless experimenting, and
+    only ever as a single trial.</p>
+</div>
+
+<h2 id="trouble">If something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>Firmware update failed / boot-loop / black screen / “MOST not connected” (radio only)</td>
+      <td>First: re-insert the SD, hold power ~15&nbsp;s, wait up to ~10&nbsp;min. Else re-flash a correct image via the
+        Red-menu Software Update while powered (~40&nbsp;min). MIB2 High is generally recoverable. Last resort is a bench
+        UART “Emergency Update” with a matching image — see the recovery link in Resources.</td></tr>
+  <tr><td>After flashing: <code>B201A “Checking SVM”</code></td><td>Normal. Clear with M.I.B.'s <b>SVM fix</b> (or VCDS on 5F).</td></tr>
+  <tr><td>Add-on screen misbehaves in the trial start</td><td>Hold the volume knob to restart. Next start is factory.</td></tr>
+  <tr><td>Add-on screen misbehaves after Confirm</td><td>Restart three times, each within ~90&nbsp;s. The third start is factory and stays so.</td></tr>
+  <tr><td>CarPlay won't connect with navigation ON</td><td><b>Phone navigation and music: OFF</b>, restart.</td></tr>
+  <tr><td>A button says <code>STOPPED</code></td><td>Read the second line, photograph it, don't repeat blindly.</td></tr>
+  <tr><td>Before any future firmware update</td><td>Add-on → <b>Remove everything</b> first.</td></tr>
+</table>
+
+<h2 id="remove">Remove everything</h2>
+<p>Two ways, both restoring the exact factory files (verified byte-for-byte):</p>
+<ul>
+  <li><span class="menu">Superb</span> → <span class="menu">Superb_Remove</span> → <b>Remove everything</b>, then restart.</li>
+  <li>Or put the card/stick back and use <b>4. Remove everything</b> on the card page.</li>
+</ul>
+
+<h2 id="carplay">Tip: snappier CarPlay</h2>
+<p>If CarPlay feels sluggish, the biggest safe win is to <b>use the cable</b>: wired CarPlay decodes in hardware with no
+  Wi-Fi jitter and is noticeably quicker; plugging in hands over automatically, unplugging returns to wireless. The rest
+  is set by the unit's hardware, so no software setting makes a big difference — two small, reversible wireless nudges
+  exist but only trim occasional lag spikes.</p>
+
+<h2 id="resources">Resources &amp; links</h2>
+<h3>Firmware (K3343) &amp; the SWDL procedure</h3>
+<p>The K3343 image isn't officially distributed, so there's no single official link — get it from the community below,
+  <b>verify its SHA-256</b>, and keep a copy as your recovery SD:</p>
+<ul>
+  <li><a href="https://mibvault.com/firmware/MHI2_ER_SKG11_K3343">mibvault.com — MHI2_ER_SKG11_K3343</a> (images + SHA-256).</li>
+  <li><a href="https://mib-helper.com/">mib-helper.com</a> — train page for K3343; and the
+    <a href="https://mib-helper.com/im-so-xory/">“I'm So XORy”</a> B201A/SVM fix tool (if you clear SVM via VCDS instead of M.I.B.).</li>
+  <li><a href="https://mmiupdates.com/tutorials/how-to-update-mib2-firmware/">mmiupdates.com — MIB2 firmware SWDL step-by-step</a>.</li>
+  <li><a href="https://www.seatcupra.net/forums/threads/sw-update-for-mib2-infotainment-system.427280/">seatcupra.net — MIB2 SWDL discussion</a>;
+    plus the Škoda communities <a href="https://forum.skodahome.cz/">skodahome.cz</a>, <a href="https://www.briskoda.net/">briskoda.net</a>,
+    <a href="https://www.motor-talk.de/">motor-talk.de</a>, <a href="https://www.drive2.ru/">drive2.ru</a>.</li>
+</ul>
+<h3>M.I.B. (engineering menu, root, backup, SVM fix)</h3>
+<ul>
+  <li><a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash">github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash</a>
+    (and <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/releases/latest">latest release</a>).</li>
+  <li>Wiki:
+    <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/wiki/Prepare-M.I.B-SD-card-&-install-M.I.B">prepare the SD &amp; install</a>,
+    <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/wiki/%22hidden-menus%22---key-combinations">hidden-menu key combos</a>,
+    <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/wiki/MHI2-M.I.B.-patch-FW-compatibility-table">FW compatibility table (K3343 listed)</a>,
+    <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/wiki/M.I.B-MENU-STRUCTURE">menu structure</a>.</li>
+  <li>Root patches: <a href="https://mib.mibsolution.one/">mib.mibsolution.one</a>.</li>
+  <li>Optional later coding: <a href="https://github.com/jilleb/mib2-toolbox">jilleb/mib2-toolbox</a> (avoid its “pro” flashing).</li>
+</ul>
+<h3>This add-on</h3>
+<ul>
+  <li>How each tweak works: <code>docs/how-it-works.html</code>. Full-menu research &amp; car checks: <code>docs/WHEEL-MENU.md</code>.
+    Overview/build: <code>README.md</code>, <code>docs/STATUS.md</code>.</li>
+</ul>
+
+<footer>
+  Superb add-on · built for <code>MHI2_ER_SKG11_K3343</code> (MU1433). Steps marked <span class="flag">in this colour</span>
+  vary slightly by release/unit — check them against the linked source. Keep your backups and a recovery SD safe.
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Superb add-on: menu page on the @WHERE@. Needed only to install, and as a second way to remove.
+# One page per medium (@MOUNT@); superb.sh self-locates, so only this launch path differs.
+screen Superb_Card@TAG@ Main
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh check"
+    label   "1. Check this unit (read only) -- @WHERE@"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh install"
+    label   "2. Install (switches nothing on)"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh status"
+    label   "3. Status (read only)"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh remove"
+    label   "4. Remove everything (factory files back)"

@@ -1,0 +1,24 @@
+# Car firmware — copyrighted, NEVER publish
+firmware/
+
+# Third-party clones and anything extracted from firmware (reference only, not ours to redistribute)
+refs/
+
+# Build outputs (firmware-derived binaries, jars, the card)
+build/
+
+# Python venv and fetched build deps
+tools/venv/
+
+# Scratch / stray
+pq.tsv
+
+# OS / editor junk
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.swp
+
+# Private firmware downloader (embeds a copyrighted-firmware share key) — never publish
+tools/fetch_k3343.py

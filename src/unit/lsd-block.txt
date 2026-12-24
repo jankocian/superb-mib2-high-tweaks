@@ -1,0 +1,9 @@
+# >>> superb add-on (delete this block for factory behaviour)
+SUPERB_CP=""
+if [[ "$RUN_MODE" != "swdl" && -x /mnt/app/superb/boot.sh ]]; then
+    # through a file, not $(...): that would wait until the last background job of boot.sh has ended
+    /bin/ksh /mnt/app/superb/boot.sh > /ramdisk/superb-cp 2>/dev/null
+    [ -s /ramdisk/superb-cp ] && read SUPERB_CP < /ramdisk/superb-cp
+    case "$SUPERB_CP" in /mnt/app/superb/jars/*) BOOTCLASSPATH="$BOOTCLASSPATH -Xbootclasspath/p:$SUPERB_CP" ;; esac
+fi
+# <<< superb add-on

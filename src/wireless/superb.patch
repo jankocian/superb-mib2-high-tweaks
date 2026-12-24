@@ -1,0 +1,128 @@
+--- a/bthook/build.sh
++++ b/bthook/build.sh
+@@ -70,7 +70,7 @@
+ cmp -s "$OUT/build1/bridge.dis" "$OUT/build2/bridge.dis" || fail "bridge.dis differs between two builds"
+ # every function the register library imports (bound lazily at first use) must be on the probe's list, which the unit resolves at level 1.5
+ # (the bridge library too: its client open mode adds imports of its own)
+-missing=$(cat "$OUT/build1/reg.imports" "$OUT/build1/bridge.imports" | awk '$1 == "U" { print $2 }' | sort -u | while read -r sym; do grep -q "\"$sym\"" "$H/wlcp_bthook.c" || echo "$sym"; done)
++missing=$(cat "$OUT/build1/reg.imports" "$OUT/build1/bridge.imports" | awk '$1 == "U" { sub(/@.*/, "", $2); print $2 }' | sort -u | while read -r sym; do grep -q "\"$sym\"" "$H/wlcp_bthook.c" || echo "$sym"; done)
+ [ -z "$missing" ] || fail "the register / bridge library imports functions that the probe does not check: $missing"
+ # the variadic logCV thunk (ARM assembly) is verified by disassembly only: structural check, fails the build
+ python3 -I "$H/check_thunk.py" "$FW" "$OUT/build1/reg.dis" "$OUT/logcv_thunk.dis" || fail "logCV thunk check"
+--- a/bthook/check_thunk.py
++++ b/bthook/check_thunk.py
+@@ -51,7 +51,7 @@
+         m = re.match(r"^\s*([0-9a-f]+):\s+([0-9a-f]{8})\s+(.*)$", l)
+         if not m:
+             die("unparsable line: " + l)
+-        txt = re.sub(r"\s*;.*$", "", m.group(3)).strip()
++        txt = re.sub(r"\s*[;@].*$", "", m.group(3)).strip()
+         parts = txt.split(None, 1)
+         ins.append((int(m.group(1), 16), m.group(2), parts[0], parts[1] if len(parts) > 1 else "", m.group(3).strip()))
+     return ins
+--- a/bthook/gen_ids.py
++++ b/bthook/gen_ids.py
+@@ -64,6 +64,8 @@
+             w &= 0xff000000
+         elif w & 0x0f7f0000 == 0x051f0000:
+             w &= 0xff7ff000
++        elif w & 0xfff0f000 == 0xe300c000 or w & 0xfffff000 == 0xe3a0c000:
++            w = 0xe300c000      # r12 = constant: the source line of a log message (MU1433: 0x5a1, MU1161: 0x5ae)
+         out.append(w)
+     return out
+ 
+--- a/card/wlcp_card.py
++++ b/card/wlcp_card.py
+@@ -36,7 +36,7 @@
+ 
+ # The daemon wlcpd (wlcpd/build.sh output, two byte-identical builds; NEEDED libsocket.so.3 + libc.so.3); a card is built only from
+ # exactly this file.
+-PINNED_WLCPD = ("wlcpd", "ca323bba18a24ef306374280d22296292cffcfb442b272a1f30cb3743d4d30aa", 172746)
++PINNED_WLCPD = ("wlcpd", "d4c1034b8840a350517e9ac9e2f92bb7ff17f33776d89bd292491b93ee8996b6", 176948)
+ 
+ # The daemons' configs on the card are neutral templates (card/templates/*.conf): every key the card needs, never the per-car
+ # identity (IDENTITY_KEYS) and never a secret (NEVER_IN_TEMPLATE). The identity lives only on the unit, in IDENTITY_DIR (made by
+@@ -75,7 +75,7 @@
+ # 18.8 KB icon made /info fail ("not built (no space)") and the phone left every session (car visit 2026-12-11). 8 KB leaves ~3 KB.
+ OEM_ICON_MAX = 8192
+ PINNED_AIRPLAYD = ("airplayd", "265fc8bbe07afa624dc32a4656ab039d7b16016da117801d54b401b163eff286", 909077)
+-PINNED_BONJOUR = ("wlcp-bonjour", "336cfc4cb2a1b1074e9b786b2b71b57ada8042d48f31a24653b974cf4b92f5eb", 46693)
++PINNED_BONJOUR = ("wlcp-bonjour", "e7db6c54f67204c05a4a9eadef39cfd7ab8e93a67a5feaaec79f8773071ee605", 47320)
+ # Their configs on the card: airplayd's template, wlcp-bonjour's made from it. The card appends these lines to each (both daemons
+ # take the last value of a key); a template may only repeat them. The pairing identity lives in /mnt/persist/wlcp/pairing (written
+ # by airplayd at run time; /mnt/app is not assumed writable outside a card action); logs, pid files and the HMI files in /ramdisk.
+@@ -532,7 +532,8 @@
+ # the files that a NEW install leaves in /mnt/persist/wlcp besides DEFAULT_ON_FRESH (for the default state of the flags)
+ FRESH_EXTRA_FILES = ("ENABLED",)
+ # every other file WL keeps in /mnt/persist/wlcp (a trailing * = a family: rotations, .new / .tmp / .lock of an atomic write)
+-FLAGS_KNOWN = ("settings*",            # the settings app (wlcpd, the HMI package): settings, settings.new, settings.lock
++FLAGS_KNOWN = ("BT_STEP",              # superb: the look-only step and the trial start (btstack.wrapper.sh)
++               "settings*",            # the settings app (wlcpd, the HMI package): settings, settings.new, settings.lock
+                "phones*",              # the phone list (wlcpd, airplayd, the HMI package)
+                "forget.pending*",      # forget requests (wlcpd, airplayd): forget.pending, .work, .new
+                "bt-last-phone*",       # the last iAP2 phone (bridge library)
+@@ -753,6 +754,10 @@
+              ("RX_GUARD", "bt/wlcp-guard.sh", guard), ("AIRPLAYD", "bt/airplayd", ap), ("AIRPLAYD_CONF", "bt/airplayd.conf", aconf),
+              ("BONJOUR", "bt/wlcp-bonjour", bj), ("BONJOUR_CONF", "bt/wlcp-bonjour.conf", bconf)]
+     items.append(("WLDRV", "bt/wlcp-wldrv.sh", (PROJ / "unit/wlcp-wldrv.sh").read_bytes()))
++    if (FW.prebuilt / "libwlcp_bthook_probe.so").is_file() and FW.name == "MU1433":     # superb: the look-only step
++        probe = (FW.prebuilt / "libwlcp_bthook_probe.so").read_bytes()
++        FW.check_library(probe, "libwlcp_bthook_probe.so")
++        items.append(("BT_PROBE", "bt/libwlcp_bthook_probe.so", probe))
+     # the CarPlay OEM icon (user choice 2026-12-09: the car with Wi-Fi arcs; tools/icon/oem_icon.swift draws it)
+     icon = (HERE / "assets/oem-icon.png").read_bytes()
+     if icon[:8] != b"\x89PNG\r\n\x1a\n" or len(icon) > OEM_ICON_MAX:
+--- a/hmi/src/com/wlcp/hmi/WlHook.java
++++ b/hmi/src/com/wlcp/hmi/WlHook.java
+@@ -21,6 +21,12 @@
+         } catch (Throwable t) {
+             // nothing may reach the HMI
+         }
++        // elibosley's port: the turn arrows over Wi-Fi start with the menu package; by name, so that each works without the other
++        try {
++            Class.forName("cpnav.WirelessRoute").getMethod("start", new Class[0]).invoke(null, new Object[0]);
++        } catch (Throwable t) {
++            // navigation is off
++        }
+     }
+ 
+     public static void detach(Object target) {
+--- a/unit/btstack.wrapper.sh
++++ b/unit/btstack.wrapper.sh
+@@ -75,6 +75,16 @@
+ if test ! -e $P/ENABLED || ext_off || test -e $P/BT_DISABLED; then
+     exec "$REAL" "$@"
+ fi
++# superb: BT_STEP allows one start and is used up before the library loads, so nothing can repeat by itself: "probe" = the
++# library that only looks (no guard, no daemons), "trial" = everything, not confirmed yet; any other content = factory
++LV=bridge
++if test -e $P/BT_STEP; then
++    LV=; read LV < $P/BT_STEP
++    case "$LV" in probe) LIB=$BT/libwlcp_bthook_probe.so ;; trial) LV=bridge ;; *) exec "$REAL" "$@" ;; esac
++    echo used > $P/BT_STEP; /bin/sync
++    UP=; read UP < $P/BT_STEP
++    test "$UP" = used || exec "$REAL" "$@"
++fi
+ if test ! -d $R; then mkdir -p $R 2>/dev/null; fi
+ if test ! -d $R; then
+     exec "$REAL" "$@"
+@@ -167,7 +177,9 @@
+         logline "wlcp-bt: hooked start $((N + 1)): wlcp-guard pid $GD_LV of an earlier start still runs: kept, asked to start its daemons again (reset.request); btstack starts with the bridge library"
+     else
+     rm -f $WD_MINE $GD_STOP 2>/dev/null
+-    if test ! -r $GD; then
++    if test $LV = probe; then
++        logline "wlcp-bt: look-only step: btstack starts with ${LIB##*/}, no guard and no daemons"
++    elif test ! -r $GD; then
+         logline "wlcp-bt: wlcp-guard not installed or not readable ($GD): btstack starts with the bridge library alone (it refuses the phone without wlcpd)"
+     else
+         ( LD_PRELOAD=; unset LD_PRELOAD WLCP_BTHOOK; ( exec $GD_SH $GD ) </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- & ) </dev/null >/dev/null 2>&1
+@@ -193,7 +205,7 @@
+     if echo "start=$N pid=$$" > $R/bt-pending 2>/dev/null && test -s $R/bt-pending; then
+         # the marker goes only after the sleep really ran for 90 s AND the pid is still alive; any other outcome leaves it
+         ( sleep 90 && kill -0 $$ 2>/dev/null && rm -f $R/bt-pending ) >/dev/null 2>&1 </dev/null &
+-        export WLCP_BTHOOK=bridge
++        export WLCP_BTHOOK=$LV
+         export LD_PRELOAD=$LIB${LD_PRELOAD:+:$LD_PRELOAD}
+     else
+         USE=no
