@@ -53,7 +53,7 @@ After three very short trips in a row it switches itself off. That is its protec
 |---|---|
 | Menu / OK | CarPlay (main menu without a phone) |
 | Back | Main menu |
-| Assist | Car |
+| Assist | left untouched (keeps its lane / blind-spot toggle) |
 | Steering wheel heating | Steering wheel heating on/off |
 | Travel Assist | Navigation |
 
@@ -76,9 +76,14 @@ vehicle. The full menu switching from the arrows is a separate, car-gated step â
 
 ## NAV, PHONE and MEDIA open CarPlay
 
-1. Steering wheel buttons on and confirmed, iPhone connected.
+Its own feature, independent of the wheel-button functions and good for any wheel; it only needs the wheel key module
+loaded (the shared hook), so turn the wheel feature on and confirm it once. One press opens CarPlay from any screen
+(climate, settings, anywhere) â€” no Menu-then-OK. PHONE opens the CarPlay phone, or the car's own phone when no CarPlay is
+connected. Opens CarPlay only; Android Auto keeps the car's own buttons (this firmware exposes no call to open its screen).
+
+1. Wheel key module on and confirmed, iPhone connected.
 2. `Superb` -> **NAV, PHONE, MEDIA open CarPlay: ON**. No restart.
-3. From the radio screen press each one briefly, then each one for 2 seconds. Try it with Spotify playing, and with Waze set as the default navigation app.
+3. From any screen press each one briefly, then each one for 2 seconds. Try it with Spotify playing, and with Waze set as the default navigation app.
 4. NAV opens Apple Maps instead of Waze: press **The same, but NAV shows CarPlay as it was left**.
 
 ## Menus in the MaxiDot: look first

@@ -122,7 +122,7 @@ public final class Wheel {
                 }
                 k = 78; break;                  // main menu
             case 37: k = 78; break;             // main menu
-            case 256 + 0x0C: k = 6; break;      // car
+            // 256 + 0x0C (Assist) is left alone: it already toggles the driver-assist systems over its own bus path
             case 256 + 0x74: k = 4; break;      // navigation
             default: return;
         }
@@ -189,7 +189,7 @@ public final class Wheel {
         switch (key) {
             case 36: return "Menu/OK (0x2)";
             case 37: return "Back (0x3)";
-            case 256 + 0x0C: return "Assist (0xc)";
+            case 256 + 0x0C: return "Assist (0xc, left to the car)";
             case 256 + 0x25: return "Heating (0x25)";
             case 256 + 0x74: return "Travel Assist (0x74)";
             // concat, not +: the unit's class library is Java 1.2 and has no StringBuilder

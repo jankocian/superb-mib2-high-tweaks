@@ -27,13 +27,17 @@ public class TestWheelKeys {
     public static void main(String[] a) throws Exception {
         AslTargetSystemKeyPanelHandling t = setUp(a);
         t.updateKey2(13, 4, 1, 0, 1); t.updateKey2(13, 4, 0, 0, 1);   // the unit's own NAV key, uncaught
-        // button, HK_..._PRESSED, HK_..._RELEASED (names in ASLSystemHKEventConstants): main menu twice, car, navigation
-        for (int[] x : new int[][]{{36, 320, 319}, {37, 320, 319}, {268, 303, 304}, {372, 361, 360}}) {
+        // button, HK_..._PRESSED, HK_..._RELEASED (names in ASLSystemHKEventConstants): main menu twice, navigation
+        for (int[] x : new int[][]{{36, 320, 319}, {37, 320, 319}, {372, 361, 360}}) {
             boolean phone = a.length > 2 && x[0] == 36;   // run again with a CarPlay service that says "active", see build_wheel.sh
             seen.clear(); t.updateKey2(4, x[0], 1, 0, 1); t.updateKey2(4, x[0], 3, 0, 1); t.updateKey2(4, x[0], 0, 0, 1);
             if (!seen.equals(phone ? Arrays.asList("6100008") : Arrays.asList("" + x[1], "" + x[2]))) throw new Error("FAIL " + x[0] + " " + seen);
             System.out.println("PASS key " + x[0] + " -> factory events " + seen + (phone ? " (CarPlay)" : ""));
         }
+        // Assist (268 = 256 + 0x0C) is swallowed but mapped to nothing: it keeps its native assist-toggle function on its own bus
+        seen.clear(); t.updateKey2(4, 268, 1, 0, 1); t.updateKey2(4, 268, 3, 0, 1); t.updateKey2(4, 268, 0, 0, 1);
+        if (!seen.isEmpty()) throw new Error("FAIL Assist must stay native, no factory event: " + seen);
+        System.out.println("PASS key 268 -> Assist left to the car, no factory event");
         seen.clear(); t.updateKey2(4, 44, 1, 0, 1); t.updateKey2(4, 44, 0, 0, 1);
         if (!seen.equals(Arrays.asList("309", "308"))) throw new Error("FAIL volume press " + seen);
         System.out.println("PASS volume press still mutes " + seen);

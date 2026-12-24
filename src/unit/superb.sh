@@ -5,8 +5,9 @@
 #   on MODULE | off MODULE         MODULE = nav | wheel | wireless
 #   confirm | retry                keep the set that runs in its trial start | allow one more trial start
 #   fast-on | fast-off             CarPlay starts before navigation and speech (cpnav.FastStart in nav.jar): trial, then confirm
-#   buttons maps|last|off          with wheel: NAV, PHONE and MEDIA open CarPlay's app; at once, no restart
-#   wheelmenu bap|off              with wheel+nav: the two arrows move the cluster's CarPlay nav page; at once, no restart
+#   buttons maps|last|off          its own feature, any wheel; needs the wheel key module loaded: NAV, PHONE and MEDIA
+#                                  open CarPlay's app; at once, no restart. Does not touch the wheel-button functions.
+#   wheelmenu bap|off              needs the wheel key module + nav: the two arrows move the cluster CarPlay nav page
 #   wheel-show                     the steering wheel buttons seen since the start
 #   wireless-test                  first step of wireless CarPlay: Bluetooth starts once with a library that only looks
 #   remove                         factory files back, everything of ours deleted
@@ -319,7 +320,7 @@ do_fast_on() {
 do_buttons() {
     installed; lock; current
     if [ "$1" = off ]; then rm -f "${BUTTONS:?}"; sync; say "OK: the car's own buttons, from now."; return; fi
-    case " $MODS " in *" wheel "*) ;; *) fail "this is part of the steering wheel buttons" "Switch those on and confirm them first." ;; esac
+    case " $MODS " in *" wheel "*) ;; *) fail "this needs the wheel key module loaded" "Switch on 'wheel' and confirm it first. It shares one key hook with the wheel buttons but is its own feature and works on any wheel." ;; esac
     [ -s "$P/ok.$SET" ] || fail "the features that are on are not confirmed yet" "Restart, look at everything, press Confirm. Then come back."
     case "$1" in
         maps) keep "$BUTTONS" 3 ;;
@@ -332,7 +333,7 @@ do_buttons() {
 do_wheelmenu() {
     installed; lock; current
     if [ "$1" = off ]; then rm -f "${WMENU:?}"; sync; say "OK: the arrows open the big screen again, from now."; return; fi
-    case " $MODS " in *" wheel "*) ;; *) fail "this is part of the steering wheel buttons" "Switch those on and confirm them first." ;; esac
+    case " $MODS " in *" wheel "*) ;; *) fail "this needs the wheel key module loaded" "Switch on 'wheel' and confirm it first. It shares one key hook with the wheel buttons but is its own feature and works on any wheel." ;; esac
     [ -s "$P/ok.$SET" ] || fail "the features that are on are not confirmed yet" "Restart, look at everything, press Confirm. Then come back."
     case "$1" in
         bap)

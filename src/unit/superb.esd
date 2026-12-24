@@ -49,7 +49,7 @@ script
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons maps"
-    label   "NAV, PHONE, MEDIA open CarPlay: ON (needs the wheel buttons on)"
+    label   "NAV, PHONE, MEDIA open CarPlay: ON (needs the wheel key module, any wheel)"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons last"

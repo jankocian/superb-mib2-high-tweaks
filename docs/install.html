@@ -247,7 +247,7 @@
   <table>
     <tr><th>Button</th><th>Before</th><th>Now (on the big screen)</th></tr>
     <tr><td>Steering-wheel heating</td><td>dead</td><td>turns the heating on / off</td></tr>
-    <tr><td>Assist</td><td>dead</td><td>opens the Car menu</td></tr>
+    <tr><td>Assist</td><td>toggles lane&nbsp;/ blind-spot assist</td><td>left untouched — keeps that function</td></tr>
     <tr><td>Travel Assist</td><td>dead</td><td>opens Navigation</td></tr>
     <tr><td>Menu / OK</td><td>no effect</td><td>opens CarPlay (or the main menu with no phone)</td></tr>
     <tr><td>Back</td><td>no effect</td><td>opens the main menu</td></tr>
@@ -269,12 +269,22 @@
 </div>
 
 <div class="card">
-  <h3>NAV / PHONE / MEDIA open CarPlay <span class="tag opt">optional</span></h3>
+  <h3>NAV / PHONE / MEDIA open CarPlay <span class="tag opt">optional · one-button</span></h3>
+  <p>The unit's own <kbd>NAV</kbd>, <kbd>PHONE</kbd> and <kbd>MEDIA</kbd> buttons (next to the screen) jump straight into
+    CarPlay while your iPhone is connected — one press, from any screen, even the climate or settings page. No more
+    <kbd>Menu</kbd> then <kbd>OK</kbd>. <kbd>PHONE</kbd> opens the CarPlay phone; with no CarPlay it falls back to the
+    car's own phone, exactly as before.</p>
+  <p><b>This is its own feature</b> — it works with any steering wheel and does not change the wheel-button functions
+    above. It shares just one thing with them, the small key module, so that has to be loaded (switch the wheel feature on
+    and confirm it once); but you need neither the 2021 wheel nor the button remap to use it.</p>
   <ol class="steps">
-    <li>Steering-wheel feature on; iPhone connected. <b>NAV, PHONE, MEDIA open CarPlay: ON</b>. No restart.</li>
+    <li>Wheel key module on and confirmed; iPhone connected. <b>NAV, PHONE, MEDIA open CarPlay: ON</b>. No restart.</li>
     <li>If NAV opens Apple Maps instead of your app, use <b>The same, but NAV shows CarPlay as it was left</b>.
       Undo: the <b>OFF</b> line. Hold a button 2&nbsp;s for the car's own function.</li>
   </ol>
+  <div class="note"><b>Android Auto</b> This opens <i>CarPlay</i>. Android Auto keeps the car's own buttons: this firmware
+    exposes no equivalent call to open its screen, and there is no Android phone here to test one against, so it is not
+    wired rather than faked.</div>
 </div>
 
 <div class="card">

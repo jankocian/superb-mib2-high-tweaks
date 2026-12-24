@@ -14,7 +14,7 @@ PIN = {  # target in superb/: (source, sha256)
     "jars/nav.jar": ("build/nav/nav.jar", "c48ef2ff7078d9b5e34e39179398a713dd6318a143de516be8da1d10671c851d"),
     "libcpnav.so": ("build/nav/libcpnav.so", "db4f7bead37c0395bcbc0283e56334f3701549cdcdbd29f49a13a82579b97fb7"),
     "ours/mm-ipod": ("build/nav/mm-ipod", "d37f4adcf145178933cc288144938f92288df2200bb725e218bfaee6782dac7d"),
-    "jars/wheel.jar": ("build/wheel/wheel.jar", "510e776007ff7e7d2f72857001ba8c40d86dbb38a9a459522cbd79dff1aeb825"),
+    "jars/wheel.jar": ("build/wheel/wheel.jar", "5fb417a197bea0c7b7c4baea8bc982bad6077e36f7f1f096c7dd6534ab3f2e8b"),
     "jars/wireless.jar": ("build/wireless/hmi/pmcp-wl.jar", "abfe2c9773ec72c3a5a0d582e2b50267ea325f1b96b49430b6c34fbb254bc53e"),
 }
 WL = "build/wireless/payload"   # made by tools/build_wireless.sh; wlcp.sh carries the hashes of its own files
