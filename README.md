@@ -1,5 +1,9 @@
 # superb-mib2-high-tweaks
 
+[In-car steps](docs/IN-CAR.md) · [Full installation HTML](docs/install.html) · [Phone checklist](docs/superb-checklist.html) · [How it works](docs/how-it-works.html) · [Lessons from failed attempts](docs/LESSONS.md)
+
+GitHub shows the HTML source. Open the files from a downloaded checkout to use the guides and their local links.
+
 By **jankocian**. Add-ons for the factory infotainment of a **Škoda Superb III** with **Columbus (MIB2 High)** and analogue
 dials, switched on and off from the unit's own green engineering menu:
 
@@ -10,8 +14,8 @@ dials, switched on and off from the unit's own green engineering menu:
 | **Wireless CarPlay** | CarPlay over the car's own Wi-Fi, no adapter | Finished, desk-tested. **Not yet tried in a Superb.** |
 | **NAV, PHONE, MEDIA open CarPlay** | While an iPhone is connected, the unit's own buttons open its maps, phone and the app that is playing; held for 2 seconds they are the car's own | Finished, desk-tested. **Not yet tried in any car.** |
 | **CarPlay starts first** (experiment) | After a cold start CarPlay comes before navigation and voice control. Its author expects about 22 s instead of 39 s for the cable | **Leave it off for now:** nobody has tried it in a car, not even its author |
-| **2021 steering wheel** in an older car | The five new buttons get a function on the big screen, no extra hardware | Finished, desk-tested. **Own work, never tried in any car.** |
-| **Arrows move the cluster menu** | The two arrow buttons show the phone map in the MaxiDot and return to the trip view, no extra hardware | Finished, desk-tested, off by default. Nav page + Back only; full menu switching is [researched and car-gated](docs/WHEEL-MENU.md). **Not yet tried in a car.** |
+| **2021 steering wheel** in an older car | Menu, Back, heating and Travel Assist shortcuts where equipped. Assist stays native | Finished, desk-tested. **Own work, never tried in any car.** |
+| **Arrows move the cluster menu** | The two arrow buttons show the phone map in the MaxiDot and return to the trip view, no extra hardware | Finished, desk-tested, off by default. Nav page + Back only; see [display limits](docs/WHEEL-MENU.md). **Not yet tried in a car.** |
 | Wireless Android Auto | – | **Not included**, see [Limits](#limits) |
 
 Every feature is off after installation and can be switched on and off on its own.
@@ -36,7 +40,7 @@ Every feature is off after installation and can be switched on and off on its ow
 | For wireless CarPlay: the unit's own Wi-Fi hotspot | It can be switched on in the unit's settings |
 | For the wheel: the 2021 wheel is fitted and its volume roller works | Then its button messages reach the unit |
 
-An older firmware (for example `P3260`) must first be updated to K3343. That is a normal update and separate from this project.
+For any other train, stop and check upgrade eligibility with Škoda. Firmware updates are separate.
 Hardware branches 50 and 70 use identical files for everything touched here.
 
 ## Coding (VCDS, OBDeleven)
@@ -63,118 +67,36 @@ Before you change any coding with a diagnostic tool, save an auto-scan and the l
 
 ## Installation
 
-You need an SD card (FAT32), about an hour, and a charger or the engine running outdoors.
+The [installation guide](docs/install.html) covers both USB sticks, the exact backup files and recovery. Use **one stick at a time** with SD slots empty.
 
-### 1. Prepare the unit, once
+**16 GB · M.I.B.** Skip installation if M.I.B. already opens. Otherwise extract the [V3.6.0 source archive](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash/archive/refs/tags/V3.6.0.zip) into `build/mib-source` with metainfo2.txt at its root. On macOS with Python 3, curl, /bin/ksh and internet access, use a new staging folder and an empty primary FAT32 volume named SUPERB.
 
-1. Have plain K3343 running and check that radio, factory navigation, phone, camera and wired CarPlay work.
-2. Install [M.I.B.](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) as it describes. It opens the green menu and makes backups.
-3. Make its backups "Backup ~5 minutes", "app.img to folder structure" and "system folder", and copy them to a computer. There is a good
-   [step-by-step guide](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/01-mib-install-backup.md). Do not use the patch functions of M.I.B.
+```sh
+python3 -IB tools/mib_usb_paths.py --stage build/mib-usb
+COPYFILE_DISABLE=1 cp -R build/mib-usb/. /Volumes/SUPERB/
+python3 -IB tools/mib_usb_paths.py --verify /Volumes/SUPERB
+```
 
-### 2. Make the card
+Only this stick goes through Software Update. Verify M.I.B. opens and complete the [backup steps](docs/IN-CAR.md#first-stick-and-backups).
 
-[Build it](#build-it-yourself). There is no download: the card contains factory files that we may not publish. Copy the contents of the
-card folder to the empty SD card and check it: `python3 -I tools/build_card.py verify /Volumes/CARD`
+**4 GB · SUPERBMOD** Use the [build steps](#build-it-yourself) below and the [interactive checklist](docs/superb-checklist.html).
 
-### 3. Install
-
-1. Card in slot 1. Hold **MENU for about 10 seconds** for the green menu, then `Superb_Card`.
-2. **1. Check this unit** must say `OK: firmware K3343`.
-3. **2. Install**, about 2 minutes, until `OK: installed`. **Nothing is switched on yet.**
-4. Restart: hold the volume knob until the screen goes dark. The green menu now has a page `Superb`; the card is no longer needed.
+Keep backups from M.I.B. before installing any features. With the 4 GB add-on stick connected, open **Superb_Card_USB**.
+Read **Installed status**, then **Check unit**. Install 1.6 with features off. Exit, safely eject the stick, restart and open **Superb**.
 
 ## Using it
 
-Switch on **one feature at a time**. It is always the same: **ON → restart → look at everything → Confirm.**
-The start after ON is a trial. If you do not press **Confirm** in it, the next start is factory again.
-
-### Navigation and music in the MaxiDot
-
-`Superb` → **Phone navigation and music in the cluster: ON**. Then start a route in Apple Maps or Google Maps. The car's own navigation always goes
-first: when it starts a route, the phone's arrows give way.
-
-### CarPlay starts first
-
-Only after navigation above is confirmed. `Superb` → **CarPlay starts first: ON**, restart, and leave the unit on for 3 minutes. Check the car's
-navigation, voice control, radio, phone and reversing camera, then **Confirm** in that same start. Without it the next start has the factory order.
-
-Nothing is left out; navigation, voice control and what follows them come later instead. Later it switches itself off after three starts in a
-row that did not get to the end (three very short trips count too); then press ON again. Switch the ignition off with CarPlay on the screen: after
-the factory map the unit starts navigation first anyway. Leave it off if you see the map missing, or anything late that you need.
-
-### Steering wheel
-
-`Superb` → **New steering wheel buttons: ON**. **Show pressed steering wheel buttons** lists what arrives.
-
-| Button | Function on the big screen |
-|---|---|
-| Menu / OK | CarPlay; main menu without a phone |
-| Back | Main menu |
-| Assist | Car |
-| Steering wheel heating | Heating on/off, where the car has it |
-| Travel Assist | Navigation |
-
-The buttons an older wheel also has (volume, next, phone, voice) are left alone. To change a function, edit `run()` in
-[`Wheel.java`](src/java/com/superb/Wheel.java) and build again.
-
-### Arrows move the cluster menu
-
-With the steering wheel and phone navigation on and confirmed: `Superb` → **Arrows move the cluster menu: ON**.
-While a CarPlay route runs, **Back** returns the MaxiDot to the trip view and **Menu** shows the phone map again;
-with no route, Menu opens the big-screen main menu as before. It re-pokes the cluster's own navigation focus —
-no new CAN message, no gateway change — so it only moves between the trip view and the phone-map page. Switching
-all six cluster menus from the arrows needs the gateway, a carrier message and read-only car checks first; the
-full design, the exact reversible ODIS rule (`tools/gw_rule.py`) and what is still open are in
-[docs/WHEEL-MENU.md](docs/WHEEL-MENU.md).
-
-### NAV, PHONE and MEDIA open CarPlay
-
-Needs the steering wheel feature, confirmed. `Superb` → **NAV, PHONE, MEDIA open CarPlay: ON**. Works at once, over the cable and Wi-Fi.
-
-| Button | Short press | Held 2 seconds, then let go |
-|---|---|---|
-| NAV | CarPlay's navigation | The car's own navigation |
-| PHONE | The iPhone's Phone app | The car's own phone |
-| MEDIA | Now Playing: the app that is playing, for example Spotify | The car's own media |
-
-Without an iPhone, or with the option off, all three are factory. **The iPhone decides which navigation app opens.** In the EU you can choose Waze under Settings →
-Apps → Default Apps → Navigation (iOS 18.4 or later). Whether a car's button follows that setting is not documented: owners have reported both Waze
-and Apple Maps opening. If you get Apple Maps, use **The same, but NAV shows CarPlay as it was left**.
-
-### Wireless CarPlay
-
-It is one feature that is on or off. The page `Superb_Wireless` has a third button because of the first time:
-
-| Button | When |
-|---|---|
-| **1. Test** | Once, before the first ON. For one start, a small library only checks that the unit's Bluetooth program looks exactly as expected. |
-| **2. ON** | In that same start, after 2 minutes and a phone call over Bluetooth. It refuses if the test has not passed. |
-| **OFF** | Whenever you want the factory Bluetooth back |
-
-Then restart, switch on the car's Wi-Fi hotspot, pair the phone and tap the car in the phone's Bluetooth settings.
-Check sound, microphone and calls, then **Confirm**, at the earliest 2 minutes after the start: it refuses if Bluetooth has not run steadily until then.
-
-The full checklist for the car is [docs/IN-CAR.md](docs/IN-CAR.md); it is also on the card.
+Pick any feature under **Superb_CarPlay** or **Superb_Controls**. Restart and try one change at a time.
+When Status says TRIAL, Confirm during that start saves the selected combination. The arrows use the phone route provider.
+The panel controls and early startup each have a separate implementation when the related features are off.
+The [guide](docs/IN-CAR.md) explains the Bluetooth compatibility check before enabling wireless.
 
 ## If something goes wrong
 
-| What | Do |
-|---|---|
-| Something is wrong in the trial start | Restart. The next start is factory. |
-| Something is wrong after Confirm | Restart three times, each time before 90 seconds are over. The third start is factory and stays so until **Try again**. |
-| CarPlay over the cable does not connect | Phone navigation **OFF**, restart |
-| You want everything gone | `Superb_Remove` → **Remove everything**, or button 4 on the card page. The exact factory files come back. |
-| Before **any** firmware update | **Remove everything** first |
-
-What makes this safe to try:
-
-- Installing changes no factory file. A feature needs one changed (`lsd.sh`, the start script of the screen); wireless also replaces the start
-  of the Bluetooth program. Both originals stay on the unit and are compared byte for byte.
-- Unknown firmware or another mod in the same files: it refuses and changes nothing.
-- Every file is copied next to its target, verified, then renamed. The tests cut the power before every single file operation, 528 times
-  over all actions; the simulated unit always started and could always be put back.
-- The boot loader, partitions, signatures, activation codes and the update mode are not touched, and nothing is sent to the car's network.
+**Superb_Card_USB_Repair** restores the installed page without upgrading or clearing preferences.
+**Superb_Card_USB_Export** saves a numbered folder with action results and a status snapshot.
+If 1.5 is still active, use the USB removal page for a complete removal after a menu repair.
+For an unconfirmed trial, restart to fall back to factory screen startup and turn off the setting that failed.
 
 ## How it works
 
@@ -211,7 +133,7 @@ checks, and the libraries were loaded into K3343's real Bluetooth program under 
 **Steering wheel.** [GabrielMastny](https://github.com/GabrielMastny/Skoda_2021MUFUSteeringWheel_Converter) recorded what the new wheel sends: message `0x5BF` with new button codes, which older cars ignore. He
 translates them with an Arduino. We looked for the place where the unit ignores them: a table on its radio board. Two of the five codes
 (Menu/OK, Back) get through but have no function; the other three (Assist, heating, Travel Assist) are dropped. `wheelmem` opens those
-three entries in RAM at each start, after comparing the whole table with the expected one. `wheel.jar` then gives all five a function.
+three entries in RAM at each start, after comparing the whole table with the expected one. `wheel.jar` handles shortcuts while leaving Assist native.
 
 | Button | Code | Factory | Here |
 |---|---|---|---|
@@ -221,7 +143,7 @@ three entries in RAM at each start, after comparing the whole table with the exp
 | Heating | `0x25` | dropped | key 293 |
 | Travel Assist | `0x74` | dropped | key 372 |
 
-**The menu.** The factory's green menu shows every page file it finds in one folder. We add one file, whose buttons call one script,
+**The menu.** The green menu scans pages in filename order and can stop at an inaccessible USB link. We add one file, whose buttons call one script,
 [`superb.sh`](src/unit/superb.sh). At each start [`boot.sh`](src/unit/boot.sh) decides: factory, trial or confirmed.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What was tested and what is unknown: [docs/STATUS.md](docs/STATUS.md).
@@ -257,14 +179,28 @@ tools/build_nav.sh build/nav                   # each one also runs its tests
 tools/build_wheel.sh build/wheel
 tools/build_native.sh
 tools/build_wireless.sh build/wireless
-python3 -I tools/build_card.py build 1.5 build/card
+bash tools/keys_variant.sh build/key-variants
+python3 -IB tools/superb_usb.py --stage build/superb-usb16
 ```
 
-`build_card.py` accepts only files with the hashes written in it. If a build gives another hash, the card is not made.
+Copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
 
 ```sh
-tests/test_menu.sh build/card                  # our pages in the unit's own menu program
-for t in logic wireless start power; do tests/test_unit.sh build/card ksh $t; done    # the scripts on a simulated unit
+COPYFILE_DISABLE=1 cp -R build/superb-usb16/. /Volumes/SUPERBMOD/
+python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD
+```
+
+Eject safely after all 41 files verify. Run these checks on the host when changing the package.
+
+```sh
+python3 -IB tests/test_superb_upgrade.py build/superb-usb16
+python3 -IB tests/test_diagnostics.py
+python3 -IB tests/test_fast_only.py build/superb-usb16
+```
+
+```sh
+tests/test_menu.sh build/superb-usb16                  # our pages in the unit's own menu program
+for t in logic wireless start power; do tests/test_unit.sh build/superb-usb16 ksh $t; done    # the scripts on a simulated unit
 tests/test_wheelmem.sh                         # the key table on a real QNX 6.5 in an emulator
 docker build -t superb-armemu tests/armemu && tests/test_bthook.sh build/wireless/lib # inside the real Bluetooth program
 ```

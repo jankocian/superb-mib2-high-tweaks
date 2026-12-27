@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Superb · Superb controls</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#09664f;--line:#d7e3dd;--paper:#f9fbf8;--ink:#172e29;--soft:#516961;--warn:#ffeedb;--brown:#78380b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--green:#7fe2bc;--paper:#0e1c19;--ink:#ecf5ef;--soft:#aec4bc;--line:#304740;--warn:#412c18;--brown:#ffce93}}
+body{margin:auto;max-width:640px;background:var(--paper);color:var(--ink);font:17px/1.43 "Avenir Next","Helvetica Neue",sans-serif;padding:0 max(18px,env(safe-area-inset-left),env(safe-area-inset-right)) 70px;overflow-wrap:anywhere}
+header{margin:0 -18px;padding:calc(26px + env(safe-area-inset-top)) 18px 22px;background:#083e33;color:#effbf4}
+small,summary i{font-size:12px;letter-spacing:.1em;font-weight:700;font-style:normal}
+header small{color:#99edc6}h1{font-size:32px;line-height:1.12;letter-spacing:-.04em;margin:8px 0}
+nav{position:sticky;top:0;background:var(--paper);z-index:2;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+a,summary i{color:var(--green)}nav a{float:right;font-weight:700}
+progress{display:block;width:100%;height:7px;appearance:none;border:0;margin-top:8px;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--green)}
+details{border-bottom:1px solid var(--line);padding-bottom:4px;scroll-margin-top:84px}
+summary{padding:18px 0;cursor:pointer;font-size:20px;letter-spacing:-.025em;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';float:right;color:var(--green)}details[open] summary:after{content:'−'}
+summary i{display:block;letter-spacing:.075em;text-transform:uppercase;margin-bottom:4px}
+label{display:flex;align-items:flex-start;gap:12px;padding:13px 0;min-height:53px;cursor:pointer;border-top:1px solid var(--line)}
+input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--green)}
+label:has(:checked),p,footer{color:var(--soft)}
+p,aside,footer{font-size:15px;margin:0 0 16px}
+aside{padding:13px;background:var(--warn);color:var(--brown);border-left:3px solid currentColor}
+footer{padding-top:22px}button{font:inherit;font-weight:600;background:transparent;color:var(--green);border:1px solid var(--green);border-radius:8px;padding:12px;margin:6px 6px 12px 0}
+@media print{nav,button,summary:after{display:none}label,aside,summary{break-inside:avoid}summary{break-after:avoid}}
+
+header{position:relative;overflow:hidden;padding-bottom:20px}
+header svg{display:block;width:100%;margin:12px auto 4px;max-width:440px}
+header div{font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(28px,7vw,36px);letter-spacing:-.04em}
+nav{padding:0 0 9px;top:0}
+nav div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+nav a{float:none;display:inline-flex;align-items:center;min-height:46px;font-size:15px}
+nav b{font-size:15px;font-variant-numeric:tabular-nums}
+progress{margin:0;border-radius:4px;overflow:hidden}
+summary i{display:flex;justify-content:space-between;font-size:11px}
+summary{position:relative;padding-right:24px}
+summary:after{position:absolute;right:2px;bottom:15px;font-size:23px}
+summary em{font-style:normal;font-variant-numeric:tabular-nums}
+details[open] summary{color:var(--green)}
+label:has(:checked){opacity:.82}
+label:has(:checked) b{font-weight:500}
+label input{margin-top:1px}
+aside{border-radius:0 8px 8px 0}
+#help{scroll-margin-top:80px}#help h3{margin:16px 0 4px;font-size:17px}
+#status{font-size:14px;margin:12px 0}
+section{margin-top:26px;padding:15px 0 0;border-top:2px solid var(--green)}
+h2{font-size:22px;margin:0 0 6px;letter-spacing:-.025em}
+footer{padding-bottom:env(safe-area-inset-bottom)}
+h3{font-size:17px;margin:12px 0 5px}
+details p{font-size:16px}button{touch-action:manipulation}
+.route{font-weight:700;color:var(--green);font-size:16px;margin:2px 0 10px}
+.pick{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 16px}
+.pick strong{display:block;margin-bottom:6px}
+.pick p{margin:0 0 5px}
+.pick a{display:inline-block;padding:8px 0;font-weight:600}
+#features{scroll-margin-top:85px}
+</style>
+<body>
+<header><small>ŠKODA SUPERB III　 /　 COLUMBUS</small>
+<h1>Superb controls</h1>
+<div><span>✓ M.I.B. installed</span><strong>K3343 · MU 1433</strong></div>
+<svg viewBox="0 0 360 74" aria-hidden="true" fill="none" stroke="#a2e8c9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<path opacity=".3" d="M0 64h360M13 68h92m138 0h95"/>
+<path d="M12 51l2-13 9-5 5-10-4-3 15-3Q68 5 152 6q35 0 55 9l42 18q66 5 87 13l7 7-2 7-34 2a22 22 0 0 0-44 0H97a22 22 0 0 0-44 0l-37-4z"/>
+<path d="M40 23q29-11 84-12l-3 19-69-2zM131 11l-2 19 96 2-29-14q-15-7-40-7zM27 33l208 4 77 7M131 33l-1 22m77-20 1 19M101 56h158M16 40l23 1-7-6-13-1m311 12-22-1 12 6 19 1M139 37h10m-75-2h10"/>
+<g fill="#083e33"><circle cx="75" cy="55" r="16"/><circle cx="285" cy="55" r="16"/></g>
+<circle cx="75" cy="55" r="9"/><circle cx="285" cy="55" r="9"/>
+<path d="M75 47v16m-8-8h16m202-8v16m-8-8h16" opacity=".6"/></svg>
+<div><span>4 GB · SUPERBMOD</span><span>Add-on 1.6</span></div></header>
+<p><a href="install.html#mib">M.I.B. installation</a> · <a href="install.html#backup">Backups</a> · <a href="how-it-works.html">How it works</a></p>
+<nav><div><b aria-live="polite">Main steps</b><a href="#help" id="trouble">Help</a><a href="#p1" id="next">Next ↓</a></div><progress aria-label="Main steps"></progress></nav>
+<p id="status">Check off each step as you go.</p>
+<main>
+<details class="core" id="p1" open><summary><i><span>01   /   Parked · USB connected</span><em></em></i>Find the installed version</summary>
+<p>Your green menu works. Leave the 16 GB M.I.B. installer out. Use the 4 GB stick for this upgrade and for support.</p>
+<label><input type="checkbox"><span>Park, keep the unit powered and unplug the phone. Keep your M.I.B. backups. Insert <b>SUPERBMOD</b> in the same port.</span></label>
+<label><input type="checkbox"><span>Hold <b>MENU</b> past the service screen for 10–20 seconds. Choose <b>Green Engineering Menu</b> if prompted. Open <b>Superb_Card_USB</b> on the main page.</span></label>
+<label><input type="checkbox"><span>Select <b>1. Installed status</b>. Read the <b>Installed</b> line. The tools version at the top belongs to the USB stick.</span></label>
+<div class="pick"><strong>Which result do you see?</strong><p><b>No, or 1.5 with features off</b> — continue to step 2.</p><p><b>1.5 with active features</b> — choose Repair first to keep them. To upgrade later, switch everything off in the old Superb page, restart and return to step 2.</p><p><b>1.6 already installed</b> — skip installation. If the page disappears, use Repair. Otherwise go to step 3.</p><a href="#help">Repair, missing page or error ↓</a></div>
+</details>
+<details class="core" id="p2"><summary><i><span>02   /   Upgrade from 1.5 or install</span><em></em></i>Install the new controls</summary>
+<p class="route">Superb_Card_USB</p><label><input type="checkbox"><span>Select <b>2. Check unit</b>. Continue only after <b>OK: firmware K3343</b>. For a clean installation the start script is <b>factory</b> and the iPhone launcher is <b>none</b>.</span></label>
+<label><input type="checkbox"><span>Select <b>3. Install 1.6</b> once. Allow several minutes. Leave power and USB connected until <b>OK: installed 1.6</b>. A STOPPED message means the action failed. Take a photo and use Help.</span></label>
+<label><input type="checkbox"><span>Open <b>1. Installed status</b> again. Look for <b>Installed: 1.6</b> and <b>Menu: available without USB</b>. All optional features start off.</span></label>
+<aside>Do not use Software Update for this stick. Install copies the add-on and its green-menu page. It does not update the Columbus firmware.</aside>
+</details>
+<details class="core" id="p3"><summary><i><span>03   /   Unplug · restart · verify</span><em></em></i>Check it without the stick</summary>
+<label><input type="checkbox"><span>Exit the green menu. Once the operation is finished, safely eject USB in the car and unplug it. Leave both sticks out.</span></label>
+<label><input type="checkbox"><span>Hold the volume/power knob until the display goes dark and the unit restarts. Wait for the normal home screen. This is the restart used throughout this guide.</span></label>
+<label><input type="checkbox"><span>Hold <b>MENU</b> again and open the green menu. Find <b>Superb</b> on the main page. Open <b>Installed status</b> to confirm version 1.6.</span></label>
+<p><b>Superb_Card_USB</b> belongs to the stick and disappears. <b>Superb</b> belongs to the car. If both vanish, use Help below.</p>
+</details>
+<section id="features"><h2>Choose any feature</h2><p>No installation order. Open <b>Superb</b> and pick <b>Superb_CarPlay</b> or <b>Superb_Controls</b>. The names below match the submenus.</p>
+<aside><b>How to keep a change</b><br>Change one setting while parked. Wait for OK and restart. Test it. If <b>Installed status</b> shows <b>TRIAL</b>, select <b>Confirm</b> on the main Superb page during that same start. Confirm saves the whole current combination. If anything is wrong, skip Confirm and see Help.</aside>
+<p>OFF works the same way. A new combination of remaining features may also need Confirm. With everything off there is nothing to confirm.</p></section><details class="extra" id="p4"><summary><i><span>CarPlay   /   Wireless · two restarts</span><em></em></i>Wireless CarPlay</summary>
+<p class="route">Superb → Superb_CarPlay → Superb_Wireless</p><p><b>Why check Bluetooth?</b> The iPhone finds the car over Bluetooth, then Wi-Fi carries CarPlay. The check installs a temporary Bluetooth startup wrapper and runs a compatibility test for one start. It checks that the original Bluetooth service starts and stays running for 90 seconds. It cannot tell whether you can hear a call. That is your part of the test.</p>
+<label><input type="checkbox"><span>Verify wired CarPlay already works. Unplug the cable. Choose <b>1. Check Bluetooth</b> and wait for OK. Wireless stays off during this test.</span></label>
+<h3>First restart · normal Bluetooth</h3>
+<label><input type="checkbox"><span>Restart, wait <b>two full minutes</b>, then place a normal Bluetooth call. Check both voices. Play music over Bluetooth. If either fails, choose <b>Wireless OFF</b>, restart and export logs.</span></label>
+<label><input type="checkbox"><span>If both work, go back to <b>Superb_Wireless</b> during this same start. Choose <b>2. Wireless ON</b>. Wait for OK. If refused, photograph the message and export logs.</span></label>
+<h3>Second restart · wireless CarPlay</h3>
+<label><input type="checkbox"><span>Restart. Turn on the car’s Wi-Fi hotspot and your iPhone’s Wi-Fi and Bluetooth. Keep the cable out. Pair or tap the car in iPhone Bluetooth settings and accept CarPlay. Allow a minute to connect.</span></label>
+<label><input type="checkbox"><span>Wait at least <b>two minutes</b> after restart. Test audio, microphone, a call and factory navigation. Only if they work, choose <b>Superb → Confirm</b> in this start.</span></label>
+<p>If it fails, choose <b>Wireless OFF</b> and restart. This is for iPhones. Android Auto remains wired.</p>
+</details>
+<details class="extra" id="p5"><summary><i><span>CarPlay   /   Nav</span><em></em></i>Directions and music between the dials</summary>
+<p class="route">Superb → Superb_CarPlay → Superb_Nav</p><label><input type="checkbox"><span>Choose <b>ON</b> and restart. Connect your phone. Start a route while parked. Look for an arrow and distance on the instrument display. Play a song and check its title.</span></label>
+<label><input type="checkbox"><span>End the route. Check that the car’s own navigation can take over. Confirm a good trial. To undo, select <b>OFF</b> and restart.</span></label>
+<p>Directions and music share the Nav switch. What the display shows depends on the phone and cluster.</p>
+</details>
+<details class="extra" id="p6"><summary><i><span>Controls   /   Buttons</span><em></em></i>NAV, PHONE and MEDIA shortcuts</summary>
+<p class="route">Superb → Superb_Controls → Superb_Buttons</p><label><input type="checkbox"><span>Choose <b>NAV, PHONE, MEDIA open CarPlay</b> for maps, phone and now playing. Choose <b>NAV resumes last CarPlay view</b> instead if you prefer your previous app. Restart.</span></label>
+<label><input type="checkbox"><span>With CarPlay active, tap each key. Hold it for two seconds to use the factory action. Confirm a good trial. <b>Factory button actions</b> restores standard behavior after restart.</span></label>
+<p>Works independently of the steering-wheel setting. Your iPhone chooses the maps app.</p>
+</details>
+<details class="extra" id="p7"><summary><i><span>Controls   /   Wheel</span><em></em></i>Steering wheel buttons</summary>
+<p class="route">Superb → Superb_Controls → Superb_Wheel</p><label><input type="checkbox"><span>Select <b>ON</b> and restart. Menu/OK should open CarPlay when connected, otherwise the main menu. Back opens the main menu. Test heating and Travel Assist → navigation if equipped. Assist keeps its existing function.</span></label>
+<label><input type="checkbox"><span>Use <b>Superb_Recovery → Show pressed wheel buttons</b> if a key does nothing. Confirm a good trial or select <b>OFF</b> and restart.</span></label>
+</details>
+<details class="extra" id="p8"><summary><i><span>Controls   /   Arrows</span><em></em></i>Map and trip view with the arrows</summary>
+<p class="route">Superb → Superb_Controls → Superb_Arrows</p><label><input type="checkbox"><span>Select <b>Arrows move cluster menu: ON</b> and restart. Start a CarPlay route. Menu/OK requests the guidance page. Back requests the trip view. Without a route, Menu opens the main screen.</span></label>
+<label><input type="checkbox"><span>Confirm a good trial. Select <b>OFF</b> and restart to undo.</span></label>
+<p>This mode takes priority for those two keys. It loads the shared phone guidance software while on, even if Nav is off. It cannot cycle all instrument menus.</p>
+</details>
+<details class="extra" id="p9"><summary><i><span>CarPlay   /   Fast · experimental</span><em></em></i>Start CarPlay earlier</summary>
+<p class="route">Superb → Superb_CarPlay → Superb_Fast</p><aside>Leave this off unless you want to test startup order. It may delay factory navigation or voice control. A faster start is unproven in your car.</aside>
+<label><input type="checkbox"><span>Choose <b>CarPlay starts first</b> and restart. Wait <b>three minutes</b>. Check navigation, voice, camera, audio, phone and CarPlay.</span></label>
+<label><input type="checkbox"><span>Confirm only after the trial has completed successfully. If anything is missing or delayed, select <b>Factory start order</b> and restart.</span></label>
+</details>
+</main><section id="help"><h2>Help &amp; recovery</h2><h3>Both pages disappear</h3><p>With the 4 GB stick connected, restart and open <b>Superb_Card_USB → Superb_Card_USB_Repair → Repair existing menu</b>. Wait for OK, exit, safely eject, unplug and restart. Repair keeps the installed version and settings. It works only if the add-on is installed. Version 1.5 reads its page after the USB link. A missing stick can stop Columbus before it reaches that page. Version 1.6 loads the page first.</p><h3>No USB page</h3><p>Insert only SUPERBMOD in the same socket before restarting. Open the main green menu again. If it is still missing, photograph the menu and stop. Do not reinstall M.I.B. or flash firmware.</p><h3>An action failed</h3><p>Photograph the exact message. Reconnect SUPERBMOD and open <b>Superb_Card_USB → Superb_Card_USB_Export → Export to USB</b>. Wait for <b>Exported SuperbLogs-N</b>. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log and status.txt. Keep it private. Old versions may have only partial logs.</p><h3>A trial went wrong</h3><p>Skip Confirm. Once the action has finished, restart. An unconfirmed combination falls back to factory screen startup. Switch the problem feature off and restart. To try the same combination again, use <b>Superb_Recovery → Retry</b> before restarting. If Bluetooth failed, use Wireless OFF and restart.</p><h3>Remove the add-on</h3><p>Export logs first. In 1.6 open <b>Superb → Superb_Recovery → Superb_Remove → Remove everything</b>. Or use <b>Superb_Card_USB_Remove</b> on the 4 GB stick. Wait for OK and restart. This removes Superb, including its settings and local logs. M.I.B. remains installed.</p><a href="#p1">Back to setup ↑</a></section>
+<footer><p id="status2">Progress stays in this browser.</p><button id="reset">Reset this guide</button></footer>
+<script>
+const $=q=>document.querySelector(q)
+const boxes=[...document.querySelectorAll('input')]
+const main=[...document.querySelectorAll('.core input')]
+const key='superb-k3343-1.6'
+const first=()=>main.find(x=>!x.checked)
+try{
+ const data=JSON.parse(localStorage.getItem(key))
+ if(Array.isArray(data)&&data.length===boxes.length) boxes.forEach((b,i)=>b.checked=data[i]===true)
+}catch{}
+function refresh(){
+ const n=main.filter(x=>x.checked).length
+ $('nav b').textContent=n+' / '+main.length+' main'
+ $('progress').max=main.length
+ $('progress').value=n
+ $('#next').textContent=first()?'Next ↓':'Options ↓'
+ $('#status').textContent=first()?'Next · '+first().closest('details').querySelector('summary').lastChild.textContent:'Main checklist complete. Choose any optional features below.'
+ document.querySelectorAll('details').forEach(d=>{
+  const count=d.querySelectorAll('input').length
+  const done=d.querySelectorAll(':checked').length
+  d.querySelector('em').textContent=done===count?'✓ Done':done+' / '+count
+ })
+ try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}
+ catch{$('#status2').textContent='Saving unavailable. Keep this tab open.'}
+}
+function goToStep(){
+ const d=(first()||$('.extra input')).closest('details')
+ d.open=true
+ return d
+}
+$('#next').onclick=e=>{
+ e.preventDefault()
+ if(!first()){ $('#features').scrollIntoView(); return }
+ const d=goToStep()
+ if(first()&&d.querySelector('input')!==first())first().closest('label').scrollIntoView({block:'center'})
+ else d.scrollIntoView({block:'start'})
+}
+$('#reset').onclick=()=>{
+ if(!confirm('Clear all checks on this page, including optional features?'))return
+ boxes.forEach(x=>x.checked=false)
+ document.querySelectorAll('details').forEach(d=>d.open=false)
+ refresh()
+ goToStep()
+ window.scrollTo(0,0)
+}
+$('main').onchange=refresh
+refresh()
+function openLinkedStep(){
+ const step=document.getElementById(location.hash.slice(1))
+ if(step && step.tagName==='DETAILS'){
+  step.open=true
+  step.scrollIntoView()
+ }
+}
+window.addEventListener('hashchange',openLinkedStep)
+openLinkedStep()
+if(!location.hash){
+ if(first()&&!$('#p1 input:not(:checked)'))$('#p1').open=false
+ if(first())goToStep()
+}
+</script></body></html>

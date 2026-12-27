@@ -41,6 +41,7 @@
   pre{background:#0f1418;color:#dbe4ea;border-radius:8px;padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.5}
   footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
   @media print{body{font-size:12pt}.wrap{max-width:none;padding:0}.note,pre{break-inside:avoid}h2{break-after:avoid}a{color:var(--ink);text-decoration:none}}
+body{overflow-wrap:anywhere} @media(max-width:540px){dl.lead{display:block}dd{margin:0 0 12px}}
 </style>
 </head>
 <body>
@@ -52,44 +53,32 @@
     confirmed in the car. Companion to the step-by-step <a href="install.html">installation guide</a>.</p>
 </header>
 
-<div class="note safe">
-  <b>The one idea behind all of it</b>
-  Nothing here replaces a factory file. The screen software (<code>lsd.sh</code>) gets one extra block that, before it
-  starts, loads our Java classes <i>in front of</i> the factory ones for the features you switched on. Those classes
-  reuse the unit's own interfaces, so the car behaves normally and the add-on only adds. Every feature is off until you
-  switch it on, each switch is a <b>trial</b> that undoes itself unless you Confirm, and the original files stay on the
-  unit and are checked byte-for-byte. Remove puts the exact factory files back.
-</div>
-
+<div class="note safe"><b>Two different menus</b>
+The installed M.I.B. launcher looks for a menu on the connected USB stick. The first stick supplies M.I.B. and backups. The second supplies Superb_Card_USB for installation, repair and export. The installed Superb page should survive removal. See <a href="install.html#mib">M.I.B. installation</a> and <a href="LESSONS.md">what failed during testing</a>.</div>
 <div class="toc">
   <b>Contents</b>
   <ol>
     <li><a href="#legend">How to read this</a></li>
-    <li><a href="#boot">The green menu, trial &amp; brick-safety</a></li>
+    <li><a href="#boot">The green menu, trial &amp; recovery</a></li>
     <li><a href="#navmusic">Phone navigation &amp; music in the cluster</a></li>
     <li><a href="#mapnomap">Arrows move the cluster menu (map / no-map)</a></li>
     <li><a href="#wheel">New steering-wheel buttons</a></li>
     <li><a href="#panel">NAV / PHONE / MEDIA open CarPlay</a></li>
     <li><a href="#wireless">Wireless CarPlay</a></li>
-    <li><a href="#carrier">Full menu switching (researched, not shipped)</a></li>
+
     <li><a href="#carplay">CarPlay responsiveness</a></li>
     <li><a href="#sources">Sources</a></li>
   </ol>
 </div>
 
 <h2 id="legend">How to read this</h2>
-<p>Each feature carries a status:</p>
-<ul>
-  <li><span class="pill ok">built</span> implemented, on the card, and passes the desk tests.</li>
-  <li><span class="pill car">car-confirm</span> the desk tests prove the right command is sent; the visible result is
-    confirmed on the first drive (the same honesty that applies to the CarPlay arrows themselves).</li>
-  <li><span class="pill lab">research</span> understood and prepared, but not shipped on the card.</li>
-</ul>
-
-<h2 id="boot">The green menu, trial &amp; brick-safety <span class="pill ok">built</span></h2>
+<p>Built means tested on the host. Check the visible results in the parked car before confirming a trial. The 1.6 repair still needs an unplugged restart on the reference car.</p>
+<h2 id="boot">The green menu, trial &amp; recovery <span class="pill ok">built</span></h2>
 <p>This is the foundation every feature sits on.</p>
+<h3>Why the menu can vanish</h3>
+<p>K3343 reads the pages in name order. When the USB stick is absent, its broken M.I.B. link stops the parser. The 1.5 page came after that link. Version 1.6 puts the installed page first using <code>y_superb.esd</code>. Only Superb_Card_USB depends on the stick. See <a href="superb-checklist.html#help">menu repair</a>.</p>
 <h3>How the add-on loads</h3>
-<p>The factory start script <code>lsd.sh</code> launches the screen software (a Java VM). Installing adds one marked
+<p>The factory start script <code>lsd.sh</code> launches the screen software (a Java VM). Enabling a feature adds one marked
   block to <code>lsd.sh</code> that runs <code>boot.sh</code> first. <code>boot.sh</code> decides whether this start is
   factory, a <b>trial</b>, or a <b>confirmed</b> run, and if so prints the list of module jars to put on the VM's
   boot classpath (<code>-Xbootclasspath/p:</code>) &mdash; so our classes are found before the factory ones, only for
@@ -97,19 +86,10 @@
 <h3>Trial &amp; Confirm</h3>
 <p>When you switch a feature on, a marker is written and the next start is a one-time trial. If you don't press
   <b>Confirm</b> in that start, the following start is factory again. After Confirm, three quick restarts in a row also
-  fall back to factory. So a bad change can never stick on its own.</p>
-<h3>Brick-safety</h3>
-<ul>
-  <li>Install refuses any firmware but K3343 and writes nothing if a card file is damaged.</li>
-  <li>The only factory file ever overwritten is <code>lsd.sh</code>; its original is kept on the unit.</li>
-  <li><b>Restore is verified:</b> remove only writes back a factory <code>lsd.sh</code> whose checksum matches the known
-    K3343 one, preferring the copy inside the unit over the card; if neither verifies it <b>refuses</b> and leaves the
-    working script in place. A corrupt card can never put a bad start file on the unit.</li>
-  <li>The tests cut the power before every single file operation, hundreds of times, and the simulated unit always
-    started and could always be put back.</li>
-</ul>
-<p>Built on: <code>src/unit/{lsd-block.txt,boot.sh,superb.sh}</code>, the unit's own green-menu page mechanism.</p>
-
+  fall back to factory. These safeguards reduce the risk of a repeated bad start.</p>
+<h3>Recovery and logs</h3>
+<p>Keep the original K3343 backups. Enabling features changes screen startup. The wireless compatibility check also installs a wrapper around btstack and keeps the original Bluetooth program. An unconfirmed restart falls back to factory startup. Removal checks the factory script before restoring it.</p>
+<p>Connect SUPERBMOD and choose Superb_Card_USB → Superb_Card_USB_Export → Export to USB. Each SuperbLogs-N folder contains actions.log and status.txt. Save the exact on-screen error too.</p>
 <h2 id="navmusic">Phone navigation &amp; music in the cluster <span class="pill car">car-confirm</span></h2>
 <dl class="lead">
   <dt>What</dt><dd>CarPlay turn arrow, distance, ETA and the track title shown in the MaxiDot.</dd>
@@ -137,29 +117,20 @@
   <li><b>Back (down)</b> → <b>any time</b>, request focus <code>NATIVE</code> → the cluster resets to the trip view
     (it clears the phone-guidance arrow/distance). This works even when you didn't want navigation in the dials.</li>
 </ul>
-<p>It issues an existing, reversible request on the path that already works &mdash; <b>no new CAN message, no gateway
-  change</b>. All of it is wrapped so that if the navigation module isn't loaded, the arrow simply does nothing in this
-  mode. The mode is stored as the single word <code>bap</code> in <code>/mnt/persist/superb/wheelmenu</code> and is
-  removed automatically if you switch the wheel or navigation feature off.</p>
-<div class="note tip"><b>What's proven, and the honest limit</b>
-  The desk tests prove the correct focus request is issued for every case (map while guiding, reset on Back, main menu
-  with no route, nothing when the module is absent). That the dials <i>visibly</i> switch is confirmed on your first
-  drive. Back reliably clears the <b>CarPlay/phone</b> map; the car's <b>own factory</b> navigation display is driven by
-  the car, not by this overlay, so a factory route may stay &mdash; confirm it. Nothing here can make matters worse: it
-  is only a BAP focus request, and the mode is off at once when you turn it off.</div>
-
+<p>Arrows loads the route provider automatically and takes precedence over Wheel for these two keys. Changing Wheel or Nav leaves the Arrows preference intact. Restart after changing it. The cluster decides what appears and factory navigation can remain visible. This cannot cycle all cluster pages.</p>
 <h2 id="wheel">New steering-wheel buttons <span class="pill ok">built</span></h2>
 <dl class="lead">
-  <dt>What</dt><dd>Gives the five 2021-wheel buttons a job on the big screen.</dd>
+  <dt>What</dt><dd>Maps Menu/OK, Back, heating and Travel Assist where available. Assist stays native.</dd>
   <dt>Based on</dt><dd>Own code. The codes come from
     <a href="https://github.com/GabrielMastny/Skoda_2021MUFUSteeringWheel_Converter">GabrielMastny's converter</a> research.</dd>
 </dl>
 <p>The 2021 wheel sends button codes on CAN <code>0x5BF</code> that the older car ignores. Two of the five reach the
   screen software but do nothing; the other three are dropped by a lookup table on the radio board. A tiny helper
   (<code>wheelmem</code>) opens those three entries in that board's RAM at each start &mdash; after comparing the whole
-  table with the expected one &mdash; so the codes arrive. <code>wheel.jar</code> then gives all five a function. It
+  table with the expected one &mdash; so the codes arrive. <code>wheel.jar</code> handles the shortcuts. It
   changes memory only, never a file and never the flash.</p>
 
+<p>Arrow mode selects the route provider automatically. When wheel remapping is off, a separate handler leaves the other wheel keys alone.</p>
 <h2 id="panel">NAV / PHONE / MEDIA open CarPlay <span class="pill car">car-confirm</span></h2>
 <dl class="lead">
   <dt>What</dt><dd>The unit's own NAV / PHONE / MEDIA buttons open CarPlay's map, Phone and Now-Playing; hold 2&nbsp;s for the car's own function.</dd>
@@ -170,34 +141,15 @@
   then decides <i>which</i> app (so NAV may open Apple Maps or your default). A long press falls back to the car's own
   function. If anything looks different from this firmware, the button is left exactly as it was.</p>
 
+<p>The panel can run alone. Early CarPlay also has a standalone startup monitor, so neither needs a prior feature selection.</p>
 <h2 id="wireless">Wireless CarPlay <span class="pill car">car-confirm</span></h2>
 <dl class="lead">
   <dt>What</dt><dd>CarPlay over the car's own Wi-Fi, no adapter.</dd>
   <dt>Based on</dt><dd><a href="https://github.com/chrzanowy/mhi2-wireless-carplay">chrzanowy/mhi2-wireless-carplay</a> 2.2.3 (on LIVI / UxPlay), built for K3343.</dd>
 </dl>
-<p>The phone finds the car over Bluetooth, gets the hotspot details, then talks to a receiver on the unit over Wi-Fi.
-  Our part is the K3343 profile plus a small wrapper around the Bluetooth program so the factory one still runs when the
-  feature is off. Because it changes the Bluetooth program, it has an extra first step: a <b>look-only test</b> that just
-  checks the program looks as expected for one start before anything is enabled. One program that shows the picture and
-  plays the sound (<code>airplayd</code>) is the original author's compiled file, pinned by checksum; everything else is
-  compiled from source.</p>
-
-<h2 id="carrier">Full menu switching (researched, not shipped) <span class="pill lab">research</span></h2>
-<p>Switching <i>all six</i> cluster menus from the arrows (not just map/trip) is possible but needs the gateway. The
-  analogue cluster only obeys the old wheel's codes (<code>0x08</code> = menu/back, hold = main menu). The unit can be
-  made to send a clean CAN frame carrying that code, and a single reversible gateway routing rule (written with ODIS)
-  relabels it so the cluster sees a real wheel press. We reverse-engineered and proved every part that doesn't need the
-  car (the send path from the unit, the exact rule bytes, a small helper that builds the frame), but it is deliberately
-  <b>not on the card</b>: it writes to the vehicle bus, and three things must be checked at the car first. Full write-up
-  and the staged, read-only-first procedure: <code>docs/WHEEL-MENU.md</code>.</p>
-
-<h2 id="carplay">CarPlay responsiveness</h2>
-<p>If CarPlay feels sluggish, the biggest, safest win is to <b>use the cable</b>: wired CarPlay decodes in hardware with
-  no Wi-Fi jitter and is noticeably quicker; plugging in hands over automatically and unplugging returns to wireless.
-  The rest is set by the unit's hardware, so no software setting makes a big difference. Two small, reversible wireless
-  tuning nudges exist (dropping stale frames a little sooner; choosing a clearer 2.4&nbsp;GHz channel) but they only
-  trim occasional lag spikes, not the overall feel.</p>
-
+<p>Bluetooth introduces the iPhone to the car. Wi-Fi carries CarPlay. Check Bluetooth installs the wrapper and runs the compatibility probe for one start with wireless off. The factory service must stay up for 90 seconds. Wait two minutes, test a normal call in both directions and play music. Only then enable Wireless in the same start. Restart again to test pairing, audio and navigation. See the <a href="superb-checklist.html#p4">two-restart checklist</a>. The receiver uses the upstream compiled airplayd.</p>
+<h2 id="carplay">Earlier CarPlay startup</h2>
+<p>Fast changes the order of startup services. Without Nav or Arrows, fast.jar uses EarlyBoot so that the timer works without the phone route provider. A time saving has yet to be measured on this unit. Wait three minutes and check factory navigation, voice, camera, audio and phone. Restore Factory start order if any regress.</p>
 <h2 id="sources">Sources</h2>
 <ul>
   <li><a href="https://github.com/elibosley/mib2-carplay-cluster">elibosley/mib2-carplay-cluster</a> — navigation &amp; music in the cluster.</li>
@@ -207,7 +159,7 @@
   <li>Project detail: <code>README.md</code>, <code>docs/STATUS.md</code>, <code>docs/WHEEL-MENU.md</code>.</li>
 </ul>
 
-<footer>Superb add-on · <code>MHI2_ER_SKG11_K3343</code> (MU1433). Everything here is off until switched on and reversible.</footer>
+<footer>Superb add-on · <code>MHI2_ER_SKG11_K3343</code> (MU1433). Everything here is off until switched on.</footer>
 </div>
 </body>
 </html>

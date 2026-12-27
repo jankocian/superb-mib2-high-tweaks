@@ -66,28 +66,30 @@ logic() {
     unit "$u" off nav; is "nav off" "$(files "$u")" O-; is "back to the set confirmed before" "$(start "$u")" yes
     unit "$u" off wheel; is "all off" "$(files "$u")" F-; is "all off start" "$(start "$u")" factory
     unit "$u" on nav; start "$u" > /dev/null; unit "$u" on wheel; is "back to a confirmed set" "$(start "$u")" yes; unit "$u" off wheel; is "a used trial stays used" "$(start "$u")" factory
-    # CarPlay first: the files are what cpnav.FastStart writes; its own test runs in build_nav.sh
-    f=$u/mnt/persist/superb/fast_start; unit "$u" off nav; unit "$u" fast-on; is "CarPlay first without navigation" "$? $(ls "$f" 2>/dev/null)" "1 "
-    unit "$u" on nav; unit "$u" retry; unit "$u" on wheel; unit "$u" off wheel; rm -f "$u"/mnt/persist/superb/ok.*-nav; unit "$u" fast-on; is "CarPlay first before Confirm" "$? $(ls "$f" 2>/dev/null)" "1 "
-    unit "$u" retry; start "$u" > /dev/null; unit "$u" confirm; unit "$u" fast-on; is "CarPlay first ON" "$? $(cat "$f")" "0 try 1 0"
-    start "$u" > /dev/null; is "trial left for the screen" "$(cat "$f")" "try 1 0"; echo "tried 1 0" > "$f"; unit "$u" confirm; is "confirm too early" "$? $(cat "$f")" "1 tried 1 0"
-    echo "finished 1 0" > "$f"; start "$u" > /dev/null; unit "$u" confirm; is "confirm in a later start" "$? $(ls "$f" 2>/dev/null)" "0 "
-    unit "$u" fast-on; start "$u" > /dev/null; echo "finished 1 0" > "$f"; unit "$u" confirm; is "confirmed CarPlay first" "$? $(cat "$f")" "0 on 1 0"
-    start "$u" > /dev/null; unit "$u" fast-on; is "stays on" "$? $(cat "$f")" "0 on 1 0"; unit "$u" status; is "status shows it" "$(grep -c 'CarPlay first: ON' "$u.out")" 1
-    unit "$u" fast-off; is "CarPlay first OFF" "$? $(ls "$f" 2>/dev/null)" "0 "; unit "$u" fast-on; unit "$u" off nav; is "goes with navigation" "$(ls "$f" 2>/dev/null)" ""
-    # the unit's own buttons: Wheel.java reads the file, its test runs in build_wheel.sh
-    b=$u/mnt/persist/superb/buttons; unit "$u" buttons maps; is "buttons without wheel" "$? $(ls "$b" 2>/dev/null)" "1 "
-    unit "$u" on wheel; rm -f "$u"/mnt/persist/superb/ok.*; unit "$u" buttons maps; is "buttons before Confirm" "$? $(ls "$b" 2>/dev/null)" "1 "
-    unit "$u" retry; start "$u" > /dev/null; unit "$u" confirm; unit "$u" status; is "status: the car's own" "$(grep -c "MEDIA: the car's own" "$u.out")" 1
-    unit "$u" buttons maps; is "buttons ON" "$? $(cat "$b")" "0 3"; unit "$u" buttons last; is "NAV as it was left" "$? $(cat "$b")" "0 0"; unit "$u" status; is "status shows it" "$(grep -c 'MEDIA: CarPlay, NAV as' "$u.out")" 1
-    unit "$u" buttons bogus; is "unknown choice" "$? $(cat "$b")" "1 0"; unit "$u" buttons off; is "buttons OFF" "$? $(ls "$b" 2>/dev/null)" "0 "
-    unit "$u" buttons maps; unit "$u" off wheel; is "goes with the wheel" "$(ls "$b" 2>/dev/null)" ""
-    # arrows move the cluster menu (bap): needs wheel AND nav; reads $WMENU; its Java runs in build_wheel.sh
-    w=$u/mnt/persist/superb/wheelmenu; unit "$u" on wheel; unit "$u" wheelmenu bap; is "wheelmenu before confirm/nav" "$? $(ls "$w" 2>/dev/null)" "1 "
-    unit "$u" on nav; start "$u" > /dev/null; unit "$u" confirm
-    unit "$u" wheelmenu bap; is "wheelmenu ON" "$? $(cat "$w")" "0 bap"; unit "$u" status; is "status shows arrows" "$(grep -c 'Arrows move the cluster menu: ON' "$u.out")" 1
-    unit "$u" wheelmenu bogus; is "wheelmenu bad choice" "$? $(cat "$w")" "1 bap"; unit "$u" wheelmenu off; is "wheelmenu OFF" "$? $(ls "$w" 2>/dev/null)" "0 "
-    unit "$u" wheelmenu bap; unit "$u" off nav; is "wheelmenu goes with nav" "$(ls "$w" 2>/dev/null)" ""; unit "$u" off wheel
+    # Every secondary control can be selected first, with no user prerequisites.
+    unit "$u" off wheel; unit "$u" off nav
+    f=$u/mnt/persist/superb/fast_start
+    b=$u/mnt/persist/superb/buttons
+    w=$u/mnt/persist/superb/wheelmenu
+    unit "$u" fast-on; is "early alone" "$? $(cat "$f") $(files "$u") $(start "$u")" "0 try 1 0 O- trial"
+    echo "tried 1 0" > "$f"; unit "$u" confirm; is "too early" $? 1
+    echo "finished 1 0" > "$f"; unit "$u" confirm; is "confirm early" "$? $(cat "$f")" "0 on 1 0"
+    unit "$u" on nav; unit "$u" off nav; is "early survives nav off" "$(cat "$f")" "on 1 0"
+    unit "$u" fast-off; is "early off" "$(files "$u")" "F-"
+    unit "$u" buttons maps; is "panel alone" "$? $(cat "$b") $(start "$u")" "0 3 trial"
+    unit "$u" confirm; unit "$u" buttons last; is "panel last" "$(cat "$b")" 0
+    unit "$u" buttons bogus; is "panel invalid" "$? $(cat "$b")" "1 0"
+    unit "$u" on wheel; unit "$u" off wheel; is "panel survives wheel off" "$(cat "$b")" 0
+    unit "$u" buttons off; is "panel off" "$(files "$u")" "F-"
+    unit "$u" wheelmenu bap; is "arrows alone" "$? $(cat "$w") $(files "$u") $(start "$u")" "0 bap OO trial"
+    unit "$u" confirm; unit "$u" wheelmenu bogus; is "arrows invalid" "$? $(cat "$w")" "1 bap"
+    unit "$u" on nav; unit "$u" on wheel; unit "$u" off nav; unit "$u" off wheel
+    is "arrows survive both OFF" "$(cat "$w") $(files "$u")" "bap OO"
+    unit "$u" wheelmenu off; is "arrows off" "$(files "$u")" "F-"
+    mv "$u/mnt/app/eso/hmi/engdefs/y_superb.esd" "$u/mnt/app/eso/hmi/engdefs/zz_superb.esd"
+    card "$u" repair; is "repair menu" $? 0
+    cmp -s "$u/mnt/app/eso/hmi/engdefs/y_superb.esd" "$CARD/superb/superb.esd" && ok || bad "repair lost the installed page"
+    [ ! -e "$u/mnt/app/eso/hmi/engdefs/zz_superb.esd" ] && ok || bad "duplicate menu"
     unit "$u" on nav; unit "$u" fast-on; unit "$u" wheel-show; is "wheel-show" $? 0; unit "$u" on bogus; is "unknown module" $? 1
     mkdir "$u/ramdisk/superb.lock"; unit "$u" off nav; is "second action at once" $? 1; rmdir "$u/ramdisk/superb.lock"
     # brick guard: a corrupt factory start file is never restored -- remove refuses, the live script is left untouched

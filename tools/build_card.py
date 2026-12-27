@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Assemble the SD card folder, or verify a copy of it.
-  python3 -I tools/build_card.py build VERSION OUT_DIR     (OUT_DIR must not exist)
-  python3 -I tools/build_card.py verify DIR                 every file against CARD_SHA256.txt
-Inputs are pinned: a different byte in any of them stops the build."""
-import hashlib, os, re, sys, zipfile
+"""Pinned components of the Superb USB payload. Use tools/superb_usb.py to stage or verify it."""
+import hashlib, io, os, zipfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FW = "firmware/x/"
 PIN = {  # target in superb/: (source, sha256)
@@ -36,8 +33,28 @@ def files(version):
     for dst, (src, pin) in PIN.items():
         out[dst] = rd(src)
         assert pin in (None, sha(out[dst])), f"{src} is not the pinned file"
+    out["sha256.awk"] = out["sha256.awk"].replace(b'    if (length(sprintf("%c", 0)) != 1 || length(ORD) != 256)',
+        b'    count_bytes = 0; for (byte in ORD) count_bytes++\n    if (length(sprintf("%c", 0)) != 1 || count_bytes != 256)')
     out["ours/lsd.sh"] = patched_lsd(out["factory/lsd.sh"])
-    for f in ("superb.sh", "boot.sh", "superb.esd"):
+    # Alternative classpaths. Do not start wheel remapping for panel shortcuts,
+    # or the whole phone navigation stack for a startup order change.
+    keys = rd("build/wheel/keys.jar")
+    assert sha(keys) == "7e147e4830b8bafd9193d45c23bc99854a195841ac904b2ec1809345c426366c"
+    out["jars/keys.jar"] = keys
+    fast = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(out["jars/nav.jar"])) as nav, zipfile.ZipFile(fast, "w") as subset:
+        for cls in ("cpnav/FastStart.class", "de/adi961/miblogger/MIBLogger.class",
+                    "de/vw/mib/asl/framework/internal/startupv7r/StartupVariantDefinitionBuilder.class"):
+            data = nav.read(cls)
+            if cls.endswith("StartupVariantDefinitionBuilder.class"):
+                assert data.count(b"cpnav/FastStart") == 1
+                data = data.replace(b"cpnav/FastStart", b"cpnav/EarlyBoot")
+            subset.writestr(nav.getinfo(cls), data)
+        early = rd("build/wheel/EarlyBoot.class")
+        assert sha(early) == "f000313599c581128114f0447081f4ebcc53e792b5224cd145f94311821cd75b"
+        subset.writestr(zipfile.ZipInfo("cpnav/EarlyBoot.class"), early)
+    out["jars/fast.jar"] = fast.getvalue()
+    for f in ("superb.sh", "boot.sh", "superb.esd", "diagnostics.sh"):
         out[f] = rd("src/unit/" + f).replace(b"@VERSION@", version.encode())
     out["VERSION"] = version.encode() + b"\n"
     t = b"superb\0test 1.0\n\xe9\xff\n1\nlast"   # see selftest() in superb.sh
@@ -55,45 +72,3 @@ def files(version):
     for f in ("superb.sh", "boot.sh", "superb.esd", "ours/mm-ipod", "wlcp/wlcp.sh"):
         assert b"\r" not in out[f] and max(out[f]) < 128, f + " must be plain ASCII with LF"
     return out
-
-
-def build(version, dest):
-    assert re.fullmatch(r"[0-9.]+", version)
-    f = files(version)
-    man = "".join(f"{sha(b)} {len(b)} {n}\n" for n, b in sorted(f.items()))
-    card = {"superb/" + n: b for n, b in f.items()}
-    card["superb/MANIFEST"] = man.encode()
-    tmpl = rd("src/card/card.esd")
-    def page_for(mount, where, tag):
-        p = tmpl.replace(b"@MOUNT@", mount).replace(b"@WHERE@", where).replace(b"@TAG@", tag)
-        assert b"@" not in p and b"\r" not in p and max(p) < 128, "card page placeholder/ASCII"
-        return p
-    sd = page_for(b"sda0", b"SD card (slot 1)", b"")
-    usb = page_for(b"usb0", b"USB stick", b"_USB")
-    # M.I.B. links Launcher-<mount>.esd from the medium the card is on; copy the matching one on USB
-    card["esd/Launcher-sda0.esd"] = sd
-    card["esd/Launcher-usb0.esd"] = usb
-    # or MQB Coding Toolbox: Customization > GreenMenu copies these; the page's path must match the medium
-    card["Custom/GreenMenu/superb-card.esd"] = sd
-    card["Custom/GreenMenu/superb-card-usb.esd"] = usb
-    card["READ-ME-FIRST.md"] = rd("docs/IN-CAR.md")
-    os.makedirs(dest)
-    for n, b in card.items():
-        p = os.path.join(dest, n); os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "wb").write(b)
-    open(os.path.join(dest, "CARD_SHA256.txt"), "w").write("".join(f"{sha(b)}  {n}\n" for n, b in sorted(card.items())))
-    verify(dest)
-
-
-def verify(d):
-    want = dict(reversed(l.rstrip("\n").split("  ", 1)) for l in open(os.path.join(d, "CARD_SHA256.txt")))
-    bad = [n for n, h in want.items() if not os.path.isfile(os.path.join(d, n)) or sha(open(os.path.join(d, n), "rb").read()) != h]
-    if bad: sys.exit("DAMAGED OR MISSING: " + ", ".join(bad))
-    print(f"OK {len(want)} files in {d}")
-
-
-if __name__ == "__main__":
-    a = sys.argv[1:]
-    if len(a) == 3 and a[0] == "build": build(a[1], a[2])
-    elif len(a) == 2 and a[0] == "verify": verify(a[1])
-    else: sys.exit(__doc__)

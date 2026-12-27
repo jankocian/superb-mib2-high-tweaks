@@ -1,92 +1,178 @@
-# Superb add-on: menu page on the unit. One extra page file; no factory page is changed.
+# Superb add-on: installed unit menu. Child screens appear under Superb.
 screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "superb-mib2-high-tweaks by jankocian"
+    label   "Superb 1.6   |   Choose any feature"
     poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh status"
-    label   "Status (read only)"
+    label   "Installed status (read only)"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh confirm"
-    label   "Confirm: everything works (in the first start after a change)"
-
-script
-    value   sys 1 0x0102 "/mnt/app/superb/superb.sh retry"
-    label   "Try again: give the set one more trial start"
+    label   "Confirm after a good trial restart"
 
 keyValue
     value   String sys 0x00000000 0
-    label   "-- Features: restart after a change --"
+    label   "Restart after a change. Test before Confirm."
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Test parked. If a trial fails, factory starts next time."
+    poll    0
+
+screen Superb_CarPlay Superb
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Choose Nav, Wireless or Fast in any order."
+    poll    0
+
+screen Superb_Controls Superb
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Wheel, front Buttons or cluster Arrows"
+    poll    0
+
+screen Superb_Nav Superb_CarPlay
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Phone navigation and music in cluster"
     poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh on nav"
-    label   "Phone navigation and music in the cluster: ON"
+    label   "ON: trial on next restart"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off nav"
-    label   "Phone navigation and music in the cluster: OFF"
+    label   "OFF: restart after change"
 
-script
-    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-on"
-    label   "CarPlay starts first: ON (needs the line above, confirmed)"
+screen Superb_Wheel Superb_Controls
 
-script
-    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-off"
-    label   "CarPlay starts first: OFF"
+keyValue
+    value   String sys 0x00000000 0
+    label   "Menu opens CarPlay. Back opens main menu."
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh on wheel"
-    label   "New steering wheel buttons: ON"
+    label   "ON: trial on next restart"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wheel"
-    label   "New steering wheel buttons: OFF"
+    label   "OFF: restart after change"
+
+screen Superb_Buttons Superb_Controls
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Short press opens CarPlay. Hold for factory."
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons maps"
-    label   "NAV, PHONE, MEDIA open CarPlay: ON (needs the wheel key module, any wheel)"
+    label   "NAV, PHONE, MEDIA open CarPlay"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons last"
-    label   "The same, but NAV shows CarPlay as it was left"
+    label   "NAV resumes last CarPlay view"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons off"
-    label   "NAV, PHONE, MEDIA open CarPlay: OFF"
+    label   "Factory button actions"
+
+screen Superb_Arrows Superb_Controls
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Arrows load phone guidance while enabled"
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu bap"
-    label   "Arrows move the cluster menu: ON (needs the wheel and phone navigation on)"
+    label   "Arrows move cluster menu: ON"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu off"
-    label   "Arrows move the cluster menu: OFF"
+    label   "Arrows move cluster menu: OFF"
+
+screen Superb_Fast Superb_CarPlay
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Experimental. Wait 3 minutes before Confirm."
+    poll    0
 
 script
-    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheel-show"
-    label   "Show pressed steering wheel buttons"
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-on"
+    label   "CarPlay starts first: trial after restart"
 
-screen Superb_Wireless Superb
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh fast-off"
+    label   "Factory start order"
+
+screen Superb_Wireless Superb_CarPlay
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "First check calls with wireless still off."
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh wireless-test"
-    label   "1. Test: Bluetooth only looks (then restart, wait 2 min)"
+    label   "1. Check Bluetooth"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Restart, wait 2 min. Test a call and music."
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh on wireless"
-    label   "2. Wireless CarPlay: ON (restart, then Confirm)"
+    label   "2. Wireless ON: trial after restart"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wireless"
-    label   "Wireless CarPlay: OFF (restart after)"
+    label   "Wireless OFF: restart after change"
 
-screen Superb_Remove Superb
+keyValue
+    value   String sys 0x00000000 0
+    label   "Restart, wait 2 min. Test CarPlay, then Confirm."
+    poll    0
+
+screen Superb_Recovery Superb
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "If trial fails, check Status before retrying"
+    poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh retry"
+    label   "Retry: one more trial restart"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheel-show"
+    label   "Show pressed wheel buttons"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Remove restores factory files."
+    poll    0
+
+screen Superb_Remove Superb_Recovery
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Remove all Superb features and restore factory"
+    poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh remove"
-    label   "Remove everything (factory files back)"
+    label   "Remove everything"

@@ -4,10 +4,10 @@
 #   install                        from the card: copies the add-on and its menu page, switches nothing on
 #   on MODULE | off MODULE         MODULE = nav | wheel | wireless
 #   confirm | retry                keep the set that runs in its trial start | allow one more trial start
-#   fast-on | fast-off             CarPlay starts before navigation and speech (cpnav.FastStart in nav.jar): trial, then confirm
-#   buttons maps|last|off          its own feature, any wheel; needs the wheel key module loaded: NAV, PHONE and MEDIA
-#                                  open CarPlay's app; at once, no restart. Does not touch the wheel-button functions.
-#   wheelmenu bap|off              needs the wheel key module + nav: the two arrows move the cluster CarPlay nav page
+#   fast-on | fast-off             early CarPlay
+#   buttons maps|last|off          faceplate keys
+#   wheelmenu bap|off              cluster arrow shortcuts
+#   export | repair                support actions from USB
 #   wheel-show                     the steering wheel buttons seen since the start
 #   wireless-test                  first step of wireless CarPlay: Bluetooth starts once with a library that only looks
 #   remove                         factory files back, everything of ours deleted
@@ -20,7 +20,10 @@ P="$M/mnt/persist/superb"
 FAST="$P/fast_start"       # "try|tried|finished|on|gaveup|refused LEVEL COUNT", see FastStart.java; no file = factory order
 BUTTONS="$P/buttons"       # what NAV opens, read by Wheel.java: 3 = CarPlay's maps, 0 = CarPlay as it was left; no file = the car's own
 WMENU="$P/wheelmenu"       # "bap" = the arrows move the cluster's CarPlay nav page (read by Wheel.java); no file = the big screen
-MENU="$M/mnt/app/eso/hmi/engdefs/zz_superb.esd"
+# GEM stops reading at the first unreadable file. Sort before the optional
+# z_Launcher-sda0.esd USB link even with the drive unplugged.
+MENU="$M/mnt/app/eso/hmi/engdefs/y_superb.esd"
+OLD_MENU="$M/mnt/app/eso/hmi/engdefs/zz_superb.esd"
 LSD="$M/mnt/app/eso/hmi/lsd/lsd.sh"
 APPS="$M/mnt/app/eso/bin/apps"   # the unit looks here first, so our mm-ipod is found before the factory one, which stays as it is
 RAM="$M/ramdisk"
@@ -28,7 +31,7 @@ LOCK="$RAM/superb.lock"
 LOGFILE="$M/mnt/ota/superb.log"
 LOG=""
 GAWK="${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}"
-MODULES="nav wheel wireless"
+MODULES="nav wheel wireless panel arrows fast"
 WP="$M/mnt/persist/wlcp"  # wireless CarPlay keeps its own places and has its own installer, wlcp/wlcp.sh, which replaces
 WR="$RAM/wlcp"            # the Bluetooth program btstack by a small script and keeps and verifies the factory file
 
@@ -38,7 +41,8 @@ unset LD_PRELOAD
 
 D="${0%/*}"; [ "$D" = "$0" ] && D=.
 
-say() { echo "$*"; [ -n "$LOG" ] && { echo "$*" >> "$LOG"; } 2>/dev/null; return 0; }
+. "$D/diagnostics.sh"
+say() { echo "$*"; [ -z "$DIAG_ACTION" ] || diag_say "$*"; return 0; }
 fail() { say "STOPPED: $1"; [ -n "$2" ] && say "$2"; exit 1; }
 size() { set -- `ls -ln "$1" 2>/dev/null`; Z=$5; }   # result in Z: this shell trips over quotes inside "`...`"
 
@@ -134,7 +138,7 @@ lock() {
 # interrupted run). On: iPhone launcher, list, start script. Off: start script, list, iPhone launcher.
 apply() {
     selftest; firmware; known; app_rw
-    case " $* " in *" nav "*) N=yes ;; *) N=no ;; esac
+    case " $* " in *" nav "*|*" arrows "*) N=yes ;; *) N=no ;; esac
     [ $N = no ] || put "$D/ours/mm-ipod" "$APPS/mm-ipod" 755
     if [ $# -gt 0 ]; then
         set_=$VERSION; for m in "$@"; do set_="$set_-$m"; done
@@ -177,9 +181,11 @@ do_wireless_test() {
     case " $MODS " in *" wireless "*) fail "wireless CarPlay is already on" ;; esac
     selftest; firmware; known
     say "Working. Do not switch the ignition off."
+    rm -f "${P:?}/wl-tested"
     wl_in; step probe
-    say "OK: look-only test is set for one start. Restart, wait 2 minutes, make a phone call over Bluetooth."
-    say "If that works, press ON in that same start."
+    say "OK: next start checks Bluetooth compatibility. Wireless stays off."
+    say "Restart, wait 2 minutes, test a normal Bluetooth call and music."
+    say "If both work, choose Wireless ON now. If not, choose Wireless OFF."
 }
 
 current() { SET=""; MODS=""; [ -s "$S/boot" ] && read SET MODS < "$S/boot"; return 0; }
@@ -191,9 +197,17 @@ switch() {   # on|off MODULE
     installed; lock; current
     case "$1 $2" in
         "on wireless")
-            wl_passed || fail "the look-only test has not passed yet" "Press Test, restart, wait 2 minutes, then press ON in that start."
+            wl_passed || fail "Bluetooth check has not passed yet" "Check Bluetooth, restart, wait 2 min, test calls, then Wireless ON."
             selftest; firmware; known; wl_in ;;
         "off wireless") wl_out ;;
+    esac
+    if [ "$1" = on ]; then
+        [ -d "$P" ] || mkdir -p "$P" || fail "cannot save preferences"
+    fi
+    case "$1 $2" in
+        "on panel") keep "$BUTTONS" "$3" ;;
+        "on arrows") keep "$WMENU" bap ;;
+        "on fast") fast; [ "$F1" = on ] || keep "$FAST" "try 1 0" ;;
     esac
     new=""
     for m in $MODULES; do
@@ -202,9 +216,11 @@ switch() {   # on|off MODULE
     done
     say "Working. Do not switch the ignition off."
     apply $new
-    case " $new " in *" nav "*) ;; *) rm -f "${FAST:?}" ;; esac   # its code is in nav.jar
-    case " $new " in *" wheel "*) ;; *) rm -f "${BUTTONS:?}" "${WMENU:?}" ;; esac   # these are in wheel.jar
-    case " $new " in *" nav "*) ;; *) rm -f "${WMENU:?}" ;; esac   # bap mode needs the cluster nav page (nav.jar)
+    case "$1 $2" in
+        "off panel") rm -f "${BUTTONS:?}" ;;
+        "off arrows") rm -f "${WMENU:?}" ;;
+        "off fast") rm -f "${FAST:?}" ;;
+    esac
     case "$1 $2" in
         # RG_SAMPLE_ON: the receiver also writes the route messages that the arrows are drawn from
         "on wireless") flag RG_SAMPLE_ON superb ;;
@@ -213,9 +229,12 @@ switch() {   # on|off MODULE
     esac
     case "$new" in *wireless*) [ ! -e "$WP/BT_STEP" ] || step trial ;; esac   # a new set, a new trial start
     say "OK: $2 is $1"
+    case "$1 $2" in
+        "on fast") say "Restart. Wait 3 minutes. Check navigation and voice before Confirm."; return ;;
+        "on wireless") say "Restart. Wait 2 minutes. Test calls and wireless CarPlay before Confirm."; return ;;
+    esac
     if [ -n "$new" ]; then
-        say "Restart, look at everything, then press Confirm in that same start."
-        say "Without Confirm the screen starts factory again after that."
+        say "Restart. Test the change. If Status shows TRIAL, Confirm before restarting again."
     else
         say "Restart the unit."
     fi
@@ -226,14 +245,15 @@ do_install() {
     lock; selftest; firmware; known; current
     [ "$D" != "$S" ] || fail "Install runs from the card page only"
     [ -z "$MODS" ] && [ "$L $I" = "factory none" ] && [ ! -e "$WP/ENABLED" ] ||
-        fail "an older version is switched on" "Press Remove everything, restart, then Install."
+        fail "an older version is switched on" "Use Repair to keep settings, or turn features off before upgrading."
     say "Checking the card (about 2 minutes)"
+    [ -s "$D/MANIFEST" ] || fail "card file damaged: MANIFEST" "Nothing was changed."
     while read h z f; do
         # wlcp.sh checks every one of its files itself (SHA-1) before it uses them; here their size is enough
         case "$f" in wlcp/payload/*) size "$D/$f"; [ "$Z" = "$z" ] && continue; fail "card file damaged: $f" "Nothing was changed. Copy the card again." ;; esac
         set -- `awk_ -f "$D/sha256.awk" "$D/$f"`
         [ "$1 $2" = "$h $z" ] || fail "card file damaged: $f" "Nothing was changed. Copy the card again."
-        say " ok $f"
+        :
     done < "$D/MANIFEST" || exit 1
     say "Copying to the unit"
     app_rw
@@ -256,8 +276,21 @@ do_install() {
     mv "$S.new" "$S" || fail "new version not moved" "Press Install again."
     rm -rf "${S:?}.old"
     put "$S/superb.esd" "$MENU" 755
+    rm -f "${OLD_MENU:?}"
+    sync
     say "OK: installed $VERSION. Nothing is switched on yet."
-    say "Restart. The green menu then has a page called Superb."
+    say "Exit, safely eject USB, restart. Open Superb on the main menu."
+}
+
+do_repair() {
+    installed; lock; selftest; firmware
+    [ -s "$S/superb.esd" ] || fail "installed menu source missing" "Export logs from USB."
+    app_rw
+    put "$S/superb.esd" "$MENU" 755
+    rm -f "${OLD_MENU:?}"
+    sync
+    say "OK: menu repaired. Version and choices unchanged."
+    say "Exit, safely eject USB, restart. Open Superb."
 }
 
 do_remove() {
@@ -269,7 +302,7 @@ do_remove() {
         wl wl-uninstall || fail "Bluetooth part not removed, see above" "Restart, then press Remove again."
         rm -rf "${M}/mnt/app/wlcp" "${M}/mnt/ota/wlcp" "${WR:?}" "${WP:?}"
     fi
-    rm -f "${MENU:?}" "${MENU:?}.superb-new" "${RAM:?}/superb-boot"
+    rm -f "${OLD_MENU:?}" "${MENU:?}" "${MENU:?}.superb-new" "${RAM:?}/superb-boot"
     rm -rf "${P:?}"
     rm -rf "${S:?}.new" "${S:?}.old" "${S:?}"
     LOG=""; rm -f "${LOGFILE:?}" "${LOGFILE:?}.1"
@@ -292,6 +325,11 @@ do_confirm() {
         [ -e "$WR/bt-count" ] && [ ! -e "$WR/bt-pending" ] && [ ! -e "$WR/bt-off" ] ||
             fail "wireless Bluetooth is not running steadily in this start" "Wait 2 minutes and press Confirm again. If it still says this: Try again, then restart."
     fi
+    fast
+    case "$F1" in
+        tried|try) fail "CarPlay first is still pending" "Wait 3 minutes after restart, then check Status." ;;
+        refused*|gaveup*) fail "Early start refused" "Return to factory start order." ;;
+    esac
     echo ok > "$P/ok.$SET" && sync && [ -s "$P/ok.$SET" ] || fail "not saved"
     rm -f "${P:?}/starts"
     if with_wireless; then rm -f "${WP:?}/BT_STEP"; fi
@@ -307,40 +345,20 @@ do_confirm() {
 fast() { F1=""; [ -s "$FAST" ] && read F1 F2 F3 < "$FAST"; return 0; }
 keep() { echo "$2" > "$1.new" && sync && mv "$1.new" "$1" && sync || fail "not saved"; }
 
-do_fast_on() {
-    installed; current; fast
-    case " $MODS " in *" nav "*) ;; *) fail "this is part of phone navigation" "Switch that on and confirm it first." ;; esac
-    [ -s "$P/ok.$SET" ] || fail "the features that are on are not confirmed yet" "Restart, look at everything, press Confirm. Then come back."
-    [ "$F1" != on ] || { say "OK: it is on already"; return 0; }
-    keep "$FAST" "try 1 0"
-    say "OK: the next start is a trial. Restart and wait 3 minutes. Then check the car's navigation, voice control,"
-    say "radio, phone and reversing camera, and press Confirm in that same start."
-}
-
 do_buttons() {
-    installed; lock; current
-    if [ "$1" = off ]; then rm -f "${BUTTONS:?}"; sync; say "OK: the car's own buttons, from now."; return; fi
-    case " $MODS " in *" wheel "*) ;; *) fail "this needs the wheel key module loaded" "Switch on 'wheel' and confirm it first. It shares one key hook with the wheel buttons but is its own feature and works on any wheel." ;; esac
-    [ -s "$P/ok.$SET" ] || fail "the features that are on are not confirmed yet" "Restart, look at everything, press Confirm. Then come back."
     case "$1" in
-        maps) keep "$BUTTONS" 3 ;;
-        last) keep "$BUTTONS" 0 ;;
-        *) fail "unknown choice: $1" ;;
+        maps) switch on panel 3 ;;
+        last) switch on panel 0 ;;
+        off) switch off panel ;;
+        *) fail "unknown choice" ;;
     esac
-    say "OK: from now, while an iPhone is connected. Hold a button 2 seconds for the car's own function."
 }
 
 do_wheelmenu() {
-    installed; lock; current
-    if [ "$1" = off ]; then rm -f "${WMENU:?}"; sync; say "OK: the arrows open the big screen again, from now."; return; fi
-    case " $MODS " in *" wheel "*) ;; *) fail "this needs the wheel key module loaded" "Switch on 'wheel' and confirm it first. It shares one key hook with the wheel buttons but is its own feature and works on any wheel." ;; esac
-    [ -s "$P/ok.$SET" ] || fail "the features that are on are not confirmed yet" "Restart, look at everything, press Confirm. Then come back."
     case "$1" in
-        bap)
-            case " $MODS " in *" nav "*) ;; *) fail "this needs phone navigation in the cluster" "Switch that on and confirm it first." ;; esac
-            keep "$WMENU" bap
-            say "OK: the arrows now move the cluster menu. Menu opens the phone map while a route runs; Back returns to the trip view." ;;
-        *) fail "unknown choice: $1" ;;
+        bap) switch on arrows ;;
+        off) switch off arrows ;;
+        *) fail "unknown choice" ;;
     esac
 }
 
@@ -362,15 +380,22 @@ do_wheel_show() {
 }
 
 do_status() {
-    say "Superb add-on $VERSION"
+    say "Superb tools $VERSION"
     size "$M/ifs/lsd.jxe"
     if [ "$Z" = 52751492 ]; then say "Firmware size: K3343"
     else say "Firmware: NOT K3343 (nothing can be installed)"; fi
-    if [ -s "$S/VERSION" ]; then say "Installed: yes"; else say "Installed: no"; fi
+    if [ -s "$S/VERSION" ]; then
+        read ver < "$S/VERSION"
+        say "Installed: $ver"
+        if [ -s "$MENU" ]; then say "Menu: available without USB"
+        elif [ -s "$OLD_MENU" ]; then say "Old menu order. Install 1.6 or repair from USB."
+        else say "Menu missing. Repair from USB."; fi
+    else say "Installed: no"; return; fi
     current
-    for m in $MODULES; do
+    for m in nav wheel wireless; do
         case " $MODS " in *" $m "*) say " $m: ON" ;; *) say " $m: off" ;; esac
     done
+    case " $MODS " in *" arrows "*) say "Arrows use phone guidance while on." ;; esac
     if [ -n "$SET" ]; then
         if [ -s "$P/ok.$SET" ]; then say "Confirmed: yes"; else say "Confirmed: no"; fi
     fi
@@ -402,35 +427,29 @@ do_status() {
     esac
     states
     say "Start script: $L, iPhone launcher: $I"
-    if wl_passed; then echo "Bluetooth look-only test: passed"; else echo "Bluetooth look-only test: not passed yet"; fi
-    if [ -d "$WP" ]; then
-        X=""; [ -s "$WP/BT_STEP" ] && read X < "$WP/BT_STEP"
-        [ -z "$X" ] || echo "Bluetooth step: $X"
-        [ ! -e "$WP/BT_DISABLED" ] || echo "Bluetooth: factory while the set does not run"
-        wl wl-status
+    if [ "$D" != "$S" ] && { [ -n "$MODS" ] || [ -e "$WP/ENABLED" ]; }; then
+        say "Before upgrade: turn features off and restart."
     fi
-    for f in "$M/tmp/VCAndroidAuto.log" "$M/dev/shmem/cpnav.log"; do [ -s "$f" ] && { echo "== $f"; tail -n 8 "$f"; }; done
-    return 0
-}
-
-open_log() {
-    [ -d "${LOGFILE%/*}" ] || return 0
-    size "$LOGFILE"; [ "${Z:-0}" -gt 32768 ] && mv "$LOGFILE" "$LOGFILE.1"
-    { echo "== $VERSION $*" >> "$LOGFILE"; } 2>/dev/null && LOG="$LOGFILE"
+    if [ -s "$P/wl-tested" ] || { [ -e "$WR/bt-probe-ok" ] && [ ! -e "$WR/bt-pending" ] && [ ! -e "$WR/bt-off" ]; }; then
+        echo "Bluetooth look-only test: passed"
+    elif [ -e "$WR/bt-pending" ]; then echo "Bluetooth: wait two minutes"
+    elif [ -e "$WR/bt-off" ]; then echo "Bluetooth test stopped. Use Wireless OFF."
+    fi
     return 0
 }
 
 main() {
-    case "$1" in install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) open_log "$@" ;; esac
     case "$1" in
         check) selftest; firmware; known; say "OK: firmware K3343. Start script: $L, iPhone launcher: $I" ;;
         status) do_status ;;
         install) do_install ;;
+        repair) do_repair ;;
+        export) export_logs ;;
         on|off) switch "$1" "$2" ;;
         confirm) do_confirm ;;
         retry) do_retry ;;
-        fast-on) do_fast_on ;;
-        fast-off) rm -f "${FAST:?}"; sync; say "OK: factory order from the next start." ;;
+        fast-on) switch on fast ;;
+        fast-off) switch off fast ;;
         buttons) do_buttons "$2" ;;
         wheelmenu) do_wheelmenu "$2" ;;
         wheel-show) do_wheel_show ;;
@@ -439,5 +458,21 @@ main() {
         *) echo "unknown action: $1"; exit 2 ;;
     esac
 }
-# one line, already read in full when it runs: Remove deletes this file while it runs
-main "$@"; exit $?
+# Keep console output live. A failure in a child action must also reach the log.
+dispatch() {
+    case "$1" in
+        check|status|export) main "$@"; return $? ;;
+    esac
+    open_log "$@"
+    if [ -n "$DIAG_CAPTURE" ]; then
+        ( main "$@" ) 2>> "$DIAG_CAPTURE"
+    else
+        ( main "$@" )
+    fi
+    rc=$?
+    if [ "$1" = remove ] && [ "$rc" = 0 ]; then LOGFILE=; fi
+    close_log "$rc"
+    return "$rc"
+}
+# Read this line before Remove deletes the installed script.
+dispatch "$@"; exit $?

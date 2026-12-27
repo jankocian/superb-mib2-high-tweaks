@@ -1,130 +1,110 @@
-# Superb add-on: in the car
+# Superb 1.6 in the car
+K3343 / MU1433 · M.I.B. already installed · 4 GB SUPERBMOD
 
-For firmware `MHI2_ER_SKG11_K3343` (MU1433) only. On anything else every button that writes stops with "Nothing was changed".
+## First stick and backups
 
-**Not tried in any car yet.** Everything was tested on a computer with the real K3343 files. You are the first.
+For initial setup, open the [full installation guide](install.html) from a downloaded checkout. Verify K3343 / MU1433 and use the 16 GB M.I.B. stick alone with empty SD slots. Only the initial M.I.B. launcher goes through Software Update. If the green menu works, skip that update.
 
-## Before the first time
+With the first stick present, open M.I.B. → backup_restore → Backup. Then use advanced_backup for **app.img to folder structure** and **system folder**, one at a time. Wait for each to finish. Check the files against the [backup list](install.html#backup) and save a private second copy. Switch to SUPERBMOD only after that.
 
-1. The unit runs plain K3343 and radio, factory navigation, phone, camera, wired CarPlay and Android Auto all work.
-2. M.I.B. is installed and its backup is done and copied to a computer: "Backup ~5 minutes", "app.img to folder structure",
-   "system folder". Do not use its patch functions.
-3. Copy everything in this folder to an empty FAT32 **SD card or USB stick**, then on the computer:
-   `python3 -I tools/build_card.py verify /Volumes/CARDNAME`
-4. Charger connected, or engine running outdoors.
+## Find the installed version
 
-## Install (nothing is switched on)
+Your green menu works. Leave the 16 GB M.I.B. installer out. Use the 4 GB stick for this upgrade and for support.
 
-1. Put the medium in: SD card in slot 1, **or** the USB stick in the USB socket. Green menu -> `Superb_Card` (SD) or
-   `Superb_Card_USB` (USB stick) -- use the page that matches where you put the files. (With MQB Coding Toolbox instead of
-   M.I.B.: `mqbcoding` -> `Customization` -> `GreenMenu` -> install the custom screens, leave the menu, open it again.)
-2. **1. Check this unit** must say `OK: firmware K3343`. If not, stop here and take a photo.
-3. **2. Install**, about 2 minutes. Wait for `OK: installed`.
-4. Restart: hold the volume knob until the screen goes dark. The green menu now has a page `Superb`. The card is no longer needed.
+- Park, keep the unit powered and unplug the phone. Keep your M.I.B. backups. Insert SUPERBMOD in the same port.
+- Hold MENU past the service screen for 10–20 seconds. Choose Green Engineering Menu if prompted. Open Superb_Card_USB on the main page.
+- Select 1. Installed status. Read the Installed line. The tools version at the top belongs to the USB stick.
 
-## Switch on one feature at a time
+Which result do you see?
+No, or 1.5 with features off — continue to step 2.
+1.5 with active features — choose Repair first to keep them. To upgrade later, switch everything off in the old Superb page, restart and return to step 2.
+1.6 already installed — skip installation. If the page disappears, use Repair. Otherwise go to step 3.
+Repair, missing page or error ↓
 
-1. `Superb` -> **Phone navigation and music in the cluster: ON** -> wait for `OK` -> restart.
-2. This is the trial start. Look at radio, navigation, phone, camera and CarPlay over the cable.
-3. All well: `Superb` -> **Confirm**, in this same start. Not well: just restart, the screen software is factory again. If CarPlay
-   itself does not connect, also press **OFF**.
-4. Test with a short Apple Maps route, then Google Maps: arrow and distance, a wrong turn (rerouting), ending the route,
-   unplugging during a route, a factory route (it must take over). Then the same with Android Auto, if you use it.
+## Install the new controls
+Superb_Card_USB
+- Select 2. Check unit. Continue only after OK: firmware K3343. For a clean installation the start script is factory and the iPhone launcher is none.
+- Select 3. Install 1.6 once. Allow several minutes. Leave power and USB connected until OK: installed 1.6. A STOPPED message means the action failed. Take a photo and use Help.
+- Open 1. Installed status again. Look for Installed: 1.6 and Menu: available without USB. All optional features start off.
 
-## CarPlay starts first (experiment, better leave it off)
+Do not use Software Update for this stick. Install copies the add-on and its green-menu page. It does not update the Columbus firmware.
 
-Nobody has reported this from a car yet. A different change of the start order in another car cost it the factory navigation for that start.
-Only when navigation is confirmed, and before wireless.
+## Check it without the stick
+- Exit the green menu. Once the operation is finished, safely eject USB in the car and unplug it. Leave both sticks out.
+- Hold the volume/power knob until the display goes dark and the unit restarts. Wait for the normal home screen. This is the restart used throughout this guide.
+- Hold MENU again and open the green menu. Find Superb on the main page. Open Installed status to confirm version 1.6.
 
-1. First, for comparison: after the car has stood for some hours, film the screen from ignition on until CarPlay, the map and voice control work.
-2. `Superb` -> **CarPlay starts first: ON** -> restart -> leave the unit on for 3 minutes.
-3. Check the reversing camera, radio, a phone call, the car's own navigation, voice control, sound. All well: **Confirm**, in this same
-   start. Not well: restart, the order is factory again.
-4. Film a start after some hours again. If the map is missing or anything you need comes late: **CarPlay starts first: OFF**.
+Superb_Card_USB belongs to the stick and disappears. Superb belongs to the car. If both vanish, use Help below.
 
-After three very short trips in a row it switches itself off. That is its protection; press **ON** again.
 
-## New steering wheel buttons
-
-1. `Superb` -> **New steering wheel buttons: ON** -> `OK` -> restart -> press every button -> **Confirm**.
-2. **Show pressed steering wheel buttons** lists what arrived.
-
-| Button | Does |
-|---|---|
-| Menu / OK | CarPlay (main menu without a phone) |
-| Back | Main menu |
-| Assist | left untouched (keeps its lane / blind-spot toggle) |
-| Steering wheel heating | Steering wheel heating on/off |
-| Travel Assist | Navigation |
-
-This gives the buttons functions **on the big screen**. Moving through the menus **inside the small display between the dials** is
-done by the instrument cluster, which listens to the wheel by itself. Some clusters already understand the new buttons, others do not.
-
-## Arrows move the cluster menu (software, no extra hardware)
-
-Needs the steering wheel and phone-navigation features on and confirmed.
-
-1. `Superb` -> **Arrows move the cluster menu: ON**. No restart.
-2. Start a route in Apple Maps or Google Maps so the CarPlay map shows between the dials.
-3. Press **Back (down arrow)**: the cluster returns to the trip view. Press **Menu (up arrow)** with the
-   route running: the cluster shows the phone map again. With no route, Menu opens the big-screen main menu as before.
-4. To undo: **Arrows move the cluster menu: OFF**, or just switch the wheel or navigation feature off.
-
-This only moves between the trip view and the phone-map page; it does not reach audio, phone, assistants or
-vehicle. The full menu switching from the arrows is a separate, car-gated step — see
-[WHEEL-MENU.md](WHEEL-MENU.md) and the read-only checks below, which decide whether it can be built for your car.
-
-## NAV, PHONE and MEDIA open CarPlay
-
-Its own feature, independent of the wheel-button functions and good for any wheel; it only needs the wheel key module
-loaded (the shared hook), so turn the wheel feature on and confirm it once. One press opens CarPlay from any screen
-(climate, settings, anywhere) — no Menu-then-OK. PHONE opens the CarPlay phone, or the car's own phone when no CarPlay is
-connected. Opens CarPlay only; Android Auto keeps the car's own buttons (this firmware exposes no call to open its screen).
-
-1. Wheel key module on and confirmed, iPhone connected.
-2. `Superb` -> **NAV, PHONE, MEDIA open CarPlay: ON**. No restart.
-3. From any screen press each one briefly, then each one for 2 seconds. Try it with Spotify playing, and with Waze set as the default navigation app.
-4. NAV opens Apple Maps instead of Waze: press **The same, but NAV shows CarPlay as it was left**.
-
-## Menus in the MaxiDot: look first
-
-Nothing here needs our software. Parked, ignition on. Film the display between the dials.
-
-1. **Right stalk:** is there a small rocker on it, and a button at its end? Hold the rocker for 2 seconds. In Škoda's manuals for the Superb III
-   (2015 to 2019) that opens the MaxiDot main menu. If it does, the roller on the wheel may do the rest.
-2. **Every button of the new wheel**, briefly and then held for 5 seconds: does any open a menu?
-3. **A route:** go to driving data, start a route in the car's own navigation. Does the display change to navigation by itself? Where is it after the route ends?
-4. **A call:** the same with a call, ended on the big screen. Does the phone page stay?
-5. **Unit off:** go to the audio page and switch the unit off with its knob. A message, the menu list, or another page? The same from the navigation page.
-6. With VCDS or OBDeleven, reading only: part numbers and software of modules 16, 17 and 19, and a saved copy of their coding and adaptations.
-
-3 to 5 decide whether the unit can make the display change pages at all.
+## Keep a change
+Choose any feature. Change one at a time. Wait for OK, restart and test. When Status shows TRIAL, Confirm in that same start. A new combination of remaining features may also need Confirm after switching one off. Confirm saves the whole combination.
 
 ## Wireless CarPlay
+Superb → Superb_CarPlay → Superb_Wireless
 
-Do this last, when everything else is confirmed. Your phone must already work with CarPlay over the cable.
+Why check Bluetooth? The iPhone finds the car over Bluetooth, then Wi-Fi carries CarPlay. The check installs a temporary Bluetooth startup wrapper and runs a compatibility test for one start. It checks that the original Bluetooth service starts and stays running for 90 seconds. It cannot tell whether you can hear a call. That is your part of the test.
 
-1. `Superb_Wireless` -> **1. Test** -> `OK` -> restart. In this start a small library only looks at the Bluetooth program.
-   It does so in this one start only; if anything goes wrong, the next start is factory by itself.
-2. Wait 2 minutes. Make a phone call over Bluetooth, play music over Bluetooth.
-3. All well: **2. ON**, in that same start. If it says the test has not passed, press `Superb` -> **Status**, take a photo, press **OFF**, stop.
-4. Restart. Switch on the car's own Wi-Fi hotspot (the phone uses it), pair the phone, and tap the car in the phone's
-   Bluetooth settings. The first connection can take a minute.
-5. CarPlay, sound, microphone, calls, radio and factory navigation all well: **Confirm**, in this same start, at the earliest after 2 minutes. Without it both the
-   screen and Bluetooth are factory again after the next restart.
+- Verify wired CarPlay already works. Unplug the cable. Choose 1. Check Bluetooth and wait for OK. Wireless stays off during this test.
 
-Known from the original project: a second iPhone in the car may take over; after a lost connection CarPlay may stay away until
-you tap the car in the phone's Bluetooth settings. The unit's Wi-Fi is 2.4 GHz only.
+First restart · normal Bluetooth
+- Restart, wait two full minutes, then place a normal Bluetooth call. Check both voices. Play music over Bluetooth. If either fails, choose Wireless OFF, restart and export logs.
+- If both work, go back to Superb_Wireless during this same start. Choose 2. Wireless ON. Wait for OK. If refused, photograph the message and export logs.
 
-## If something is wrong
+Second restart · wireless CarPlay
+- Restart. Turn on the car’s Wi-Fi hotspot and your iPhone’s Wi-Fi and Bluetooth. Keep the cable out. Pair or tap the car in iPhone Bluetooth settings and accept CarPlay. Allow a minute to connect.
+- Wait at least two minutes after restart. Test audio, microphone, a call and factory navigation. Only if they work, choose Superb → Confirm in this start.
 
-| What | Do |
-|---|---|
-| Screen misbehaves in the trial start | Hold the volume knob to restart. The next start has the factory screen software. |
-| Screen misbehaves after Confirm | Restart three times, waiting less than 90 seconds each time. The third start is factory and stays so. |
-| CarPlay does not connect with navigation ON | `Phone navigation and music: OFF`, restart |
-| Features are off after two very short trips | Normal, same protection. `Superb` -> **Try again**, restart. |
-| No Bluetooth, or phone calls broken, after a wireless step | Restart: a step that was not confirmed runs only once. After Confirm: `Superb_Wireless` -> **OFF**, restart. |
-| Want everything gone | `Superb_Remove` -> **Remove everything**, or button 4 on the card page. Exact factory files come back. |
-| A button says `STOPPED` | Read the second line. Photo. Do not repeat it blindly. |
-| Before any firmware update | **Remove everything** first |
+If it fails, choose Wireless OFF and restart. This is for iPhones. Android Auto remains wired.
+
+
+## Directions and music between the dials
+Superb → Superb_CarPlay → Superb_Nav
+- Choose ON and restart. Connect your phone. Start a route while parked. Look for an arrow and distance on the instrument display. Play a song and check its title.
+- End the route. Check that the car’s own navigation can take over. Confirm a good trial. To undo, select OFF and restart.
+
+Directions and music share the Nav switch. What the display shows depends on the phone and cluster.
+
+
+## NAV, PHONE and MEDIA shortcuts
+Superb → Superb_Controls → Superb_Buttons
+- Choose NAV, PHONE, MEDIA open CarPlay for maps, phone and now playing. Choose NAV resumes last CarPlay view instead if you prefer your previous app. Restart.
+- With CarPlay active, tap each key. Hold it for two seconds to use the factory action. Confirm a good trial. Factory button actions restores standard behavior after restart.
+
+Works independently of the steering-wheel setting. Your iPhone chooses the maps app.
+
+
+## Steering wheel buttons
+Superb → Superb_Controls → Superb_Wheel
+- Select ON and restart. Menu/OK should open CarPlay when connected, otherwise the main menu. Back opens the main menu. Test heating and Travel Assist → navigation if equipped. Assist keeps its existing function.
+- Use Superb_Recovery → Show pressed wheel buttons if a key does nothing. Confirm a good trial or select OFF and restart.
+
+## Map and trip view with the arrows
+Superb → Superb_Controls → Superb_Arrows
+- Select Arrows move cluster menu: ON and restart. Start a CarPlay route. Menu/OK requests the guidance page. Back requests the trip view. Without a route, Menu opens the main screen.
+- Confirm a good trial. Select OFF and restart to undo.
+
+This mode takes priority for those two keys. It loads the shared phone guidance software while on, even if Nav is off. It cannot cycle all instrument menus.
+
+
+## Start CarPlay earlier
+Superb → Superb_CarPlay → Superb_Fast
+
+Leave this off unless you want to test startup order. It may delay factory navigation or voice control. A faster start is unproven in your car.
+- Choose CarPlay starts first and restart. Wait three minutes. Check navigation, voice, camera, audio, phone and CarPlay.
+- Confirm only after the trial has completed successfully. If anything is missing or delayed, select Factory start order and restart.
+
+## Both pages disappear
+With the 4 GB stick connected, restart and open Superb_Card_USB → Superb_Card_USB_Repair → Repair existing menu. Wait for OK, exit, safely eject, unplug and restart. Repair keeps the installed version and settings. It works only if the add-on is installed. Version 1.5 reads its page after the USB link. A missing stick can stop Columbus before it reaches that page. Version 1.6 loads the page first.
+
+## No USB page
+Insert only SUPERBMOD in the same socket before restarting. Open the main green menu again. If it is still missing, photograph the menu and stop. Do not reinstall M.I.B. or flash firmware.
+
+## An action failed
+Photograph the exact message. Reconnect SUPERBMOD and open Superb_Card_USB → Superb_Card_USB_Export → Export to USB. Wait for Exported SuperbLogs-N. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log and status.txt. Keep it private. Old versions may have only partial logs.
+
+## A trial went wrong
+Skip Confirm. Once the action has finished, restart. An unconfirmed combination falls back to factory screen startup. Switch the problem feature off and restart. To try the same combination again, use Superb_Recovery → Retry before restarting. If Bluetooth failed, use Wireless OFF and restart.
+
+## Remove the add-on
+Export logs first. In 1.6 open Superb → Superb_Recovery → Superb_Remove → Remove everything. Or use Superb_Card_USB_Remove on the 4 GB stick. Wait for OK and restart. This removes Superb, including its settings and local logs. M.I.B. remains installed.

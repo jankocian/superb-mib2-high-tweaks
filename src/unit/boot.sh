@@ -15,6 +15,19 @@ rm -f "${R:?}"
 [ -s "$S/boot" ] || exit 0
 read SET MODS < "$S/boot"
 [ -n "$SET" ] && [ -n "$MODS" ] || exit 0
+# Choose one implementation per shared class. Arrow mode needs the route
+# provider. Panel keys alone never run wheelmem or override steering controls.
+JARS=""
+case " $MODS " in
+    *" nav "*|*" arrows "*) JARS=nav ;;
+    *" fast "*) JARS=fast ;;
+esac
+case " $MODS " in
+    *" wheel "*) JARS="$JARS wheel" ;;
+    *" panel "*|*" arrows "*) JARS="$JARS keys" ;;
+esac
+case " $MODS " in *" wireless "*) JARS="$JARS wireless" ;; esac
+[ -n "$JARS" ] || exit 0
 USE=no
 # "CarPlay starts first" (cpnav.FastStart): a trial counts only in the start it ran in
 X=""; [ -s "$P/fast_start" ] && read X < "$P/fast_start"
@@ -23,7 +36,7 @@ case "$X" in tried*|finished*) rm -f "${P:?}/fast_start" ;; esac
 decide() {
     set -- `ls -ln "$M/ifs/lsd.jxe" 2>/dev/null`
     [ "$5" = 52751492 ] || return
-    for m in $MODS; do [ -s "$S/jars/$m.jar" ] || return; done
+    for m in $JARS; do [ -s "$S/jars/$m.jar" ] || return; done
     [ -d "$P" ] || mkdir -p "$P" || return
     if [ -s "$P/ok.$SET" ]; then
         n=0; [ -s "$P/starts" ] && read n < "$P/starts"
@@ -53,7 +66,7 @@ esac >/dev/null 2>&1
 case "$USE" in yes|trial) ;; *) exit 0 ;; esac
 
 CP=""
-for m in $MODS; do
+for m in $JARS; do
     CP="$CP${CP:+:}$S/jars/$m.jar"
     if [ "$m" = wheel ]; then
         # runs on the radio board and changes its RAM only; that board may still be starting

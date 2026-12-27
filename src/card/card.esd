@@ -1,19 +1,57 @@
-# Superb add-on: menu page on the @WHERE@. Needed only to install, and as a second way to remove.
-# One page per medium (@MOUNT@); superb.sh self-locates, so only this launch path differs.
+# Superb add-on: page on the @WHERE@. Commands run from this medium.
 screen Superb_Card@TAG@ Main
 
-script
-    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh check"
-    label   "1. Check this unit (read only) -- @WHERE@"
-
-script
-    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh install"
-    label   "2. Install (switches nothing on)"
+keyValue
+    value   String sys 0x00000000 0
+    label   "Superb 1.6 on @WHERE@"
+    poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh status"
-    label   "3. Status (read only)"
+    label   "1. Installed status (read only)"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh check"
+    label   "2. Check unit (read only)"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh install"
+    label   "3. Install 1.6 (all features off)"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "After OK, eject USB and restart. Open Superb."
+    poll    0
+
+screen Superb_Card@TAG@_Remove Superb_Card@TAG@
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Check status first. This removes every feature."
+    poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh remove"
-    label   "4. Remove everything (factory files back)"
+    label   "Remove Superb completely"
+
+screen Superb_Card@TAG@_Export Superb_Card@TAG@
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Export support data to USB"
+    poll    0
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh export"
+    label   "Export to USB"
+
+screen Superb_Card@TAG@_Repair Superb_Card@TAG@
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Repair existing menu, keep running features"
+    poll    0
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh repair"
+    label   "Repair existing menu"

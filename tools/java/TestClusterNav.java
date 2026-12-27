@@ -50,6 +50,12 @@ public class TestClusterNav {
         reset(); tap(36); is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "Menu, null handler -> no-op");
         reset(); tap(37); is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "Back, null handler -> no-op");
 
+        if (a.length > 2 && a[2].equals("panel")) {
+            Files.delete(wm);
+            reset(); tap(36); tap(37);
+            is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "no arrows or remap without setting");
+            return;
+        }
         // malformed mode files are treated as OFF (-> today's behaviour), never as bap
         route(rec, true);
         for (String bad : new String[] {"carrier\n", "b", "bad\n", "bap x", ""}) {
