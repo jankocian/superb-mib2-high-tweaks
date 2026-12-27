@@ -11,6 +11,8 @@ Use the car’s safe USB eject before unplugging. If the unit says it is busy, w
 Leave the advanced connection options alone for normal pairing. Bluetooth introduces the phone and car. Then one of them must open a second channel for CarPlay. If the phone has not opened it after about two seconds, the car tries. Phone-only mode stops that fallback to test a suspected timing conflict. It can leave calls working without CarPlay. It cannot reset a PIN.
 
 ### Second PIN after matching codes · save the evidence first
+If “Čekejte prosím” (“Please wait”) blocks touch after submitting a PIN, stay parked. Leave SUPERBMOD connected. Photograph the overlay without showing a PIN and note the time, how long it lasts and what clears it. Allow at least a minute for automatic collection if active. Once controls return, save logs before any further pairing attempts. Use safe eject before unplugging.
+
 1. **Leave the PIN blank.** Cancel with Back. Stay parked. Do not delete pairings, confirm, retry or reinstall before exporting. A car that was switched off may still have the earlier logs.
 2. **Plug in SUPERBMOD 1.6.2** in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.
 3. **Wait for Exported SuperbLogs-N.** Exit, safely eject USB on Columbus, then unplug. Bring back the whole numbered folder. It contains status.txt, actions.log and wireless.txt. The last file summarizes recent events per log. Old entries can rotate away. Missing events do not prove a connection failed.

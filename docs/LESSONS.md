@@ -34,7 +34,9 @@ Before calling a release car-tested, record the train, version, port, installed 
 
 ## K3343 second PIN after Bluetooth code confirmation (27 December 2026)
 
-The user saw “Zadání PINu uživatele” after confirming matching numbers, a wait after PIN submission, failed Bluetooth connection and a CarPlay offer without a working session. Manual Wi-Fi association succeeded. No in-car trace was on SUPERBMOD. All 41 files matched the local 1.6 package.
+The user saw “Zadání PINu uživatele” after confirming matching numbers, a persistent “Čekejte prosím” (“Please wait”) overlay at the top after PIN submission, failed Bluetooth connection and a CarPlay offer without a working session. Manual Wi-Fi association succeeded. No in-car trace was on SUPERBMOD. All 41 files matched the local 1.6 package.
+
+The underlying interface still appeared partly active while the overlay blocked all touchscreen input. Treat this as a separate observation from failure to pair. A pending dialog is plausible. The observation alone cannot identify the waiting service, establish that the PIN was wrong or prove that the entire unit crashed. Record the duration, whether the overlay clears on its own and what dismisses it. Version 1.6.2 reports wireless and startup events, but cannot see the dialog or touch input. A photo and elapsed time are needed to correlate them.
 
 - In K3343 app.img, the skin1 i18n resources put “Zadání PINu uživatele” (cs_CZ.res, UTF-16LE) in the Bluetooth group, corresponding to “Enter user PIN” in en_GB.res and “Benutzer-PIN eingeben” in de_DE.res. SIM PIN and matching-code prompts have other entries. This identifies the prompt family. It does not identify which device requested it or why.
 - [Other Superb owners](https://www.briskoda.net/forums/topic/468635-user-pin/) reported a similar PIN and wait in 2019. That makes a factory pairing problem plausible. The user already retried after deleting pairings.
