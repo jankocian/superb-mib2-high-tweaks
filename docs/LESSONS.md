@@ -24,10 +24,25 @@ These observations apply to MHI2_ER_SKG11_K3343 / MU1433. Start with the [operat
 From the repository root, after staging both directories as in [installation](install.html), run the USB verifiers, then run these targeted checks.
 
 ```sh
-tests/test_menu.sh build/superb-usb16
-python3 -IB tests/test_superb_upgrade.py build/superb-usb16
+tests/test_menu.sh build/Superb-1.6.2/SUPERBMOD
+python3 -IB tests/test_superb_upgrade.py build/Superb-1.6.2/SUPERBMOD
 ```
 
 Check page discovery with and without USB, repair with active settings, refusal to overwrite active settings, upgrade, log export and all 64 on/off combinations. The parser can report the dangling link itself. The assertion that matters is whether the internal page still loads. These tests exercise loading and state transitions. They cannot verify audio, display behavior or timing on the car.
 
 Before calling a release car-tested, record the train, version, port, installed status and result after restart with both sticks out. Trial each changed feature while parked. Capture the exact failing action, elapsed time, last visible message, actions.log and status.txt from the newest SuperbLogs-N. Keep originals private and redact identifiers from any report. If the menu never opens, record that separately. The add-on cannot export a failure that occurred before its scripts ran.
+
+## K3343 second PIN after Bluetooth code confirmation (27 December 2026)
+
+The user saw “Zadání PINu uživatele” after confirming matching numbers, a wait after PIN submission, failed Bluetooth connection and a CarPlay offer without a working session. Manual Wi-Fi association succeeded. No in-car trace was on SUPERBMOD. All 41 files matched the local 1.6 package.
+
+- In K3343 app.img, the skin1 i18n resources put “Zadání PINu uživatele” (cs_CZ.res, UTF-16LE) in the Bluetooth group, corresponding to “Enter user PIN” in en_GB.res and “Benutzer-PIN eingeben” in de_DE.res. SIM PIN and matching-code prompts have other entries. This identifies the prompt family. It does not identify which device requested it or why.
+- [Other Superb owners](https://www.briskoda.net/forums/topic/468635-user-pin/) reported a similar PIN and wait in 2019. That makes a factory pairing problem plausible. The user already retried after deleting pairings.
+- The [upstream first pairing issue](https://github.com/chrzanowy/mhi2-aid-carplay/issues/11) involved waiting for an iPhone to initiate. The 2.2.3 bridge in this package can open a channel to a connected phone after a two-second delay. See client_init, WLCP_BTHOOK_CL_DELAY_MS and cl_tick in bthook/wlcp_bthook.c. This is a separate iAP2 connection. It is plausible that its timing matters, but the PIN has not been reproduced on a bench. Disabling that attempt may also prevent CarPlay entirely.
+- 1.6.1 adds USB diagnostics and an opt-in comparison using the upstream bt-client switch. No compiled Bluetooth code changed. Export first, before deleting settings or cycling the unit. Compare the last mode, service query, channel, authentication, Wi-Fi and receiver events within each log. The files are independently rotated and do not form one global timeline. A factory screen start alone cannot establish what Bluetooth did earlier in that boot. Use Wireless OFF and restart for a clean control if needed.
+
+## Automatic USB reports in 1.6.2
+
+An inserted USB menu page is a definition, not an insertion event. The existing screen startup hook only runs with a feature selected. Avoid permanent startup changes for logging alone. The collector runs separately from startup, checks for a marked kit on usb0_0 and copies redacted snapshots approximately every 30 seconds. No network service or Bluetooth setting is involved.
+
+Check the first save, late insertion, safe ejection, reinsertion and a restart in the real car. Host tests cannot prove QNX background lifetime or USB mount behavior. A report ending in the end marker is a completed snapshot. Prefer Latest.txt, then Previous.txt. Ignore Writing.tmp. If missing, collect a numbered manual export before changing settings. Never interpret a missing label as proof an event did not occur. Unknown vendor messages are excluded. The on-unit files rotate, and the wireless sources use different clocks. Note the exact screen and sequence of actions when reporting a fault.

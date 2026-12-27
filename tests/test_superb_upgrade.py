@@ -20,10 +20,12 @@ with tempfile.TemporaryDirectory() as tmp:
         assert (a.returncode==0)==ok,(args,a)
         return a.stdout
     if old:
-        assert 'OK: installed 1.5' in action(old,'install')
+        version=(old/'superb/VERSION').read_text().strip()
+        assert 'OK: installed '+version in action(old,'install')
     else:
         # Simulate the former page order without distributing an old installer.
         action(new,'install')
+    if not (menu/'zz_superb.esd').exists():
         (menu/'y_superb.esd').rename(menu/'zz_superb.esd')
     assert (menu/'zz_superb.esd').exists()
     action(u/'mnt/app','on','wheel')
@@ -33,12 +35,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not (menu/'zz_superb.esd').exists() and (s/'boot').read_bytes()==before
     action(new,'install',ok=False)
     action(u/'mnt/app','off','wheel')
-    assert 'OK: installed 1.6' in action(new,'install')
+    assert 'OK: installed 1.6.2' in action(new,'install')
     assert (menu/'y_superb.esd').read_bytes()==(new/'superb/superb.esd').read_bytes()
     action(new,'export')
     out=u/'usb/SuperbLogs-1'
-    assert 'Version: 1.6' in (out/'status.txt').read_text() and 'exit 1' in (out/'actions.log').read_text()
-    print('PASS old page order repair with active feature, upgrade refusal, 1.6 upgrade and log export')
+    assert 'Version: 1.6.2' in (out/'status.txt').read_text() and 'exit 1' in (out/'actions.log').read_text()
+    print('PASS old page order repair with active feature, upgrade refusal, 1.6.2 upgrade and log export')
     (u/'mnt/persist/superb').mkdir(exist_ok=True)
     boot=(s/'boot.sh').read_text().replace('unset LD_PRELOAD','unset LD_PRELOAD\nsync() { :; }\non() { :; }')
     for i,(nav,wh,wl,panel,arrows,fast) in enumerate(itertools.product([False,True],repeat=6)):

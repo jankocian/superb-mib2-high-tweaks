@@ -82,7 +82,11 @@ Only this stick goes through Software Update. Verify M.I.B. opens and complete t
 **4 GB · SUPERBMOD** Use the [build steps](#build-it-yourself) below and the [interactive checklist](docs/superb-checklist.html).
 
 Keep backups from M.I.B. before installing any features. With the 4 GB add-on stick connected, open **Superb_Card_USB**.
-Read **Installed status**, then **Check unit**. Install 1.6 with features off. Exit, safely eject the stick, restart and open **Superb**.
+Read **Installed status**, then **Check unit**. Install 1.6.2 with features off. For an existing 1.6 installation, [export wireless logs first](docs/IN-CAR.md#second-pin-after-matching-codes--save-the-evidence-first). The new USB support actions work without reinstalling. Exit, safely eject the stick, restart and open **Superb**.
+
+## Collecting logs
+
+With 1.6.2 installed and at least one feature selected after restart, use the marked SUPERBMOD stick in the original port. Allow a minute for the latest changes and eject safely. See [automatic collection](docs/IN-CAR.md#collect-logs-without-pressing-buttons) for the manual fallback. The kit contains 41 package files plus the marker. Removing SuperbAuto/ENABLE.txt on the Mac disables automatic writes to that stick.
 
 ## Using it
 
@@ -180,27 +184,32 @@ tools/build_wheel.sh build/wheel
 tools/build_native.sh
 tools/build_wireless.sh build/wireless
 bash tools/keys_variant.sh build/key-variants
-python3 -IB tools/superb_usb.py --stage build/superb-usb16
+python3 -IB tools/superb_usb.py --stage build/Superb-1.6.2/SUPERBMOD
 ```
 
-Copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
+For an existing 1.6 or 1.6.1 SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves numbered reports and adds the automatic logging marker. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
+
+For a new stick, copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
 
 ```sh
-COPYFILE_DISABLE=1 cp -R build/superb-usb16/. /Volumes/SUPERBMOD/
+COPYFILE_DISABLE=1 cp -R build/Superb-1.6.2/SUPERBMOD/. /Volumes/SUPERBMOD/
 python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD
 ```
 
 Eject safely after all 41 files verify. Run these checks on the host when changing the package.
 
 ```sh
-python3 -IB tests/test_superb_upgrade.py build/superb-usb16
+python3 -IB tests/test_superb_upgrade.py build/Superb-1.6.2/SUPERBMOD
 python3 -IB tests/test_diagnostics.py
-python3 -IB tests/test_fast_only.py build/superb-usb16
+python3 -IB tests/test_auto_logs.py
+python3 -IB tests/test_usb_update.py
+python3 -IB tests/test_pairing.py build/Superb-1.6.2/SUPERBMOD
+python3 -IB tests/test_fast_only.py build/Superb-1.6.2/SUPERBMOD
 ```
 
 ```sh
-tests/test_menu.sh build/superb-usb16                  # our pages in the unit's own menu program
-for t in logic wireless start power; do tests/test_unit.sh build/superb-usb16 ksh $t; done    # the scripts on a simulated unit
+tests/test_menu.sh build/Superb-1.6.2/SUPERBMOD                  # our pages in the unit's own menu program
+for t in logic wireless start power; do tests/test_unit.sh build/Superb-1.6.2/SUPERBMOD ksh $t; done    # the scripts on a simulated unit
 tests/test_wheelmem.sh                         # the key table on a real QNX 6.5 in an emulator
 docker build -t superb-armemu tests/armemu && tests/test_bthook.sh build/wireless/lib # inside the real Bluetooth program
 ```

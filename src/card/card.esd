@@ -3,7 +3,7 @@ screen Superb_Card@TAG@ Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.6 on @WHERE@"
+    label   "Superb 1.6.2 on @WHERE@"
     poll    0
 
 script
@@ -16,7 +16,7 @@ script
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh install"
-    label   "3. Install 1.6 (all features off)"
+    label   "3. Install 1.6.2 (all features off)"
 
 keyValue
     value   String sys 0x00000000 0
@@ -38,12 +38,20 @@ screen Superb_Card@TAG@_Export Superb_Card@TAG@
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Export support data to USB"
+    label   "Auto saves with active 1.6.2. Save now if unsure."
     poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh export"
-    label   "Export to USB"
+    label   "Save logs now (includes wireless)"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh phone-first"
+    label   "Advanced: phone starts CarPlay only"
+
+script
+    value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh car-first"
+    label   "Advanced: restore auto connection"
 
 screen Superb_Card@TAG@_Repair Superb_Card@TAG@
 

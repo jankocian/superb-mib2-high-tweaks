@@ -379,8 +379,43 @@ do_wheel_show() {
     else echo "No wheel button seen yet."; fi
 }
 
+# Only change the upstream initiator switch. Never arm a trial, touch pairings,
+# or change a confirmed configuration as a side effect of troubleshooting.
+connection_mode() {
+    installed; lock; current
+    selftest; firmware
+    read active < "$S/VERSION"
+    case "$active" in 1.6|1.6.1|1.6.2) ;; *) fail "unsupported installed version" ;; esac
+    with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
+    if [ "$1" = off ]; then
+        [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
+    fi
+    # The guard rewrites BT_CLIENT_ON when auto_connect is configured.
+    if [ -e "$WP/settings" ]; then
+        fail "wireless settings already exist" "Use the wireless app's Connect automatically setting."
+    fi
+    WLCP_TEST_ROOT="$M" "${SUPERB_KSH:-/bin/ksh}" "$D/wlcp/wlcp.sh" switch bt-client "$1" >/dev/null ||
+        fail "cannot set Bluetooth connection mode"
+    if [ "$1" = off ]; then
+        [ ! -e "$WP/BT_CLIENT_ON" ] || fail "automatic connection still enabled"
+        say "OK: phone initiates CarPlay until restored."
+        say "Eject USB. Superb_Recovery > Retry, then restart."
+        return 0
+    else
+        [ -f "$WP/BT_CLIENT_ON" ] || fail "automatic connection not restored"
+        say "OK: normal automatic connection restored."
+    fi
+    say "Takes effect after restart. Trial not changed."
+}
+
 do_status() {
     say "Superb tools $VERSION"
+    if [ -s "$RAM/superb-auto.state" ]; then
+        read auto_state < "$RAM/superb-auto.state"
+        say "USB logs: $auto_state"
+    else
+        say "USB logs: use Save logs now if needed."
+    fi
     size "$M/ifs/lsd.jxe"
     if [ "$Z" = 52751492 ]; then say "Firmware size: K3343"
     else say "Firmware: NOT K3343 (nothing can be installed)"; fi
@@ -388,10 +423,22 @@ do_status() {
         read ver < "$S/VERSION"
         say "Installed: $ver"
         if [ -s "$MENU" ]; then say "Menu: available without USB"
-        elif [ -s "$OLD_MENU" ]; then say "Old menu order. Install 1.6 or repair from USB."
+        elif [ -s "$OLD_MENU" ]; then say "Old menu order. Install $VERSION or repair from USB."
         else say "Menu missing. Repair from USB."; fi
     else say "Installed: no"; return; fi
     current
+    now=""; [ -s "$RAM/superb-boot" ] && read now < "$RAM/superb-boot"
+    case "$now" in
+        "$SET trial") say "Trial active. Test before Confirm." ;;
+        "$SET yes") say "Saved feature set running." ;;
+        *" no"|*" tripped"|"") say "Factory start. Features below are selections." ;;
+        *) say "Selections changed. Check after restart." ;;
+    esac
+    if with_wireless; then
+        if [ -e "$WP/BT_CLIENT_ON" ]; then say "CarPlay auto-connect selected"
+        else say "Phone initiates CarPlay (auto-connect off)"; fi
+    fi
+    say "Selected features (one Confirm for all):"
     for m in nav wheel wireless; do
         case " $MODS " in *" $m "*) say " $m: ON" ;; *) say " $m: off" ;; esac
     done
@@ -445,6 +492,8 @@ main() {
         install) do_install ;;
         repair) do_repair ;;
         export) export_logs ;;
+        phone-first) connection_mode off ;;
+        car-first) connection_mode on ;;
         on|off) switch "$1" "$2" ;;
         confirm) do_confirm ;;
         retry) do_retry ;;

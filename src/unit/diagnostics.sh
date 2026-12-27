@@ -40,7 +40,7 @@ diag_say() {
 open_log() {
     DIAG_ACTION=$1
     DIAG_CAPTURE=
-    case "$DIAG_ACTION" in repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
+    case "$DIAG_ACTION" in phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
     case "$DIAG_ACTION $2" in
         "on nav"|"off nav"|"on wheel"|"off wheel"|"on wireless"|"off wireless"|"buttons maps"|"buttons last"|"buttons off"|"wheelmenu bap"|"wheelmenu off") DIAG_ACTION="$DIAG_ACTION $2" ;;
     esac
@@ -73,26 +73,126 @@ _diag_choice() {
     [ -s "$1" ] && read _diag_value < "$1"
     case " $_diag_value " in *" $2 "*) echo on ;; *) echo off ;; esac
 }
-export_logs() {
-    _diag_usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0} # override for mocked host only
-    [ -d "$_diag_usb" ] || { echo 'USB not available.'; return 1; }
-    [ -n "$M" ] || mount -uw "$_diag_usb" 2>/dev/null || :
-    _diag_n=1
-    while [ -e "$_diag_usb/SuperbLogs-$_diag_n" ]; do _diag_n=$((_diag_n + 1)); done
-    _diag_out="$_diag_usb/SuperbLogs-$_diag_n"
-    mkdir "$_diag_out" 2>/dev/null || { echo 'Cannot create USB log folder.'; return 1; }
+# Vendor 2.2.3 logs live under /mnt/ota/wlcp/logs. Only these fixed labels
+# leave the unit; in particular, timestamps, addresses and log text do not.
+_diag_wl_event() {
+    _wl_event=
+    case "$1:$2" in
+        bt-wrapper:*'wlcp-bt: wlcp-guard started; wlcpd pid '*' listens '*) _wl_event='Bluetooth: daemon ready' ;;
+        bt-wrapper:*'wlcp-bt: wlcp-guard started; wlcpd does not listen '*) _wl_event='Bluetooth: daemon unavailable' ;;
+        bt-wrapper:*'wlcp-bt: the last hooked start '*' factory btstack until the next boot'*) _wl_event='Bluetooth: crash guard fallback' ;;
+        bt-wrapper:*'wlcp-bt: hooked start limit '*' factory btstack until the next boot'*) _wl_event='Bluetooth: start limit fallback' ;;
+        bt-wrapper:*'wlcp-bt: start without the bridge library:'*) _wl_event='Bluetooth: bridge disabled' ;;
+        bthook:*'client open mode ON ('*) _wl_event='Bluetooth: car can initiate iAP2' ;;
+        bthook:*'client open mode off (no '*) _wl_event='Bluetooth: phone initiates iAP2' ;;
+        bthook:*'client open mode off: marker '*) _wl_event='Bluetooth: earlier attempt interrupted' ;;
+        bthook:*'registered: RFCOMM channel '*'iAP2 and CarPlay SDP records'*) _wl_event='Bluetooth: iAP2 and CarPlay registered' ;;
+        bthook:*'identity mismatch'*) _wl_event='Bluetooth: compatibility check failed' ;;
+        bthook:*'client open mode off:'*) _wl_event='Bluetooth: car initiation unavailable' ;;
+        bthook:*'client: link of the last iAP2 phone '*' is up '*) _wl_event='Bluetooth: phone link up' ;;
+        bthook:*'client: attempt '*'SDP query for the phone'*) _wl_event='Bluetooth: iAP2 service query' ;;
+        bthook:*'client: rfcomm open (our channel)'*|bthook:*'client: our channel to phone '*' is open '*) _wl_event='Bluetooth: iAP2 channel open' ;;
+        bthook:*'client: attempt '*' failed:'*|bthook:*'client: '*' attempts failed:'*) _wl_event='Bluetooth: iAP2 open failed' ;;
+        wlcpd:*'bridge connection '*' accepted: the phone opened the RFCOMM channel'*) _wl_event='iAP2: Bluetooth bridge connected' ;;
+        wlcpd:*'link up: '*' sent the first SYN;'*) _wl_event='iAP2: link up' ;;
+        wlcpd:*'the phone is identified and authenticated on the session link'*) _wl_event='iAP2: session authenticated' ;;
+        wlcpd:*'authentication step failed for message '*) _wl_event='iAP2: authentication failed' ;;
+        wlcpd:*'wifi configuration sent (ssid and passphrase masked)'*) _wl_event='CarPlay Wi-Fi: configuration sent' ;;
+        wlcpd:*'wifi configuration not sent, uaputl read failed'*) _wl_event='CarPlay Wi-Fi: configuration failed' ;;
+        wlcpd:*'CarPlayAvailability received: wired '*) _wl_event='CarPlay: availability received' ;;
+        wlcpd:*'CarPlayStartSession: wireless group '*) _wl_event='CarPlay Wi-Fi: start requested' ;;
+        wlcpd:*'CarPlayStartSession not sent yet:'*) _wl_event='CarPlay Wi-Fi: start delayed' ;;
+        wlcpd:*'no new station on the hotspot within '*) _wl_event='CarPlay Wi-Fi: no new station observed' ;;
+        wlcpd:*'the bound station left the hotspot:'*) _wl_event='CarPlay Wi-Fi: phone left hotspot' ;;
+        wlcp-guard:*'airplayd pid '*' listens (receiver state listening): receiver-ready created'*) _wl_event='Receiver: ready' ;;
+        wlcp-guard:*'LATCHED: '*) _wl_event='Receiver: daemon restart limit reached' ;;
+        wlcp-guard:*'receiver-ready removed (the receiver does not listen)'*) _wl_event='Receiver: unavailable' ;;
+        airplayd:*'airplayd started: port '*) _wl_event='Receiver: listening' ;;
+        airplayd:*'pair-setup: done, phone stored'*) _wl_event='Receiver: pairing complete' ;;
+        airplayd:*'pair-verify: done, control channel encrypted'*) _wl_event='Receiver: pairing verified' ;;
+        airplayd:*'pair-setup from '*' failed ('*|airplayd:*'pair-verify from '*' failed ('*) _wl_event='Receiver: pairing failed' ;;
+        airplayd:*'/auth-setup: failed ('*) _wl_event='Receiver: authentication failed' ;;
+        airplayd:*'SETUP session: timingPort '*) _wl_event='Receiver: session setup' ;;
+        airplayd:*'RECORD: session started'*) _wl_event='Receiver: session started' ;;
+        airplayd:*'TEARDOWN session'*) _wl_event='Receiver: session ended' ;;
+        airplayd:*'iAP2 session link: wlcpd not reachable'*) _wl_event='Receiver: iAP2 link unavailable' ;;
+        wlcp-bonjour:*'registered '*' on '*) _wl_event='Receiver: service advertised' ;;
+        wlcp-bonjour:*': gave up after '*' attempts'*) _wl_event='Receiver: discovery connection failed' ;;
+    esac
+}
+_diag_wl_scan() {
+    _wl_scan_kind=$1
+    _wl_prev=''
+    while IFS= read -r _wl_line || [ -n "$_wl_line" ]; do
+        if [ "$_wl_line" = '__SUPERB_READ_FAILED__' ]; then
+            echo 'unavailable during read'
+            continue
+        fi
+        _diag_wl_event "$_wl_scan_kind" "$_wl_line"
+        [ -n "$_wl_event" ] || continue
+        # The bridge prefixes messages with monotonic milliseconds. Keep only
+        # intervals between recognized events from the same file.
+        case "$_wl_scan_kind:$_wl_line" in
+            bthook:\[*\]*)
+                _ms=${_wl_line%%\]*}
+                _ms=${_ms#\[}
+                case "$_ms" in ''|*[!0-9]*|0?*) _wl_prev='' ;;
+                    *) if [ "${#_ms}" -le 9 ]; then
+                        if [ -n "$_wl_prev" ] && [ "$_ms" -ge "$_wl_prev" ]; then
+                            _wl_event="$_wl_event (+$((_ms - _wl_prev)) ms)"
+                        fi
+                        _wl_prev=$_ms
+                    fi ;;
+                esac ;;
+        esac
+        echo "$_wl_event" || return 1
+    done
+}
+_diag_wl_print() {
+    _wl_seen=no
+    while IFS= read -r _wl_label; do
+        echo "  $_wl_label" || return 1
+        _wl_seen=yes
+    done
+    [ "$_wl_seen" = yes ] || echo '  no recognized events' || return 1
+}
+_diag_wl_file() {
+    _wl_name=$1 _wl_kind=$2 _wl_path=$3
+    echo "$_wl_name:" || return 1
+    if [ ! -f "$_wl_path" ] || [ ! -r "$_wl_path" ]; then
+        echo '  unavailable' || return 1
+        return 0
+    fi
+    # Keep the latest lines, then the latest classified events, in source order.
+    { tail -n 2000 "$_wl_path" || { echo; echo '__SUPERB_READ_FAILED__'; }; } | _diag_wl_scan "$_wl_kind" | tail -n 64 | _diag_wl_print
+}
+_diag_wl_export() {
+    _wl_dir="${M:-}/mnt/ota/wlcp/logs"
+    for _wl_kind in bt-wrapper bthook wlcpd wlcp-guard airplayd; do
+        _diag_wl_file "$_wl_kind.log.1" "$_wl_kind" "$_wl_dir/$_wl_kind.log.1" || return 1
+        _diag_wl_file "$_wl_kind.log" "$_wl_kind" "$_wl_dir/$_wl_kind.log" || return 1
+    done
+    _diag_wl_file 'wlcp-bonjour.log.old' wlcp-bonjour "$_wl_dir/wlcp-bonjour.log.old" || return 1
+    _diag_wl_file 'wlcp-bonjour.log' wlcp-bonjour "$_wl_dir/wlcp-bonjour.log" || return 1
+}
+_diag_actions() {
     _diag_file=${LOGFILE:-${M:-}/mnt/ota/superb.log}
-    if [ -f "$_diag_file" ]; then
+    for _diag_part in "$_diag_file.1" "$_diag_file"; do
+        [ -f "$_diag_part" ] || continue
         # Reclassify on export, including logs from older builds.
         while IFS= read -r _diag_text || [ -n "$_diag_text" ]; do
             case "$_diag_text" in
-                '== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
+                '== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
                 'exit '*) _diag_code=${_diag_text#exit }; case "$_diag_code" in ''|*[!0-9]*) : ;; *) echo "$_diag_text" ;; esac ;;
                 'stderr: storage full'|'stderr: permission denied'|'stderr: read only filesystem'|'stderr: input/output error'|'stderr: required file or command missing'|'STOPPED: firmware mismatch'|'STOPPED: card file damaged'|'STOPPED: copy failed'|'STOPPED: app storage unavailable'|'STOPPED: prerequisite failed'|'STOPPED: action refused or failed'|'OK: installed') echo "$_diag_text" ;;
                 *) _diag_line "$_diag_text" ;;
             esac
-        done < "$_diag_file" > "$_diag_out/actions.log" || return 1
-    else echo 'No saved actions.' > "$_diag_out/actions.log" || return 1; fi
+        done < "$_diag_part" || return 1
+    done
+    [ -f "$_diag_file" ] || [ -f "$_diag_file.1" ] || echo 'No saved actions.'
+    return 0
+}
+_diag_status() {
     {
         echo 'Superb diagnostics'
         _diag_version=
@@ -106,11 +206,97 @@ export_logs() {
         for _flag in bt-pending bt-off bt-probe-ok bt-count; do
             echo "$_flag: $(_diag_present "$M/ramdisk/wlcp/$_flag")"
         done
+        for _flag in ENABLED BT_DISABLED BT_CLIENT_ON BT_STEP settings; do
+            echo "Wireless $_flag: $(_diag_present "$M/mnt/persist/wlcp/$_flag")"
+        done
         _state=
         [ ! -s "$M/ramdisk/superb-boot" ] || read _id _state < "$M/ramdisk/superb-boot"
         case "$_state" in trial|yes|no|tripped) echo "Startup: $_state" ;; *) echo "Startup: factory or unknown" ;; esac
         echo 'Menu repair: Superb_Card_USB_Repair'
-    } > "$_diag_out/status.txt" || return 1
+    }
+}
+export_logs() {
+    _diag_usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0} # override for mocked host only
+    [ -d "$_diag_usb" ] || { echo 'USB not available.'; return 1; }
+    [ -n "$M" ] || mount -uw "$_diag_usb" 2>/dev/null || :
+    _diag_n=1
+    while [ -e "$_diag_usb/SuperbLogs-$_diag_n" ]; do _diag_n=$((_diag_n + 1)); done
+    _diag_out="$_diag_usb/SuperbLogs-$_diag_n"
+    mkdir "$_diag_out" 2>/dev/null || { echo 'Cannot create USB log folder.'; return 1; }
+    _diag_actions > "$_diag_out/actions.log" || return 1
+    _diag_status > "$_diag_out/status.txt" || return 1
+    _diag_wl_export > "$_diag_out/wireless.txt" || { echo 'Wireless summary write failed.'; return 1; }
     sync || { echo "Log write failed"; return 1; }
     echo "Exported SuperbLogs-$_diag_n"
 }
+
+# Automatic collection runs only from the installed copy. USB input is data,
+# never code. Use an existing opt-in directory and never create a mount point.
+_auto_target() {
+    [ -f "$dest/ENABLE.txt" ] && [ -f "$usb/superb/MANIFEST" ] &&
+        [ -f "$usb/esd/Launcher-sda0.esd" ] && read marker < "$dest/ENABLE.txt" &&
+        [ "$marker" = 'SUPERBMOD 1' ]
+}
+_auto_equal() {
+    [ -f "$2" ] && "$compare" 'BEGIN {
+        while ((a = getline x < ARGV[1]) > 0) {
+            if ((getline y < ARGV[2]) != 1 || x != y) exit 1
+        }
+        exit (a != 0 || (getline y < ARGV[2]) != 0)
+    }' "$1" "$2"
+}
+_auto_report() {
+    _diag_status && echo '--- Actions ---' && _diag_actions &&
+        echo '--- Wireless (recent events per source) ---' && _diag_wl_export &&
+        echo '--- End of report ---'
+}
+_auto_save() {
+    _auto_target || return 2
+    _auto_report > "$work" || return 1
+    _auto_equal "$work" "$dest/Latest.txt" && return 0
+    _auto_target || return 2
+    [ -n "$M" ] || mount -uw "$usb" 2>/dev/null || :
+    # Work relative to the mounted directory during the short write only.
+    (
+        cd "$dest" || exit 1
+        _auto_target || exit 1
+        for file in Writing.tmp Latest.txt Previous.txt; do
+            [ ! -e "$file" ] || [ -f "$file" ] || exit 1
+        done
+        cp "$work" Writing.tmp && _auto_equal "$work" Writing.tmp && sync || exit 1
+        if [ -f Latest.txt ]; then mv -f Latest.txt Previous.txt || exit 1; fi
+        mv -f Writing.tmp Latest.txt && sync
+    )
+}
+_auto_watch() {
+    M=${SUPERB_ROOT:-}
+    usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0}
+    dest="$usb/SuperbAuto"
+    compare=${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}
+    ram="$M/ramdisk"
+    work="$ram/superb-auto.tmp"
+    state="$ram/superb-auto.state"
+    # RAM resets at reboot. A second HMI start must not create another writer.
+    lock="$ram/superb-auto.lock"
+    if ! mkdir "$lock" 2>/dev/null; then
+        # Give another starter time to publish its PID. Never signal it.
+        sleep 1 || return 1
+        owner=
+        [ ! -f "$lock/pid" ] || read owner < "$lock/pid"
+        case "$owner" in ''|*[!0-9]*) ;; *) kill -0 "$owner" 2>/dev/null && return 0 ;; esac
+        rm -rf "${lock:?}" && mkdir "$lock" || return 1
+    fi
+    trap 'rm -f "$work" "$state"; rm -rf "${lock:?}"' EXIT
+    echo "$$" > "$lock/pid" || return 1
+    while [ -s "$M/mnt/app/superb/boot" ]; do
+        sleep 30 || break
+        [ -s "$M/mnt/app/superb/boot" ] || break
+        _auto_save
+        case $? in
+            0) echo 'saved to SuperbAuto' ;;
+            2) echo 'waiting for SUPERBMOD' ;;
+            *) echo 'save failed, use Save logs now' ;;
+        esac > "$state"
+    done
+}
+case "$0" in */diagnostics.sh) [ "$1" != watch ] || _auto_watch ;; esac

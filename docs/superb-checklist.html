@@ -57,6 +57,7 @@ details p{font-size:16px}button{touch-action:manipulation}
 .pick p{margin:0 0 5px}
 .pick a{display:inline-block;padding:8px 0;font-weight:600}
 #features{scroll-margin-top:85px}
+#pair{scroll-margin-top:90px}.steps{padding-left:1.4em}.steps li{margin-bottom:14px}
 </style>
 <body>
 <header><small>ŠKODA SUPERB III　 /　 COLUMBUS</small>
@@ -69,28 +70,52 @@ details p{font-size:16px}button{touch-action:manipulation}
 <g fill="#083e33"><circle cx="75" cy="55" r="16"/><circle cx="285" cy="55" r="16"/></g>
 <circle cx="75" cy="55" r="9"/><circle cx="285" cy="55" r="9"/>
 <path d="M75 47v16m-8-8h16m202-8v16m-8-8h16" opacity=".6"/></svg>
-<div><span>4 GB · SUPERBMOD</span><span>Add-on 1.6</span></div></header>
+<div><span>4 GB · SUPERBMOD</span><span>Add-on 1.6.2</span></div></header>
 <p><a href="install.html#mib">M.I.B. installation</a> · <a href="install.html#backup">Backups</a> · <a href="how-it-works.html">How it works</a></p>
 <nav><div><b aria-live="polite">Main steps</b><a href="#help" id="trouble">Help</a><a href="#p1" id="next">Next ↓</a></div><progress aria-label="Main steps"></progress></nav>
 <p id="status">Check off each step as you go.</p>
+<p><a href="#pair">Bluetooth connected but no CarPlay? Pair after Wireless ON ↓</a></p>
+<h3 id="auto">Collect logs without pressing buttons</h3>
+<p><b>Already running 1.6 or 1.6.1?</b> Save the existing evidence first. Open Superb_Card_USB → Superb_Card_USB_Export → Save logs now. Wait for Exported SuperbLogs-N. This works from the new stick alone. For automatic collection, install 1.6.2 in the car once, with every feature off.</p>
+<ol class="steps">
+<li>Turn on your chosen feature and restart as usual. With at least one feature selected, the installed add-on checks the original USB socket about every 30 seconds. Without the stick, recent actions and wireless events stay in limited storage in the car. Old entries eventually rotate out.</li>
+<li>Leave SUPERBMOD connected or insert it after a problem. Allow at least a minute after the last event. For the first test, open Installed status and look for “USB logs: saved to SuperbAuto”. If in doubt, use Save logs now before restarting. With all features off after a restart, use that same button.</li>
+<li>Use the car’s safe USB eject before unplugging. If the unit says it is busy, wait and retry. Bring the stick to the Mac. The two latest different reports are in SuperbAuto. A manual save creates a separate numbered folder.</li>
+</ol>
+<p><b>Leave the advanced connection options alone for normal pairing.</b> Bluetooth introduces the phone and car. Then one of them must open a second channel for CarPlay. If the phone has not opened it after about two seconds, the car tries. Phone-only mode stops that fallback to test a suspected timing conflict. It can leave calls working without CarPlay. It cannot reset a PIN.</p>
+<details id="pin"><summary><i><span>USB support · no install</span><em></em></i>Second Bluetooth PIN? Save wireless logs</summary>
+<h3>Second PIN after matching codes · save the evidence first</h3>
+<ol class="steps">
+<li><b>Leave the PIN blank.</b> Cancel with Back. Stay parked. Do not delete pairings, confirm, retry or reinstall before exporting. A car that was switched off may still have the earlier logs.</li>
+<li><b>Plug in SUPERBMOD 1.6.2</b> in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.</li>
+<li><b>Wait for Exported SuperbLogs-N.</b> Exit, safely eject USB on Columbus, then unplug. Bring back the whole numbered folder. It contains status.txt, actions.log and wireless.txt. The last file summarizes recent events per log. Old entries can rotate away. Missing events do not prove a connection failed.</li>
+</ol>
+<h3>Advanced only · optional test after export · only for an unconfirmed wireless trial</h3>
+<ol class="steps">
+<li><b>Check ordinary Bluetooth first.</b> If the trial is still active, restart once without Confirm. On a factory start, try a normal Bluetooth call with the iPhone unplugged. If it asks for the second PIN again, stop. Export again and leave the trial off.</li>
+<li><b>If normal Bluetooth works</b>, preserve that pairing. Plug the stick back in. In Superb_Card_USB_Export select Advanced: phone starts CarPlay only. Wait for OK. This turns off the car’s extra outgoing CarPlay connection attempt. Some iPhones never initiate it, so this test may leave you with calls only.</li>
+<li><b>Start one trial.</b> Exit, eject and unplug. Open Superb → Superb_Recovery → Retry. Wait for OK, restart once, wait two minutes and check Installed status for TRIAL. Leave phone USB disconnected. Accept Use CarPlay if offered. Export again before restarting. Keep both numbered folders.</li>
+<li><b>Undo the test</b> with Superb_Card_USB_Export → Advanced: restore auto connection. Wait for OK, eject, unplug and restart. Retry alone does not undo the switch. If Bluetooth still fails, select Superb → Superb_CarPlay → Superb_Wireless → Wireless OFF and restart. Never confirm a failing trial.</li>
+</ol>
+</details>
 <main>
 <details class="core" id="p1" open><summary><i><span>01   /   Parked · USB connected</span><em></em></i>Find the installed version</summary>
 <p>Your green menu works. Leave the 16 GB M.I.B. installer out. Use the 4 GB stick for this upgrade and for support.</p>
 <label><input type="checkbox"><span>Park, keep the unit powered and unplug the phone. Keep your M.I.B. backups. Insert <b>SUPERBMOD</b> in the same port.</span></label>
 <label><input type="checkbox"><span>Hold <b>MENU</b> past the service screen for 10–20 seconds. Choose <b>Green Engineering Menu</b> if prompted. Open <b>Superb_Card_USB</b> on the main page.</span></label>
 <label><input type="checkbox"><span>Select <b>1. Installed status</b>. Read the <b>Installed</b> line. The tools version at the top belongs to the USB stick.</span></label>
-<div class="pick"><strong>Which result do you see?</strong><p><b>No, or 1.5 with features off</b> — continue to step 2.</p><p><b>1.5 with active features</b> — choose Repair first to keep them. To upgrade later, switch everything off in the old Superb page, restart and return to step 2.</p><p><b>1.6 already installed</b> — skip installation. If the page disappears, use Repair. Otherwise go to step 3.</p><a href="#help">Repair, missing page or error ↓</a></div>
+<div class="pick"><strong>Which result do you see?</strong><p><b>No, or an older version with features off</b> — continue to step 2.</p><p><b>Older version with active features</b> — save logs first. Use Repair only for a missing page. To upgrade later, switch everything off in the old Superb page, restart and return to step 2.</p><p><b>1.6.2 already installed</b> — skip installation. If the page disappears, use Repair. Otherwise go to step 3.</p><a href="#help">Repair, missing page or error ↓</a></div>
 </details>
-<details class="core" id="p2"><summary><i><span>02   /   Upgrade from 1.5 or install</span><em></em></i>Install the new controls</summary>
+<details class="core" id="p2"><summary><i><span>02   /   Upgrade or install</span><em></em></i>Install the new controls</summary>
 <p class="route">Superb_Card_USB</p><label><input type="checkbox"><span>Select <b>2. Check unit</b>. Continue only after <b>OK: firmware K3343</b>. For a clean installation the start script is <b>factory</b> and the iPhone launcher is <b>none</b>.</span></label>
-<label><input type="checkbox"><span>Select <b>3. Install 1.6</b> once. Allow several minutes. Leave power and USB connected until <b>OK: installed 1.6</b>. A STOPPED message means the action failed. Take a photo and use Help.</span></label>
-<label><input type="checkbox"><span>Open <b>1. Installed status</b> again. Look for <b>Installed: 1.6</b> and <b>Menu: available without USB</b>. All optional features start off.</span></label>
+<label><input type="checkbox"><span>Select <b>3. Install 1.6.2</b> once. Allow several minutes. Leave power and USB connected until <b>OK: installed 1.6.2</b>. A STOPPED message means the action failed. Take a photo and use Help.</span></label>
+<label><input type="checkbox"><span>Open <b>1. Installed status</b> again. Look for <b>Installed: 1.6.2</b> and <b>Menu: available without USB</b>. All optional features start off.</span></label>
 <aside>Do not use Software Update for this stick. Install copies the add-on and its green-menu page. It does not update the Columbus firmware.</aside>
 </details>
 <details class="core" id="p3"><summary><i><span>03   /   Unplug · restart · verify</span><em></em></i>Check it without the stick</summary>
 <label><input type="checkbox"><span>Exit the green menu. Once the operation is finished, safely eject USB in the car and unplug it. Leave both sticks out.</span></label>
 <label><input type="checkbox"><span>Hold the volume/power knob until the display goes dark and the unit restarts. Wait for the normal home screen. This is the restart used throughout this guide.</span></label>
-<label><input type="checkbox"><span>Hold <b>MENU</b> again and open the green menu. Find <b>Superb</b> on the main page. Open <b>Installed status</b> to confirm version 1.6.</span></label>
+<label><input type="checkbox"><span>Hold <b>MENU</b> again and open the green menu. Find <b>Superb</b> on the main page. Open <b>Installed status</b> to confirm the installed version (1.6.2 after a new install).</span></label>
 <p><b>Superb_Card_USB</b> belongs to the stick and disappears. <b>Superb</b> belongs to the car. If both vanish, use Help below.</p>
 </details>
 <section id="features"><h2>Choose any feature</h2><p>No installation order. Open <b>Superb</b> and pick <b>Superb_CarPlay</b> or <b>Superb_Controls</b>. The names below match the submenus.</p>
@@ -101,10 +126,24 @@ details p{font-size:16px}button{touch-action:manipulation}
 <h3>First restart · normal Bluetooth</h3>
 <label><input type="checkbox"><span>Restart, wait <b>two full minutes</b>, then place a normal Bluetooth call. Check both voices. Play music over Bluetooth. If either fails, choose <b>Wireless OFF</b>, restart and export logs.</span></label>
 <label><input type="checkbox"><span>If both work, go back to <b>Superb_Wireless</b> during this same start. Choose <b>2. Wireless ON</b>. Wait for OK. If refused, photograph the message and export logs.</span></label>
-<h3>Second restart · wireless CarPlay</h3>
-<label><input type="checkbox"><span>Restart. Turn on the car’s Wi-Fi hotspot and your iPhone’s Wi-Fi and Bluetooth. Keep the cable out. Pair or tap the car in iPhone Bluetooth settings and accept CarPlay. Allow a minute to connect.</span></label>
+<h3 id="pair">After Wireless ON · start here if the prompt disappeared</h3>
+<ol class="steps">
+<li><b>Park and unplug the iPhone.</b> If you just got OK from 2. Wireless ON, exit the green menu and hold the volume/power knob until Columbus restarts. Already restarted since ON? Stay on this start.</li>
+<li><b>Check the trial.</b> Hold MENU → Superb → Installed status. Look for wireless: ON. After the restart, This start: TRIAL or running means continue. If it says factory and wireless is ON, choose Superb → Superb_Recovery → Retry, wait for OK and restart once. If wireless is off, follow the Bluetooth check above. If Bluetooth failed, use Wireless OFF and restart.</li>
+<li><b>Turn on the car’s hotspot.</b> Leave the green menu. On Columbus open MENU → ⚙ Settings → WLAN → Mobile hotspot (Mobilní hotspot) → switch Mobile hotspot on. If you see a list of nearby networks, go back one level. Leave iPhone Personal Hotspot off.</li>
+<li><b>Unlock the iPhone.</b> In Settings turn on Wi-Fi and Bluetooth. Enable Siri. You can start with no Wi-Fi network selected. Columbus sends the network details over Bluetooth, so skip manual Wi-Fi login.</li>
+<li><b>Reconnect Bluetooth.</b> In Settings → Bluetooth, if the car already says Connected, switch Bluetooth off and back on here. Tap the car if it does not reconnect. For a new pairing, open PHONE → Find telephone on Columbus, select your iPhone and confirm matching codes on both screens. Accept Use CarPlay on the iPhone. Wait up to a minute. Check SmartLink → Apple CarPlay if the screen stays on the radio.</li>
+</ol>
+<h3>Still only calls and music?</h3>
+<ol class="steps">
+<li><b>Check the iPhone.</b> Open Settings → General → CarPlay. Select the car if it appears under Available Cars. If a CarPlay network appears in Settings → Wi-Fi, tap ⓘ and enable Auto-Join. If CarPlay opens without a prompt, you are connected.</li>
+<li><b>Pair again if needed.</b> This removes the saved pairing for this phone. In Settings → General → CarPlay → your car, tap Forget This Car if listed. In Settings → Bluetooth → ⓘ beside the car, tap Forget This Device. On Columbus open MENU → Settings → Bluetooth → Paired devices and remove only this iPhone. Repeat step 5 with the cable out.</li>
+<li><b>If it still fails</b>, photograph Installed status and note whether the hotspot’s connected device count increased. Export logs via Help before choosing Wireless OFF and restarting. Leave Confirm alone.</li>
+</ol>
+<h3>Once the CarPlay screen appears without USB</h3>
+<label><input type="checkbox"><span>CarPlay opens without USB.</span></label>
 <label><input type="checkbox"><span>Wait at least <b>two minutes</b> after restart. Test audio, microphone, a call and factory navigation. Only if they work, choose <b>Superb → Confirm</b> in this start.</span></label>
-<p>If it fails, choose <b>Wireless OFF</b> and restart. This is for iPhones. Android Auto remains wired.</p>
+<p>Android Auto remains wired.</p>
 </details>
 <details class="extra" id="p5"><summary><i><span>CarPlay   /   Nav</span><em></em></i>Directions and music between the dials</summary>
 <p class="route">Superb → Superb_CarPlay → Superb_Nav</p><label><input type="checkbox"><span>Choose <b>ON</b> and restart. Connect your phone. Start a route while parked. Look for an arrow and distance on the instrument display. Play a song and check its title.</span></label>
@@ -130,7 +169,7 @@ details p{font-size:16px}button{touch-action:manipulation}
 <label><input type="checkbox"><span>Choose <b>CarPlay starts first</b> and restart. Wait <b>three minutes</b>. Check navigation, voice, camera, audio, phone and CarPlay.</span></label>
 <label><input type="checkbox"><span>Confirm only after the trial has completed successfully. If anything is missing or delayed, select <b>Factory start order</b> and restart.</span></label>
 </details>
-</main><section id="help"><h2>Help &amp; recovery</h2><h3>Both pages disappear</h3><p>With the 4 GB stick connected, restart and open <b>Superb_Card_USB → Superb_Card_USB_Repair → Repair existing menu</b>. Wait for OK, exit, safely eject, unplug and restart. Repair keeps the installed version and settings. It works only if the add-on is installed. Version 1.5 reads its page after the USB link. A missing stick can stop Columbus before it reaches that page. Version 1.6 loads the page first.</p><h3>No USB page</h3><p>Insert only SUPERBMOD in the same socket before restarting. Open the main green menu again. If it is still missing, photograph the menu and stop. Do not reinstall M.I.B. or flash firmware.</p><h3>An action failed</h3><p>Photograph the exact message. Reconnect SUPERBMOD and open <b>Superb_Card_USB → Superb_Card_USB_Export → Export to USB</b>. Wait for <b>Exported SuperbLogs-N</b>. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log and status.txt. Keep it private. Old versions may have only partial logs.</p><h3>A trial went wrong</h3><p>Skip Confirm. Once the action has finished, restart. An unconfirmed combination falls back to factory screen startup. Switch the problem feature off and restart. To try the same combination again, use <b>Superb_Recovery → Retry</b> before restarting. If Bluetooth failed, use Wireless OFF and restart.</p><h3>Remove the add-on</h3><p>Export logs first. In 1.6 open <b>Superb → Superb_Recovery → Superb_Remove → Remove everything</b>. Or use <b>Superb_Card_USB_Remove</b> on the 4 GB stick. Wait for OK and restart. This removes Superb, including its settings and local logs. M.I.B. remains installed.</p><a href="#p1">Back to setup ↑</a></section>
+</main><section id="help"><h2>Help &amp; recovery</h2><h3>Both pages disappear</h3><p>With the 4 GB stick connected, restart and open <b>Superb_Card_USB → Superb_Card_USB_Repair → Repair existing menu</b>. Wait for OK, exit, safely eject, unplug and restart. Repair keeps the installed version and settings. It works only if the add-on is installed. Version 1.5 reads its page after the USB link. A missing stick can stop Columbus before it reaches that page. Version 1.6 loads the page first.</p><h3>No USB page</h3><p>Insert only SUPERBMOD in the same socket before restarting. Open the main green menu again. If it is still missing, photograph the menu and stop. Do not reinstall M.I.B. or flash firmware.</p><h3>An action failed</h3><p>Photograph the exact message. Reconnect SUPERBMOD and open <b>Superb_Card_USB → Superb_Card_USB_Export → Save logs now</b>. Wait for <b>Exported SuperbLogs-N</b>. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log, status.txt and wireless.txt. Keep it private. Old versions may have only partial logs.</p><h3>A trial went wrong</h3><p>Skip Confirm. Once the action has finished, restart. An unconfirmed combination falls back to factory screen startup. Switch the problem feature off and restart. To try the same combination again, use <b>Superb_Recovery → Retry</b> before restarting. If Bluetooth failed, use Wireless OFF and restart.</p><h3>Remove the add-on</h3><p>Export logs first. In 1.6 open <b>Superb → Superb_Recovery → Superb_Remove → Remove everything</b>. Or use <b>Superb_Card_USB_Remove</b> on the 4 GB stick. Wait for OK and restart. This removes Superb, including its settings and local logs. M.I.B. remains installed.</p><a href="#p1">Back to setup ↑</a></section>
 <footer><p id="status2">Progress stays in this browser.</p><button id="reset">Reset this guide</button></footer>
 <script>
 const $=q=>document.querySelector(q)
@@ -151,6 +190,7 @@ function refresh(){
  $('#status').textContent=first()?'Next · '+first().closest('details').querySelector('summary').lastChild.textContent:'Main checklist complete. Choose any optional features below.'
  document.querySelectorAll('details').forEach(d=>{
   const count=d.querySelectorAll('input').length
+  if(!count)return
   const done=d.querySelectorAll(':checked').length
   d.querySelector('em').textContent=done===count?'✓ Done':done+' / '+count
  })
@@ -181,7 +221,10 @@ $('main').onchange=refresh
 refresh()
 function openLinkedStep(){
  const step=document.getElementById(location.hash.slice(1))
- if(step && step.tagName==='DETAILS'){
+ if(step && step.id==='pair'){
+  step.closest('details').open=true
+  step.scrollIntoView()
+ }else if(step && step.tagName==='DETAILS'){
   step.open=true
   step.scrollIntoView()
  }
