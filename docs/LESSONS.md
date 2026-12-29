@@ -60,3 +60,7 @@ Bluetooth plus Wi-Fi does not prove a CarPlay session exists. Recovery uses the 
 A [digital e-Golf cluster](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/16-native-speed-limits.md) showed speed limits from native map data. The analogue MaxiDot has no verified equivalent here. Camera warnings would need a separate location source and direction matching. Neither is included. Never repurpose the next-turn field for an unverified warning.
 
 Keep active 1.6.2 features selected for Install. Allow the card and installed-file checks to finish. An interrupted upgrade can be resumed with the same stick. Confirm one successful trial of the whole new set. A Bluetooth compatibility probe left unfinished requires Wireless OFF and a restart first.
+
+## 1.7.1 · Wireless turn mismatch
+
+In the Superb, 1.7 Back and Menu successfully hid and restored guidance. The heat button worked too. Google Maps over wireless showed the next distance and ETA while the instrument display kept a straight arrow and current street. No equivalent wired failure was reported. Preserve those working controls. Compare [the incoming and mapped fields](MAXIDOT-RESEARCH.md) before attributing an arrow error to the phone or the cluster. An index collision reproduced in the 1.7 wireless reader explains lost details, but no recording yet proves it caused this particular drive.

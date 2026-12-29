@@ -272,7 +272,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -400,7 +400,7 @@ do_install() {
             fail "copy failed" "Press Install again."
         if [ -n "$MODS" ]; then
             # A build's confirmation and trial markers must never carry over.
-            # The suffix also isolates upgrades between different builds of 1.7.
+            # The suffix also isolates upgrades between different builds of the same version.
             next=$VERSION; for m in $MODS; do next="$next-$m"; done
             n=1
             running=""; [ ! -s "$RAM/superb-boot" ] || read running rest < "$RAM/superb-boot"
@@ -574,7 +574,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"

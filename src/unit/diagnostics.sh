@@ -238,6 +238,15 @@ _diag_driving() {
         done < "$_r/pps/cpnav/rg"
     fi
     echo "Route source: $_source, active: $_active, turn index: $_index, maneuver: $_maneuver, next distance: $_distance, time: $_eta"
+    if [ -s "$_r/superb-turns.log" ]; then
+        echo "Turns: wired state index type angle traffic then road event side rotation"
+        tail -n 24 "$_r/superb-turns.log" | while IFS= read -r _row; do
+            case "$_row" in *[!0-9\ -]*|'') continue ;; esac
+            [ "${#_row}" -le 96 ] || continue
+            set -- $_row
+            [ "$#" -eq 11 ] && echo "Turn: $_row"
+        done
+    fi
     if [ -s "$_r/superb-wheel.log" ]; then
         tail -n 40 "$_r/superb-wheel.log" | while IFS= read -r _key; do
             case "$_key" in

@@ -9,6 +9,19 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'src/unit/diagnostics.sh'
 
 
 class DiagnosticsTest(unittest.TestCase):
+    def test_redacted_turns(self):
+        with tempfile.TemporaryDirectory() as root:
+            ram = Path(root) / "ramdisk"
+            ram.mkdir()
+            row = "0 1 7 30 -90 0 -1 2 13 2 270"
+            (ram / "superb-turns.log").write_text(row + "\nPrivate road\n1 2 3\n")
+            for shell in filter(None, ('/bin/sh', shutil.which('ksh'))):
+                result = subprocess.run([shell, "-c", '. "$1"; M=$2; _diag_driving',
+                                         "test", SCRIPT, root], capture_output=True, text=True)
+                self.assertIn("Turn: " + row, result.stdout, result.stderr)
+                self.assertNotIn("Private", result.stdout)
+                self.assertNotIn("Turn: 1 2 3", result.stdout)
+
     def test_wireless_summary_rotations_privacy_and_limits(self):
         for shell in filter(None, ('/bin/sh', shutil.which('ksh'))):
             with self.subTest(shell=shell), tempfile.TemporaryDirectory() as root:

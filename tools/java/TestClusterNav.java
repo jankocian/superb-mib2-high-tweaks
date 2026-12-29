@@ -42,6 +42,52 @@ public class TestClusterNav {
         c.getField("distNext").setLong(reading, distance);
         update.invoke(tracker, reading, true, false, 500L * sequence);
     }
+    // Actual wireless sample lines -> PPS -> route tracker -> K3343 BAP serializers.
+    static void wireless(Path dir) throws Exception {
+        Path box = dir.resolve("latest.bin"), lines = dir.resolve("sample"), rg = dir.resolve("rg");
+        Class<?> reader = Class.forName("cpnav.WirelessRoute");
+        Constructor<?> ctor = reader.getDeclaredConstructors()[0];
+        ctor.setAccessible(true);
+        Object w = ctor.newInstance(box.toFile(), lines.toFile(), rg.toFile());
+        Method poll = reader.getDeclaredMethod("poll", int.class);
+        poll.setAccessible(true);
+        Method parse = Class.forName("cpnav.RgParser").getMethod("parse", byte[].class, int.class);
+        byte[] head = new byte[32];
+        System.arraycopy("RGM1".getBytes(), 0, head, 0, 4);
+        head[24] = 1;
+        String route = "00050001010008000a0000015e0006000d0007000800034f6c6400";
+        String[] cases = {
+            "5201 " + route,
+            "5202 0006000100070005000301000800044e657700",
+            "5202 0006000100170005000302", // index 23 formerly evicted index 7
+            "5202 00060001000700050003020008000244310000",
+            "5202 000600010007000500031e0006000b005a",
+            "5202 000600010007000500031d",
+            "5201 0005000103",
+            "5201 0005000104",
+            "5201 0005000106",
+            "5201 0005000105", // recalculating
+            "5201 0005000100"
+        };
+        String[] arrows = {"0/0","13/64","13/64","13/192","21/192","29/0","29/0","29/0","29/0", "0/0","0/0"};
+        String[] labels = {"","Vlevo New","Vlevo New","Vpravo D1","Kruh 3. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","",""};
+        for (int i=0; i<cases.length; i++) {
+            String[] parts = cases[i].split(" ");
+            String line = "t=" + i + " " + parts[0] + " len=" + parts[1].length()/2 + " | hex " + parts[1] + "\n";
+            Files.write(lines, line.getBytes("UTF-8"));
+            head[12]++;
+            Files.write(box, head);
+            poll.invoke(w, 100);
+            poll.invoke(w, 100);
+            byte[] data = Files.readAllBytes(rg);
+            Object result = parse.invoke(null, data, data.length);
+            update.invoke(tracker, result, true, false, 500L * ++sequence);
+            if (i == cases.length-1) { expect("guidance", "0"); break; }
+            expect("turnTo", labels[i]);
+            expect("arrow", arrows[i]);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         t = TestWheelKeys.setUp(args);
         Path mode = Paths.get(args[0], "wheelmenu");
@@ -56,6 +102,10 @@ public class TestClusterNav {
         reading = rg.getConstructor().newInstance();
         update = tracker.getClass().getMethod("update", rg, boolean.class, boolean.class, long.class);
         Files.write(mode, "bap\n".getBytes());
+        Path dir = Files.createTempDirectory(Paths.get(args[0]), "turns-");
+        Field trace = Class.forName("cpnav.ManeuverInfo").getDeclaredField("path");
+        trace.setAccessible(true);
+        trace.set(null, dir.resolve("trace").toString());
         feed(0, 1, -1);
         tap(36); tap(37);
         feed(1, 1, 30000); expect("guidance", "1"); expect("arrow", "13/192");
@@ -69,6 +119,15 @@ public class TestClusterNav {
             Files.write(mode, bad.getBytes()); tap(37); feed(1, 1, 30000); expect("guidance", "1");
         }
         Files.delete(mode); tap(37); tap(36); feed(1, 1, 30000); expect("guidance", "1");
+        feed(0, 1, -1);
+        try {
+            wireless(dir);
+            for (String line : Files.readAllLines(dir.resolve("trace")))
+                if (!line.matches("-?[0-9]+( -?[0-9]+){10}")) throw new AssertionError(line);
+        } finally {
+            for (java.io.File file : dir.toFile().listFiles()) Files.delete(file.toPath());
+            Files.delete(dir);
+        }
         System.out.println("PASS MaxiDot hide, stay hidden, replay latest turn and distance, route reset, no MMI events");
     }
 }

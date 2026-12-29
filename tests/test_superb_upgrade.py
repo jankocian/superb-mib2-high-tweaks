@@ -200,7 +200,7 @@ def test_active_trial_upgrade(work, gawk, new, old):
     (unit.wireless / "settings").unlink()
     (unit.wireless / "BT_CLIENT_ON").touch()
     selected = "nav wheel wireless arrows"
-    (unit.superb / "boot").write_text(f"1.6.2-nav-wheel-wireless-arrows {selected}\n")
+    (unit.superb / "boot").write_text(f"{(old / 'superb/VERSION').read_text().strip()}-nav-wheel-wireless-arrows {selected}\n")
     jars = ["nav", "wheel", "wireless"]
     assert unit.start() == jars
     unit.action("install", card=new)
@@ -230,7 +230,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     assert (unit.ram / "superb-boot").read_text().endswith(" trial\n")
     unit.action("confirm")
 
-    # This unit already has 1.7. A second package with the same version
+    # This unit already has 1.7.1. A second package with the same version
     # and different contents must get its own trial and confirmation.
     second = work / "second"
     shutil.copytree(new / "superb", second / "superb")
@@ -251,7 +251,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     shutil.copytree(second / "superb", future / "superb")
     (future / "superb/VERSION").write_text("1.8\n")
     installer = future / "superb/superb.sh"
-    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7"', b'VERSION="1.8"'))
+    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.1"', b'VERSION="1.8"'))
     manifest(future)
     unit.action("install", card=future)
     assert boot.read_text().startswith("1.8-fast.")
@@ -283,6 +283,10 @@ if __name__ == "__main__":
         sp.run(["cc", "-Wno-deprecated-declarations", "-o", gawk, "tests/gawk.c"], check=True)
         test_upgrade(work, gawk, new, old)
         test_active_trial_upgrade(work, gawk, new, old)
+        previous = Path("build/Superb-1.7/SUPERBMOD").resolve()
+        if previous.is_dir():
+            (work / "previous").mkdir()
+            test_active_trial_upgrade(work / "previous", gawk, new, previous)
         test_confirmed_upgrade(work, gawk, new, old)
         test_boot_combinations(work, gawk, new)
     print("PASS preserve-settings upgrades, interrupted swaps, refusals and all 64 startup combinations")

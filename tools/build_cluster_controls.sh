@@ -1,5 +1,5 @@
 #!/bin/bash
-# Add the MaxiDot visibility switch to the pinned route tracker only.
+# Add the MaxiDot visibility and maneuver logic to the pinned route tracker only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 W=${1:?wheel build directory}
@@ -9,17 +9,21 @@ asm=tools/lib/asm-9.7.jar:tools/lib/asm-tree-9.7.jar:tools/lib/asm-analysis-9.7.
 source_dir=refs/mib2-carplay-cluster/cluster/overlay/src/cpnav
 mkdir -p "$W/route"
 patch -s -o "$W/route/RouteTracker.java" "$source_dir/RouteTracker.java" < src/java/cpnav/RouteTracker.patch
-javac --release 8 -nowarn -cp "$nav:$fw" -d "$W/route" "$W/route/RouteTracker.java"
+patch -s -o "$W/route/WirelessRoute.java" refs/mib2-carplay-cluster/wireless/route/WirelessRoute.java < src/java/cpnav/WirelessRoute.patch
+javac --release 8 -nowarn -cp "$nav:$fw" -d "$W/route" "$W/route/RouteTracker.java" "$W/route/WirelessRoute.java" src/java/cpnav/ManeuverInfo.java
 javac -cp "$asm:$W/bin" -d "$W/bin" tools/java/RouteClass.java
-java -cp "$asm:$W/bin" RouteClass "$W/route/cpnav/RouteTracker.class" "$W/route/RouteTracker.class"
+for name in RouteTracker ManeuverInfo WirelessRoute 'WirelessRoute$Turn' 'WirelessRoute$1'; do
+    java -cp "$asm:$W/bin" RouteClass "$W/route/cpnav/$name.class" "$W/route/$name.class"
+done
 python3 -IB - "$nav" "$W" <<'PY'
 import hashlib,sys,zipfile
 from pathlib import Path
 src,w=map(Path,sys.argv[1:])
 assert hashlib.sha256(src.read_bytes()).hexdigest()=='c48ef2ff7078d9b5e34e39179398a713dd6318a143de516be8da1d10671c851d'
-data=(w/'route/RouteTracker.class').read_bytes()
+overrides={'cpnav/'+p.name:p.read_bytes() for p in (w/'route').glob('*.class')}
 with zipfile.ZipFile(src) as old, zipfile.ZipFile(w/'nav.jar','w') as new:
-    for name in sorted(old.namelist()):
-        new.writestr(zipfile.ZipInfo(name),data if name=='cpnav/RouteTracker.class' else old.read(name))
+    assert set(overrides) - set(old.namelist()) == {"cpnav/ManeuverInfo.class"}
+    for name in sorted(set(old.namelist()) | set(overrides)):
+        new.writestr(zipfile.ZipInfo(name),overrides[name] if name in overrides else old.read(name))
 PY
 java -cp "$asm:$W/bin" RefCheck "$fw" "$W/nav.jar"

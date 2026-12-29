@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory(prefix="superb-reconnect-") as tmp:
     for folder in (hmi, prefs, root / "mnt/ota"):
         folder.mkdir(parents=True)
     shutil.copytree(Path(sys.argv[1]) / "superb", unit)
-    (unit / "boot").write_text("1.7-wireless wireless\n")
+    (unit / "boot").write_text("1.7.1-wireless wireless\n")
     reset = root / "reset"
     (unit / "wlcp/wlcp.sh").write_text('echo "$1" >> "$SUPERB_ROOT/reset"\n')
     request = hmi / "request"
