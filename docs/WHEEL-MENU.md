@@ -1,13 +1,11 @@
-# Steering wheel and instrument display
+# MaxiDot directions and wheel heating in 1.7
 
-On K3343 the infotainment unit can request guidance focus. The instrument cluster owns the native menu ring. These controls cannot cycle all its pages. No gateway coding or custom CAN transmitter is included. An unverified idea for routing synthetic button messages was dropped because delivery and interaction with the vehicle gateway were never established.
+On an upgrade from 1.6.2 keep the selected features. The two switches now have separate jobs in **Superb → Superb_Controls**.
 
-## Arrows
+- **Superb_MaxiDot** controls CarPlay directions on the instrument display. During guidance press **Back** to hide directions, then **Menu/OK** to show the current turn. Your route continues. Neither button requests a change on the centre screen.
+- **Superb_Heating** handles the heat key on a compatible heated wheel. The add-on assigns no navigation shortcut to the limiter or Travel Assist key.
+- **Superb_NAV_PHONE_MEDIA** applies only to the physical buttons on Columbus. Leave it on factory actions to keep the original behaviour.
 
-Choose Superb → Superb_Controls → Superb_Arrows and enable the arrows. Restart. While parked with a CarPlay route, press Menu/OK to request projected guidance and Back to return focus to the car. A factory route may remain visible. With no phone route, Menu opens the main screen. Confirm the trial only if both keys work as expected.
+The tracker sends the cluster the same guidance stop it uses when a route ends. It keeps reading updates while hidden. Showing guidance again publishes the latest available information. The cluster chooses which page appears after guidance clears. A specific trip page cannot be guaranteed. A full menu conversion on a Superb III has been demonstrated using [separate hardware](https://github.com/GabrielMastny/Skoda_2021MUFUSteeringWheel_Converter/blob/main/README.en.md).
 
-Arrows takes precedence for those two keys. It selects the navigation provider even if the Nav switch is off. With Wheel off, keys.jar handles those two wheel keys without the radio-board remapping helper. Wheel on selects wheel.jar instead. Switching off Arrows restores the behavior selected by Wheel after restart.
-
-## Diagnose
-
-Use Superb_Recovery → Show pressed wheel buttons. Compare which key arrives, whether a phone route is active and which display changes. A successful focus request in TestClusterNav cannot prove what a particular cluster draws. Separate phone projection, factory navigation and no-route tests. See [field notes](LESSONS.md) for recording failures.
+If a turn is missing, keep the route active with the marked USB attached for one minute while parked. The reports distinguish wheel presses, visibility requests and available route data. They cannot see the physical cluster. See [in-car steps](IN-CAR.md).

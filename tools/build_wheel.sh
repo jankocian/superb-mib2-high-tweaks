@@ -16,14 +16,10 @@ javac -nowarn -cp "$W/out:$JAR" -d "$W/bin" "$R/tools/java/TestWheel.java" "$R/t
 java -Xverify:all -cp "$W/bin:$W/wheel.jar:$JAR" TestWheel "$W"
 T="$R/firmware/x/keytable.txt"; java -Xverify:all -cp "$W/bin:$W/wheel.jar:$JAR" TestWheelKeys "$W" "$T"
 java -Xverify:all -cp "$W/bin:$W/wheel.jar:$JAR" TestButtons "$W" "$T"
-# "bap" wheel-menu mode needs nav.jar's CarPlayRoute; test it when nav is built, skip otherwise
-NAV="$R/build/nav/nav.jar"
-if [ -f "$NAV" ]; then
-    javac -nowarn -cp "$W/out:$JAR:$W/bin" -d "$W/bin" "$R/tools/java/TestClusterNav.java"
-    java -Xverify:all -cp "$W/bin:$W/wheel.jar:$NAV:$JAR" TestClusterNav "$W" "$T"
-else
-    echo "nav.jar not built: skipping TestClusterNav (bap wheel-menu mode)"
-fi
+# Run the real cluster functions with the exact overlay we will ship.
+"$R/tools/build_cluster_controls.sh" "$W"
+javac -nowarn -cp "$W/out:$JAR:$W/bin" -d "$W/bin" "$R/tools/java/TestClusterNav.java"
+java -Xverify:all -cp "$W/bin:$W/wheel.jar:$W/nav.jar:$JAR:$R/build/nav/out/test" TestClusterNav "$W" "$T"
 mkdir -p "$W/fake/de/vw/mib/asl/api/carplay"   # test only: CarPlay service that is active
 cat > "$W/fake/ASLCarPlayFactory.java" <<'F'
 package de.vw.mib.asl.api.carplay;

@@ -56,7 +56,17 @@ public class TestButtons {
         }
         Files.write(f, "0\n".getBytes()); tap(4); is("NAV as it was left", "ui0"); tap(3); is("PHONE the same", "ui2"); tap(1); is("MEDIA the same", "ui5");
         key(4, 1); key(1, 1); key(4, 0); key(1, 0); is("two at once", "ui0", "ui5");
-        t.updateKey2(4, 372, 1, 0, 1); if (a.length > 2 && a[2].equals("panel")) is("panel only leaves Travel Assist alone"); else is("Travel Assist on the wheel: NAV", "ui0");
+        Path wheelMenu = Paths.get(a[0], "wheelmenu");
+        TestWheel.set("wmenu", wheelMenu);
+        p.setCurrentScreenSource(2); p.setCanvasVisible(false);
+        for (boolean arrows : new boolean[]{false, true}) {
+            if (arrows) Files.write(wheelMenu, "bap\n".getBytes());
+            for (int k : new int[]{36, 37, 268, 372}) {
+                t.updateKey2(4, k, 1, 0, 1); t.updateKey2(4, k, 0, 0, 1);
+                is("wheel key " + k + " with active CarPlay, arrows " + arrows);
+            }
+        }
+        Files.delete(wheelMenu);
         for (int[] k : new int[][]{{15, 282, 281}, {78, 320, 319}, {6, 303, 304}}) { tap(k[0]); is("other buttons", "" + k[1], "" + k[2]); }
         // the phone answers a request by taking the screen: the factory's own code then shows CarPlay
         CarPlayModeHandling modes = (CarPlayModeHandling) TestWheelKeys.un.allocateInstance(CarPlayModeHandling.class); TestWheelKeys.fill(modes);

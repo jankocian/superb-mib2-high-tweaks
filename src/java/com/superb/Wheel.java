@@ -11,19 +11,17 @@ import java.lang.reflect.Field;
 import org.dsi.ifc.carplay.DSICarplay;
 
 /**
- * Gives the buttons of the 2021 steering wheel a function in the unit, and logs every wheel key to a RAM file.
- * Key 36 and 37 (car codes 0x02, 0x03) reach the screen software of K3343 by themselves but have no function there.
- * All other new codes arrive as 256 + car code, after wheelmem has opened the radio board's table.
- * Optional: the unit's own NAV, PHONE and MEDIA buttons open CarPlay's app while an iPhone is connected, see panel().
- * Optional: in "bap" menu mode the two arrows drive the cluster's CarPlay navigation page instead of the big screen,
- * by re-poking the overlay's own navigation focus (no new CAN frame); see arrows(). Off unless superb.sh wrote it.
+ * Logs steering-wheel keys to RAM. Keys 36 and 37 (car codes 0x02 and 0x03) arrive
+ * on K3343 without remapping. The extended codes arrive as 256 + car code after
+ * wheelmem opens the radio board's table.
+ * In "bap" mode the arrows show or hide the CarPlay route on the cluster.
+ * The unit's physical NAV, PHONE and MEDIA buttons are handled separately by panel().
  */
 public final class Wheel {
     static String log = "/ramdisk/superb-wheel.log";
-    static String buttons = "/mnt/persist/superb/buttons";   // superb.sh writes it; no file = the car's own buttons
-    static String wmenu = "/mnt/persist/superb/wheelmenu";   // "bap" = arrows drive the cluster nav page; absent = big screen
-    // org.dsi.ifc.androidauto2.Constants: NAVFOCUS_NATIVE = 1 (back to the previous page), NAVFOCUS_PROJECTED = 2 (nav page)
-    private static final int NAVFOCUS_NATIVE = 1, NAVFOCUS_PROJECTED = 2;
+    static String buttons = "/mnt/persist/superb/buttons";
+    static String wmenu = "/mnt/persist/superb/wheelmenu";
+    private static final boolean HEATING_ENABLED = true;
     private static final int PANEL = 13, MEDIA = 1, PHONE = 3, NAV = 4;
     private static final int HOLD_MS = 1500;
     private static final long[] since = new long[5];   // by key: when it went down, 0 = not kept from the car
@@ -37,13 +35,17 @@ public final class Wheel {
     public static boolean key(AslTargetSystemKeyPanelHandling t, int keyboard, int key, int state) {
         if (keyboard == PANEL && (key == NAV || key == PHONE || key == MEDIA)) return !passOn && panel(t, key, state);
         if (keyboard != 4) return false;
-        boolean ours = key == 36 || key == 37 || key >= 256;
-        // log and act in separate guards, so a logging hiccup never skips the action
+        // Keep logging independent of the action, including for keys handled by the factory.
         if (state <= 2) { try { log(key, state); } catch (Throwable e) { } }
-        if (ours && (state == 1 || state == 2)) {   // 2 = pressed again quickly
-            try { run(t, key); } catch (Throwable e) { }   // a button without effect is all that may happen
+        boolean heat = HEATING_ENABLED && key == 256 + 0x25;
+        boolean arrow = (key == 36 || key == 37) && bapMode();
+        if (state == 1 || state == 2) {   // 2 = pressed again quickly
+            try {
+                if (heat) t.getServiceRegister().triggerObserver(0x400000F4);
+                else if (arrow) clusterNav(key == 36);
+            } catch (Throwable e) { }
         }
-        return ours;
+        return heat || arrow;
     }
 
     /**
@@ -102,34 +104,6 @@ public final class Wheel {
         } finally { in.close(); }
     }
 
-    private static void run(AslTargetSystemKeyPanelHandling t, int key) {
-        // "bap" menu mode: the two arrows move the cluster's CarPlay nav page, nothing new on the bus.
-        if ((key == 36 || key == 37) && bapMode()) {
-            if (key == 37) { clusterNav(false); return; }                  // Back: always reset the cluster to the trip view
-            if (clusterGuiding()) { clusterNav(true); return; }            // Menu: show the CarPlay map while a route runs
-            t.updateKey2(13, 78, 1, 0, 1); t.updateKey2(13, 78, 0, 0, 1);  // Menu, no route: the big-screen main menu
-            return;
-        }
-        int k;   // the unit's own keys (keyboard 13), pressed and released at once, so its key lock and all else apply
-        switch (key) {
-            case 256 + 0x25:   // TOGGLE_STEERING_WHEEL_HEATER, as the climate popup does
-                t.getServiceRegister().triggerObserver(0x400000F4);
-                return;
-            case 36:
-                if (carplayActive()) {
-                    t.getServiceRegister().triggerObserver(6100008, null);   // CARPLAY_TRIGGERED_CONTEXTSWITCH_TO_CARPLAY
-                    return;
-                }
-                k = 78; break;                  // main menu
-            case 37: k = 78; break;             // main menu
-            // 256 + 0x0C (Assist) is left alone: it already toggles the driver-assist systems over its own bus path
-            case 256 + 0x74: k = 4; break;      // navigation
-            default: return;
-        }
-        t.updateKey2(13, k, 1, 0, 1);
-        t.updateKey2(13, k, 0, 0, 1);
-    }
-
     /** True only when the wheelmenu file is exactly "bap" (optionally one newline); anything else = off. */
     private static boolean bapMode() {
         try {
@@ -142,27 +116,14 @@ public final class Wheel {
         } catch (Throwable e) { return false; }
     }
 
-    /** True while a CarPlay route is on the cluster (cpnav.CarPlayRoute.guiding() from nav.jar); false if nav.jar absent. */
-    private static boolean clusterGuiding() {
-        try {
-            Object r = Class.forName("cpnav.CarPlayRoute").getMethod("guiding", new Class[0]).invoke(null, new Object[0]);
-            return ((Boolean) r).booleanValue();
-        } catch (Throwable e) { return false; }
-    }
-
-    /** show=true -> the cluster's nav page (PROJECTED); false -> back to the previous page (NATIVE). No-op without nav.jar. */
+    /** The route tracker owns cluster visibility. The wheel jar can also run by itself. */
     private static void clusterNav(boolean show) {
         try {
-            Class c = Class.forName("cpnav.CarPlayRoute");
-            Field f = c.getDeclaredField("instance"); f.setAccessible(true);
-            Object route = f.get(null);
-            if (route == null) return;
-            Object handler = get(route, "handler");   // the overlay's NavigationHandler
-            handler.getClass().getMethod("navigationFocus", new Class[] {int.class})
-                   .invoke(handler, new Object[] {new Integer(show ? NAVFOCUS_PROJECTED : NAVFOCUS_NATIVE)});
+            Class.forName("cpnav.RouteTracker").getMethod("setClusterVisible", new Class[] {boolean.class})
+                 .invoke(null, new Object[] {show ? Boolean.TRUE : Boolean.FALSE});
             write("cluster nav ".concat(show ? "show" : "back"));
         } catch (Throwable e) {
-            // nav.jar not loaded or the field moved: the arrow simply does nothing in bap mode
+            // The route tracker is optional.
         }
     }
 
@@ -170,7 +131,7 @@ public final class Wheel {
         try {
             return ASLCarPlayFactory.getCarPlayApi().getServices().isCarPlayActive();
         } catch (Throwable e) {
-            return false;   // no CarPlay service: the button opens the main menu
+            return false;
         }
     }
 

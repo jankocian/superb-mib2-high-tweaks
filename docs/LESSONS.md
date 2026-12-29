@@ -24,11 +24,11 @@ These observations apply to MHI2_ER_SKG11_K3343 / MU1433. Start with the [operat
 From the repository root, after staging both directories as in [installation](install.html), run the USB verifiers, then run these targeted checks.
 
 ```sh
-tests/test_menu.sh build/Superb-1.6.2/SUPERBMOD
-python3 -IB tests/test_superb_upgrade.py build/Superb-1.6.2/SUPERBMOD
+tests/test_menu.sh build/Superb-1.7/SUPERBMOD
+python3 -IB tests/test_superb_upgrade.py build/Superb-1.7/SUPERBMOD
 ```
 
-Check page discovery with and without USB, repair with active settings, refusal to overwrite active settings, upgrade, log export and all 64 on/off combinations. The parser can report the dangling link itself. The assertion that matters is whether the internal page still loads. These tests exercise loading and state transitions. They cannot verify audio, display behavior or timing on the car.
+Check page discovery with and without USB, repair with active settings, preserving active 1.6.2 settings during upgrade, log export and all 64 on/off combinations. The parser can report the dangling link itself. The assertion that matters is whether the internal page still loads. These tests exercise loading and state transitions. They cannot verify audio, display behavior or timing on the car.
 
 Before calling a release car-tested, record the train, version, port, installed status and result after restart with both sticks out. Trial each changed feature while parked. Capture the exact failing action, elapsed time, last visible message, actions.log and status.txt from the newest SuperbLogs-N. Keep originals private and redact identifiers from any report. If the menu never opens, record that separately. The add-on cannot export a failure that occurred before its scripts ran.
 
@@ -48,3 +48,15 @@ The underlying interface still appeared partly active while the overlay blocked 
 An inserted USB menu page is a definition, not an insertion event. The existing screen startup hook only runs with a feature selected. Avoid permanent startup changes for logging alone. The collector runs separately from startup, checks for a marked kit on usb0_0 and copies redacted snapshots approximately every 30 seconds. No network service or Bluetooth setting is involved.
 
 Check the first save, late insertion, safe ejection, reinsertion and a restart in the real car. Host tests cannot prove QNX background lifetime or USB mount behavior. A report ending in the end marker is a completed snapshot. Prefer Latest.txt, then Previous.txt. Ignore Writing.tmp. If missing, collect a numbered manual export before changing settings. Never interpret a missing label as proof an event did not occur. Unknown vendor messages are excluded. The on-unit files rotate, and the wireless sources use different clocks. Note the exact screen and sequence of actions when reporting a fault.
+
+## 1.7 · Guidance, wireless and upgrades
+
+The Superb showed a turn over USB and cleared it when the phone ended guidance. The old wheel shortcuts moved Columbus between screens, and the previous focus request left the turn visible. 1.7 uses the cluster stop path and restores the current guidance on request. The [analogue Golf implementation](https://github.com/elibosley/mib2-carplay-cluster) supports both transports. The Superb still needs in-car confirmation of the new controls.
+
+The 1.6.2 reports recorded three receiver session starts, repeated start requests and two hotspot departures. They contain no turn data or timing that could attribute a departure to a particular cable change. In a replay, wireless route status (0x5201) supplied ETA and distance while the corresponding maneuver (0x5202) was missing. A matching turn restored the arrow. Never reuse a previous cable arrow to fill that gap. The reports now record route source and presence of maneuver data, without road names or coordinates. A snapshot after guidance ends cannot reconstruct a lost turn.
+
+Bluetooth plus Wi-Fi does not prove a CarPlay session exists. Recovery uses the [wireless receiver](https://github.com/chrzanowy/mhi2-wireless-carplay) to request the screen for an existing session or reset its services when absent. Automatic negotiation is unchanged. The phone can still decline. Do not remove pairings or repeat Bluetooth setup during a normal upgrade.
+
+A [digital e-Golf cluster](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/16-native-speed-limits.md) showed speed limits from native map data. The analogue MaxiDot has no verified equivalent here. Camera warnings would need a separate location source and direction matching. Neither is included. Never repurpose the next-turn field for an unverified warning.
+
+Keep active 1.6.2 features selected for Install. Allow the card and installed-file checks to finish. An interrupted upgrade can be resumed with the same stick. Confirm one successful trial of the whole new set. A Bluetooth compatibility probe left unfinished requires Wireless OFF and a restart first.

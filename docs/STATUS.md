@@ -1,21 +1,21 @@
-# Status · Superb 1.6
+# Status · Superb 1.7
 
-The USB M.I.B. launcher opened in the reference car. The add-on was visible with the stick inserted on 1.5. The 1.6 repair passed the K3343 parser and simulated upgrade checks. Persistence after removal and the feature trials still need confirmation in the car. See [field notes](LESSONS.md).
+1.6.2 field evidence and the changes awaiting confirmation on the Superb are recorded in [field notes](LESSONS.md).
 
 ## Requested features
 
 | Request | State |
 |---|---|
 | Green menu page with on/off buttons | Built. Uses the factory menu's own extension mechanism; run through K3343's own menu code. |
-| CarPlay navigation on the MaxiDot | Built, off by default. Software of elibosley/mib2-carplay-cluster, only the folder name in its launcher changed, reported working on 20 December 2026 in a Golf with analogue dials, over the cable and wirelessly. |
+| CarPlay navigation on the MaxiDot | Wired arrow seen. Wireless ETA and distance seen without a turn after switching from USB. |
 | Phone music title on the cluster | Part of the same software (CarPlay and Android Auto). For CarPlay its author found that the factory already shows it. |
 | Android Auto navigation on the MaxiDot | Part of the same software; its author has not reported it for analogue dials. |
 | CarPlay earlier after a cold start | Built, off by default, needs its own trial start. Code of elibosley/mib2-carplay-cluster (`FastStart`), with a standalone start path when navigation is off. Its order test passes on K3343's own start list (2,235 checks). Nobody has run it in a car; the gain (about 22 s instead of 39 s) is its author's forecast. The only [documented in-car change of a start order](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/14-fast-start-audit.md) moved other parts, gained 3 s and cost the factory navigation in that start. Advice: off until its author reports his trial. |
 | NAV, PHONE and MEDIA open CarPlay | Built, off by default. Idea from elibosley/mib2-carplay-cluster, own shorter code. 51 checks with K3343's own key, CarPlay state and mode handling code. Which app the iPhone opens for `maps:` and `nowplaying:` is up to iOS and was not tested. |
 | Wireless CarPlay | Built for K3343 from chrzanowy's 2.2.3 source, off by default, one-start Bluetooth wrapper test first. Tested on the computer inside K3343's own Bluetooth program (emulated). One program, `airplayd`, is still the author's compiled file. |
 | Wireless Android Auto | Not built. The unit's Android Auto program (`gal`) has only a USB connection. The one open project we found for this family (MIB STD2) uses parts that MIB2 High does not have. It would be new development, not a port. |
-| New steering wheel buttons | Built, off by default. Own work: no other project does this. Assist keeps its factory behavior. Menus inside the small display belong to the cluster: some clusters understand the new buttons, others need a converter. |
-| Arrows move the cluster menu (`wheelmenu bap`) | Built, off by default, desk-tested (`TestClusterNav`). The two arrows drive the cluster's CarPlay nav page by re-poking the overlay's own navigation focus — no new CAN frame, no gateway change. Reach: navigation page + Back to trip view only. See [WHEEL-MENU.md](WHEEL-MENU.md). |
+| Wheel heating | Independent heat key on compatible hardware. |
+| MaxiDot controls | Back withdraws cluster guidance. Menu republishes the current turn. In-car confirmation pending. |
 
 ## Verified here, on this computer
 
@@ -42,7 +42,7 @@ The USB M.I.B. launcher opened in the reference car. The add-on was visible with
 
 ## Only the car can tell
 
-- Whether the Superb's MaxiDot draws the same arrows as the Golf's display; lanes, road name and exits are open there too.
+- Whether the Superb restores the current arrow after Back and Menu, and which lane or exit details appear.
 - Whether the new wheel sends exactly the codes from the article in this car.
 - Wireless: radio, Wi-Fi, picture, sound and microphone; whether arrows and music title also arrive over Wi-Fi.
 - Timing and tools on the real unit (the script tests its comparison tool there before trusting it).

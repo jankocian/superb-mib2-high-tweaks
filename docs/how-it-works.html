@@ -61,7 +61,7 @@ The installed M.I.B. launcher looks for a menu on the connected USB stick. The f
     <li><a href="#legend">How to read this</a></li>
     <li><a href="#boot">The green menu, trial &amp; recovery</a></li>
     <li><a href="#navmusic">Phone navigation &amp; music in the cluster</a></li>
-    <li><a href="#mapnomap">Arrows move the cluster menu (map / no-map)</a></li>
+    <li><a href="#mapnomap">MaxiDot directions</a></li>
     <li><a href="#wheel">New steering-wheel buttons</a></li>
     <li><a href="#panel">NAV / PHONE / MEDIA open CarPlay</a></li>
     <li><a href="#wireless">Wireless CarPlay</a></li>
@@ -104,33 +104,11 @@ The installed M.I.B. launcher looks for a menu on the connected USB stick. The f
   it working in a Golf with analogue dials; the iPhone program, driver and start script in this build are byte-for-byte
   the ones in K3343.</p>
 
-<h2 id="mapnomap">Arrows move the cluster menu (map / no-map) <span class="pill car">car-confirm</span></h2>
-<dl class="lead">
-  <dt>What</dt><dd>The two arrow buttons flip the MaxiDot between the CarPlay map and the trip view.</dd>
-  <dt>Based on</dt><dd>Own code (<code>com.superb.Wheel</code>), reusing the navigation overlay above.</dd>
-</dl>
-<p>This reuses the very mechanism that already paints the arrows. The overlay has a &ldquo;navigation focus&rdquo;
-  switch that tells the cluster whether to show the phone's guidance. Our code simply flips it on an arrow press:</p>
-<ul>
-  <li><b>Menu (up)</b> → while a CarPlay route is on the cluster, request focus <code>PROJECTED</code> → the map shows.
-    With no route, it opens the big-screen main menu instead.</li>
-  <li><b>Back (down)</b> → <b>any time</b>, request focus <code>NATIVE</code> → the cluster resets to the trip view
-    (it clears the phone-guidance arrow/distance). This works even when you didn't want navigation in the dials.</li>
-</ul>
-<p>Arrows loads the route provider automatically and takes precedence over Wheel for these two keys. Changing Wheel or Nav leaves the Arrows preference intact. Restart after changing it. The cluster decides what appears and factory navigation can remain visible. This cannot cycle all cluster pages.</p>
-<h2 id="wheel">New steering-wheel buttons <span class="pill ok">built</span></h2>
-<dl class="lead">
-  <dt>What</dt><dd>Maps Menu/OK, Back, heating and Travel Assist where available. Assist stays native.</dd>
-  <dt>Based on</dt><dd>Own code. The codes come from
-    <a href="https://github.com/GabrielMastny/Skoda_2021MUFUSteeringWheel_Converter">GabrielMastny's converter</a> research.</dd>
-</dl>
-<p>The 2021 wheel sends button codes on CAN <code>0x5BF</code> that the older car ignores. Two of the five reach the
-  screen software but do nothing; the other three are dropped by a lookup table on the radio board. A tiny helper
-  (<code>wheelmem</code>) opens those three entries in that board's RAM at each start &mdash; after comparing the whole
-  table with the expected one &mdash; so the codes arrive. <code>wheel.jar</code> handles the shortcuts. It
-  changes memory only, never a file and never the flash.</p>
-
-<p>Arrow mode selects the route provider automatically. When wheel remapping is off, a separate handler leaves the other wheel keys alone.</p>
+<h2 id="mapnomap">MaxiDot directions</h2>
+<p>On an active CarPlay route press Back to withdraw guidance from the cluster. The route tracker continues receiving updates. Press Menu to publish the current turn again. The cluster decides what to display in between. This cannot select arbitrary trip pages.</p>
+<h2 id="wheel">Wheel heating</h2>
+<p>Superb_Heating enables the heat key on compatible hardware. Superb_MaxiDot handles Back and Menu independently. Neither opens native navigation, CarPlay or the main menu.</p>
+<h3>Wireless handoff</h3><p>If SmartLink asks for USB, leave the phone unplugged. Keep Bluetooth and Wi-Fi on, iPhone Personal Hotspot off and the Columbus hotspot on. Open Superb → Superb_CarPlay → Superb_Wireless → Open / recover wireless CarPlay. If you see “screen requested”, exit and open SmartLink. If you see “receiver reset”, reconnect the car in iPhone Bluetooth settings. Keep the existing pairing. If only the ETA appears, leave the route running and SUPERBMOD connected for a minute before ejecting. Save logs before a restart.</p>
 <h2 id="panel">NAV / PHONE / MEDIA open CarPlay <span class="pill car">car-confirm</span></h2>
 <dl class="lead">
   <dt>What</dt><dd>The unit's own NAV / PHONE / MEDIA buttons open CarPlay's map, Phone and Now-Playing; hold 2&nbsp;s for the car's own function.</dd>

@@ -3,7 +3,7 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.6.2   |   Choose any feature"
+    label   "Superb 1.7   |   Choose any feature"
     poll    0
 
 script
@@ -35,7 +35,7 @@ screen Superb_Controls Superb
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Wheel, front Buttons or cluster Arrows"
+    label   "Wheel heat / front keys / MaxiDot directions"
     poll    0
 
 screen Superb_Nav Superb_CarPlay
@@ -53,11 +53,11 @@ script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off nav"
     label   "OFF: restart after change"
 
-screen Superb_Wheel Superb_Controls
+screen Superb_Heating Superb_Controls
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Menu opens CarPlay. Back opens main menu."
+    label   "Wheel heating button only. No screen shortcuts."
     poll    0
 
 script
@@ -68,11 +68,11 @@ script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wheel"
     label   "OFF: restart after change"
 
-screen Superb_Buttons Superb_Controls
+screen Superb_NAV_PHONE_MEDIA Superb_Controls
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Short press opens CarPlay. Hold for factory."
+    label   "Columbus front keys only. Hold 2s for factory."
     poll    0
 
 script
@@ -87,20 +87,20 @@ script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh buttons off"
     label   "Factory button actions"
 
-screen Superb_Arrows Superb_Controls
+screen Superb_MaxiDot Superb_Controls
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Arrows load phone guidance while enabled"
+    label   "Back hides turns. Menu shows the current turn."
     poll    0
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu bap"
-    label   "Arrows move cluster menu: ON"
+    label   "MaxiDot arrows ON (keep CarPlay open)"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh wheelmenu off"
-    label   "Arrows move cluster menu: OFF"
+    label   "MaxiDot arrow controls OFF"
 
 screen Superb_Fast Superb_CarPlay
 
@@ -118,6 +118,10 @@ script
     label   "Factory start order"
 
 screen Superb_Wireless Superb_CarPlay
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh reconnect"
+    label   "Open / recover wireless CarPlay (unplug phone)"
 
 keyValue
     value   String sys 0x00000000 0

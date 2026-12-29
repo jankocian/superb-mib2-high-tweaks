@@ -9,6 +9,9 @@ _diag_line() {
         'STOPPED: this start'*) echo 'STOPPED: this start has no matching trial' ;;
         'STOPPED: CarPlay first'*) echo 'STOPPED: CarPlay first incomplete' ;;
         'Checking the card (about 2 minutes)'|'Copying to the unit'|'Working. Do not switch the ignition off.'|'OK: confirmed.') echo "$1" ;;
+        'OK: screen requested.'*) echo 'OK: screen requested' ;;
+        'OK: receiver reset.'*) echo 'OK: receiver reset' ;;
+        'STOPPED: wireless receiver recovery failed'|'STOPPED: USB phone has priority'|'STOPPED: receiver idle'|'STOPPED: wireless is not active') echo "$1" ;;
         'OK: installed '*) echo 'OK: installed' ;;
         'STOPPED: this is not firmware K3343'*) echo 'STOPPED: firmware mismatch' ;;
         'STOPPED: card file damaged:'*) echo 'STOPPED: card file damaged' ;;
@@ -40,7 +43,7 @@ diag_say() {
 open_log() {
     DIAG_ACTION=$1
     DIAG_CAPTURE=
-    case "$DIAG_ACTION" in phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
+    case "$DIAG_ACTION" in reconnect|phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
     case "$DIAG_ACTION $2" in
         "on nav"|"off nav"|"on wheel"|"off wheel"|"on wireless"|"off wireless"|"buttons maps"|"buttons last"|"buttons off"|"wheelmenu bap"|"wheelmenu off") DIAG_ACTION="$DIAG_ACTION $2" ;;
     esac
@@ -100,6 +103,16 @@ _diag_wl_event() {
         wlcpd:*'wifi configuration sent (ssid and passphrase masked)'*) _wl_event='CarPlay Wi-Fi: configuration sent' ;;
         wlcpd:*'wifi configuration not sent, uaputl read failed'*) _wl_event='CarPlay Wi-Fi: configuration failed' ;;
         wlcpd:*'CarPlayAvailability received: wired '*) _wl_event='CarPlay: availability received' ;;
+        wlcpd:*'CarPlayStartSession sent again'*) _wl_event='Wireless: retried start' ;;
+        wlcpd:*'re-sends of this link'*'used up'*) _wl_event='Wireless: start retries exhausted' ;;
+        wlcpd:*'ended without RECORD'*) _wl_event='Wireless: session dropped before streaming' ;;
+        wlcpd:*'phone joined the hotspot'*) _wl_event='Wireless: new hotspot station' ;;
+        wlcpd:*'route guidance mailbox: started'*'sample on'*) _wl_event='Directions: wireless source started with samples' ;;
+        wlcpd:*'route guidance mailbox: started'*) _wl_event='Directions: wireless source started without samples' ;;
+        wlcpd:*'route guidance sample: size cap'*) _wl_event='Directions: sample limit reached' ;;
+        wlcpd:*'route guidance mailbox: write failed'*) _wl_event='Directions: mailbox write failed' ;;
+        wlcpd:*'route guidance mailbox: session ended'*'0x5202 0,'*) _wl_event='Directions: session ended without maneuvers' ;;
+        wlcpd:*'route guidance mailbox: session ended'*) _wl_event='Directions: session ended' ;;
         wlcpd:*'CarPlayStartSession: wireless group '*) _wl_event='CarPlay Wi-Fi: start requested' ;;
         wlcpd:*'CarPlayStartSession not sent yet:'*) _wl_event='CarPlay Wi-Fi: start delayed' ;;
         wlcpd:*'no new station on the hotspot within '*) _wl_event='CarPlay Wi-Fi: no new station observed' ;;
@@ -107,6 +120,7 @@ _diag_wl_event() {
         wlcp-guard:*'airplayd pid '*' listens (receiver state listening): receiver-ready created'*) _wl_event='Receiver: ready' ;;
         wlcp-guard:*'LATCHED: '*) _wl_event='Receiver: daemon restart limit reached' ;;
         wlcp-guard:*'receiver-ready removed (the receiver does not listen)'*) _wl_event='Receiver: unavailable' ;;
+        airplayd:*'hmi: connect request for session '*'requestUI to the phone'*) _wl_event='Receiver: sent screen request' ;;
         airplayd:*'airplayd started: port '*) _wl_event='Receiver: listening' ;;
         airplayd:*'pair-setup: done, phone stored'*) _wl_event='Receiver: pairing complete' ;;
         airplayd:*'pair-verify: done, control channel encrypted'*) _wl_event='Receiver: pairing verified' ;;
@@ -182,15 +196,55 @@ _diag_actions() {
         # Reclassify on export, including logs from older builds.
         while IFS= read -r _diag_text || [ -n "$_diag_text" ]; do
             case "$_diag_text" in
-                '== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
+                '== action reconnect'|'== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
                 'exit '*) _diag_code=${_diag_text#exit }; case "$_diag_code" in ''|*[!0-9]*) : ;; *) echo "$_diag_text" ;; esac ;;
-                'stderr: storage full'|'stderr: permission denied'|'stderr: read only filesystem'|'stderr: input/output error'|'stderr: required file or command missing'|'STOPPED: firmware mismatch'|'STOPPED: card file damaged'|'STOPPED: copy failed'|'STOPPED: app storage unavailable'|'STOPPED: prerequisite failed'|'STOPPED: action refused or failed'|'OK: installed') echo "$_diag_text" ;;
+                'stderr: storage full'|'stderr: permission denied'|'stderr: read only filesystem'|'stderr: input/output error'|'stderr: required file or command missing'|'STOPPED: firmware mismatch'|'STOPPED: card file damaged'|'STOPPED: copy failed'|'STOPPED: app storage unavailable'|'STOPPED: prerequisite failed'|'STOPPED: action refused or failed'|'OK: installed'|'OK: screen requested'|'OK: receiver reset') echo "$_diag_text" ;;
                 *) _diag_line "$_diag_text" ;;
             esac
         done < "$_diag_part" || return 1
     done
     [ -f "$_diag_file" ] || [ -f "$_diag_file.1" ] || echo 'No saved actions.'
     return 0
+}
+# Only known labels leave RAM. Never copy a phone name, address, road or route.
+_diag_driving() {
+    _r="${M:-}/ramdisk"
+    for _file in receiver-state hmi/session hmi/state; do
+        _value=unknown
+        if [ -f "$_r/wlcp/$_file" ]; then
+            while IFS= read -r _line; do
+                case "$_line" in
+                    state=listening|state=yielded|state=idle|state=up|state=offered|state=CONNECTED|state=NONE|state=OFFERED|state=STARTED|state=CONNECTING|state=ENDED|state=OFF) _value=${_line#state=} ;;
+                esac
+            done < "$_r/wlcp/$_file"
+        fi
+        echo "$_file: $_value"
+    done
+    echo "Wireless route samples enabled: $(_diag_present "${M:-}/mnt/persist/wlcp/RG_SAMPLE_ON")"
+    echo "Wireless route mailbox: $(_diag_present "$_r/pmcp-wl-rg/latest.bin")"
+    _source=unknown _active=unknown _index=no _maneuver=no _eta=no _distance=no
+    if [ -f "$_r/pps/cpnav/rg" ]; then
+        while IFS= read -r _line; do
+            case "$_line" in
+                pid:n:0) _source=wireless ;;
+                pid:n:[1-9]*) _source=wired ;;
+                active:n:0) _active=no ;;
+                active:n:1) _active=yes ;;
+                man_index:n:[0-9]*) _index=yes ;;
+                man_type:n:[0-9]*) _maneuver=yes ;;
+                time_dest:n:[0-9]*) _eta=yes ;;
+                dist_next:n:[0-9]*) _distance=yes ;;
+            esac
+        done < "$_r/pps/cpnav/rg"
+    fi
+    echo "Route source: $_source, active: $_active, turn index: $_index, maneuver: $_maneuver, next distance: $_distance, time: $_eta"
+    if [ -s "$_r/superb-wheel.log" ]; then
+        tail -n 40 "$_r/superb-wheel.log" | while IFS= read -r _key; do
+            case "$_key" in
+                'Menu/OK (0x2) down'|'Back (0x3) down'|'Heating (0x25) down'|'Travel Assist (0x74) down'|'cluster nav show'|'cluster nav back') echo "Wheel: $_key" ;;
+            esac
+        done
+    fi
 }
 _diag_status() {
     {
@@ -212,6 +266,7 @@ _diag_status() {
         _state=
         [ ! -s "$M/ramdisk/superb-boot" ] || read _id _state < "$M/ramdisk/superb-boot"
         case "$_state" in trial|yes|no|tripped) echo "Startup: $_state" ;; *) echo "Startup: factory or unknown" ;; esac
+        _diag_driving
         echo 'Menu repair: Superb_Card_USB_Repair'
     }
 }

@@ -1,0 +1,28 @@
+--- RouteTracker.java
++++ RouteTracker.java
+@@ -65,0 +66,8 @@
++    // A wheel press only requests visibility. All cluster calls stay on the
++    // route timer thread. Back never sends a stop request to the iPhone.
++    private static volatile boolean hidden;
++
++    public static void setClusterVisible(boolean visible) {
++        if (visible || CarPlayRoute.guiding()) hidden = !visible;
++    }
++
+@@ -89,0 +98 @@
++        hidden = false;
+@@ -105,0 +115,3 @@
++        // A stopped, disconnected or superseded route must not hide the next one.
++        if (nativeGuiding || (s != null && s.routeEnded())
++                || nowMs - this.lastChangeMs >= STALE_MS) hidden = false;
+@@ -129,0 +142 @@
++            hidden = false;
+@@ -150,0 +164,8 @@
++        if (hidden && stop == null) {
++            if (this.guiding) {
++                this.sink.stopped("hidden on MaxiDot");
++                this.guiding = false;
++                this.clearTurn();
++            }
++            return;
++        }

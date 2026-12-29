@@ -2,72 +2,73 @@ import java.lang.reflect.*;
 import java.nio.file.*;
 import de.vw.mib.asl.internal.system.AslTargetSystemKeyPanelHandling;
 
-/** The "bap" wheel-menu mode on K3343's own classes plus the real nav.jar CarPlayRoute: an arrow press re-pokes the
- *  overlay's navigation focus, nothing new on the bus.  TestClusterNav WORK_DIR KEYTABLE   (needs nav.jar on the classpath) */
+/** Run the actual wheel handler, tracker, CarPlayRoute and K3343 cluster
+ * functions together. Drive the tracker directly, without writing /ramdisk. */
 public class TestClusterNav {
-    static int focus = -9, focusCount;   // last navigationFocus() argument seen, and how many times
-
-    /** Stand-in for the overlay's NavigationHandler: records the focus the Wheel asks for. */
-    public static final class Recorder {
-        public void navigationFocus(int f) { focus = f; focusCount++; }
-    }
-
-    static void route(Object handler, boolean guiding) throws Exception {
-        Class c = Class.forName("cpnav.CarPlayRoute");
-        Object inst = TestWheelKeys.un.allocateInstance(c);
-        TestWheelKeys.un.putObject(inst, TestWheelKeys.un.objectFieldOffset(c.getDeclaredField("handler")), handler);
-        set(c, "instance", inst);
-        set(c, "guiding", Boolean.valueOf(guiding));
-    }
-    static void set(Class c, String f, Object v) throws Exception {
-        Field x = c.getDeclaredField(f); x.setAccessible(true); x.set(null, v);
-    }
-    static void is(boolean ok, String m) { if (!ok) throw new Error("FAIL " + m + " (focus=" + focus + " seen=" + TestWheelKeys.seen + ")"); System.out.println("PASS " + m); }
-
-    static java.util.List<String> MAIN = java.util.Arrays.asList("320", "319");   // big-screen main menu events
     static AslTargetSystemKeyPanelHandling t;
-    static void reset() { focus = -9; focusCount = 0; TestWheelKeys.seen.clear(); }
-    static void tap(int key) { t.updateKey2(4, key, 1, 0, 1); }
+    static Class<?> cluster;
+    static Object tracker, reading;
+    static Method update;
+    static int sequence;
 
-    public static void main(String[] a) throws Exception {
-        t = TestWheelKeys.setUp(a);
-        Path wm = Paths.get(a[0], "wheelmenu");
-        set(Class.forName("com.superb.Wheel"), "wmenu", wm.toString());
-        Object rec = new Recorder();
-
-        // bap mode, a CarPlay route on screen: Menu -> map (2), Back -> trip view (1); never a big-screen event
-        Files.write(wm, "bap\n".getBytes()); route(rec, true);
-        reset(); tap(36); is(focus == 2 && focusCount == 1 && TestWheelKeys.seen.isEmpty(), "Menu + route -> map, no big-screen");
-        reset(); tap(37); is(focus == 1 && focusCount == 1 && TestWheelKeys.seen.isEmpty(), "Back + route -> trip view, no big-screen");
-
-        // bap mode, NO route: Back still resets the cluster (native focus); Menu is the big-screen main menu
-        route(rec, false);
-        reset(); tap(37); is(focus == 1 && focusCount == 1 && TestWheelKeys.seen.isEmpty(), "Back, no route -> reset to trip view, no big-screen");
-        reset(); tap(36); is(focusCount == 0 && TestWheelKeys.seen.equals(MAIN), "Menu, no route -> main menu");
-
-        // bap mode, route flagged but the handler is gone: both arrows are no-ops, nothing thrown
-        route(null, true);
-        reset(); tap(36); is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "Menu, null handler -> no-op");
-        reset(); tap(37); is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "Back, null handler -> no-op");
-
-        if (a.length > 2 && a[2].equals("panel")) {
-            Files.delete(wm);
-            reset(); tap(36); tap(37);
-            is(focusCount == 0 && TestWheelKeys.seen.isEmpty(), "no arrows or remap without setting");
-            return;
+    static Object call(String name) throws Exception {
+        Method m = cluster.getDeclaredMethod(name);
+        m.setAccessible(true);
+        return m.invoke(null);
+    }
+    static Object field(Class<?> type, Object instance, String name) throws Exception {
+        Field f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(instance);
+    }
+    static void expect(String name, String expected) throws Exception {
+        String actual = String.valueOf(call(name));
+        if (!expected.equals(actual)) throw new Error(name + ": expected " + expected + ", got " + actual);
+    }
+    static void tap(int key) {
+        TestWheelKeys.seen.clear();
+        t.updateKey2(4, key, 1, 0, 1);
+        t.updateKey2(4, key, 0, 0, 1);
+        if (!TestWheelKeys.seen.isEmpty()) throw new Error("MMI event from " + key + ": " + TestWheelKeys.seen);
+    }
+    static void feed(int state, int turn, long distance) throws Exception {
+        Class<?> c = reading.getClass();
+        c.getField("seq").setLong(reading, ++sequence);
+        c.getField("state").setInt(reading, state);
+        c.getField("manIndex").setInt(reading, turn);
+        c.getField("manType").setInt(reading, turn == 1 ? 2 : 29);
+        c.getField("side").setInt(reading, 1);
+        c.getField("angle").setInt(reading, turn == 1 ? 90 : 0);
+        c.getField("distNext").setLong(reading, distance);
+        update.invoke(tracker, reading, true, false, 500L * sequence);
+    }
+    public static void main(String[] args) throws Exception {
+        t = TestWheelKeys.setUp(args);
+        Path mode = Paths.get(args[0], "wheelmenu");
+        Field setting = Class.forName("com.superb.Wheel").getDeclaredField("wmenu");
+        setting.setAccessible(true);
+        setting.set(null, mode.toString());
+        cluster = Class.forName("cpnav.ClusterCheck");
+        call("setUp");
+        Object route = field(cluster, null, "route");
+        tracker = field(route.getClass(), route, "tracker");
+        Class<?> rg = Class.forName("cpnav.RgState");
+        reading = rg.getConstructor().newInstance();
+        update = tracker.getClass().getMethod("update", rg, boolean.class, boolean.class, long.class);
+        Files.write(mode, "bap\n".getBytes());
+        feed(0, 1, -1);
+        tap(36); tap(37);
+        feed(1, 1, 30000); expect("guidance", "1"); expect("arrow", "13/192");
+        tap(37); feed(1, 1, 29000); expect("guidance", "0"); expect("next", "none");
+        feed(1, 2, 150); expect("guidance", "0");
+        tap(36); feed(1, 2, 150); expect("guidance", "1"); expect("arrow", "22/0");
+        expect("next", "2000 unit 0 bar 75");
+        tap(37); feed(1, 2, 100); expect("guidance", "0");
+        feed(0, 2, -1); feed(1, 1, 30000); expect("guidance", "1");
+        for (String bad : new String[] {"b", "bad\n", "bap x", ""}) {
+            Files.write(mode, bad.getBytes()); tap(37); feed(1, 1, 30000); expect("guidance", "1");
         }
-        // malformed mode files are treated as OFF (-> today's behaviour), never as bap
-        route(rec, true);
-        for (String bad : new String[] {"carrier\n", "b", "bad\n", "bap x", ""}) {
-            Files.write(wm, bad.getBytes());
-            reset(); tap(36); is(focusCount == 0 && TestWheelKeys.seen.equals(MAIN), "file '" + bad.trim() + "' -> off: Menu is main menu");
-        }
-
-        // mode off (no file): both arrows behave exactly as before, cluster untouched
-        Files.delete(wm);
-        reset(); tap(36); is(focusCount == 0 && TestWheelKeys.seen.equals(MAIN), "off -> Menu is main menu");
-        reset(); tap(37); is(focusCount == 0 && TestWheelKeys.seen.equals(MAIN), "off -> Back is main menu");
-
-        System.out.println("TestClusterNav: all passed");
+        Files.delete(mode); tap(37); tap(36); feed(1, 1, 30000); expect("guidance", "1");
+        System.out.println("PASS MaxiDot hide, stay hidden, replay latest turn and distance, route reset, no MMI events");
     }
 }

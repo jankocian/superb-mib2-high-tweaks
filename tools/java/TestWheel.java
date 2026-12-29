@@ -22,13 +22,27 @@ public class TestWheel {
         }
         Path log = Paths.get(a[0], "wheel.log");
         set("log", log);
+        set("wmenu", Paths.get(a[0], "wheelmenu"));
+        set("buttons", Paths.get(a[0], "buttons"));
+        boolean keysOnly = a.length > 1 && a[1].equals("keys");
         check("known wheel, unit and other keys stay factory", factory(4, 42, 1) && factory(4, 42, 0) && factory(4, 45, 1) && factory(13, 4, 1) && factory(1, 36, 1) && factory(9, 300, 1));
-        seen.clear(); factory(4, 293, 1); factory(4, 293, 3); factory(4, 293, 4); factory(4, 293, 0);
-        check("heating once per press " + seen, seen.equals(Arrays.asList("1073742068")));
+        seen.clear();
+        check("heating interception", factory(4, 293, 1) == keysOnly);
+        factory(4, 293, 3); factory(4, 293, 4); factory(4, 293, 0);
+        check("heating once per press " + seen, seen.size() == (keysOnly ? 0 : 1)
+              && (keysOnly || seen.get(0).equals("1073742068")));
         factory(4, 293, 1); factory(4, 293, 0); factory(4, 293, 2); factory(4, 293, 0);
-        check("two quick presses " + seen, seen.size() == 3);
-        seen.clear(); check("unknown new button does nothing", !factory(4, 256 + 0x55, 1) && seen.isEmpty());
-        for (int k : new int[]{36, 37, 268, 372}) check("key " + k + " with a failing unit is caught", !factory(4, k, 1));   // the inner call fails on this empty object
+        check("two quick presses " + seen, seen.size() == (keysOnly ? 0 : 3));
+        seen.clear();
+        for (int k : new int[]{36, 37, 268, 372, 256 + 0x55})
+            check("key " + k + " passes through with no shortcut", factory(4, k, 1) && seen.isEmpty());
+        Files.write(Paths.get(a[0], "wheelmenu"), "bap\n".getBytes());
+        for (int k : new int[]{36, 37})
+            check("enabled arrow is handled safely without a route tracker", !factory(4, k, 1) && seen.isEmpty());
+        List<String> logged = Files.readAllLines(log);
+        for (String line : Arrays.asList("Menu/OK (0x2) down", "Back (0x3) down",
+                "Assist (0xc, left to the car) down", "Travel Assist (0x74) down", "Heating (0x25) down"))
+            check("logged " + line, logged.contains(line));
         for (int i = 0; i < 1000; i++) factory(4, 38, 1);
         check("log limit", Files.readAllLines(log).size() == 400);
         System.out.println(String.join("\n", Files.readAllLines(log).subList(0, 14)));

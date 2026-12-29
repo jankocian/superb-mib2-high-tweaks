@@ -1,7 +1,7 @@
 #!/bin/ksh
 # Superb add-on control script for MHI2_ER_SKG11_K3343 (MU1433). Every menu button calls this file with an argument.
 #   check | status                 read only
-#   install                        from the card: copies the add-on and its menu page, switches nothing on
+#   install                        from the card: installs the add-on or trials an upgrade with the same selections
 #   on MODULE | off MODULE         MODULE = nav | wheel | wireless
 #   confirm | retry                keep the set that runs in its trial start | allow one more trial start
 #   fast-on | fast-off             early CarPlay
@@ -240,46 +240,227 @@ switch() {   # on|off MODULE
     fi
 }
 
-# every line of MANIFEST: sha256 size file
-do_install() {
-    lock; selftest; firmware; known; current
-    [ "$D" != "$S" ] || fail "Install runs from the card page only"
-    [ -z "$MODS" ] && [ "$L $I" = "factory none" ] && [ ! -e "$WP/ENABLED" ] ||
-        fail "an older version is switched on" "Use Repair to keep settings, or turn features off before upgrading."
-    say "Checking the card (about 2 minutes)"
-    [ -s "$D/MANIFEST" ] || fail "card file damaged: MANIFEST" "Nothing was changed."
+# Every line of MANIFEST: sha256 size file. The wireless installer verifies
+# its payload when deploying it. For an active upgrade we also compare it to live files.
+verify_manifest() {
+    [ -s "$1/MANIFEST" ] || fail "$2 file damaged: MANIFEST" "Nothing was changed."
+    checked=" "
     while read h z f; do
-        # wlcp.sh checks every one of its files itself (SHA-1) before it uses them; here their size is enough
-        case "$f" in wlcp/payload/*) size "$D/$f"; [ "$Z" = "$z" ] && continue; fail "card file damaged: $f" "Nothing was changed. Copy the card again." ;; esac
-        set -- `awk_ -f "$D/sha256.awk" "$D/$f"`
-        [ "$1 $2" = "$h $z" ] || fail "card file damaged: $f" "Nothing was changed. Copy the card again."
-        :
-    done < "$D/MANIFEST" || exit 1
-    say "Copying to the unit"
-    app_rw
-    rm -rf "${S:?}.new" "${S:?}.old"
-    # file by file from the list, so stray files on the card (macOS makes some) never reach the unit
-    mkdir "$S.new" "$S.new/factory" "$S.new/ours" "$S.new/jars" "$S.new/test" \
-        "$S.new/wlcp" "$S.new/wlcp/bin" "$S.new/wlcp/payload" "$S.new/wlcp/payload/bt" || fail "cannot write to /mnt/app" "Nothing was changed."
-    while read h z f; do
-        if cp "$D/$f" "$S.new/$f" && same "$D/$f" "$S.new/$f"; then :; else
-            rm -rf "${S:?}.new"
-            fail "copy failed: $f (disk full?)" "Nothing was changed."
+        case "$f" in ""|/*|*..*|*[!a-zA-Z0-9_./-]*) fail "$2 invalid MANIFEST path" "Nothing was changed." ;; esac
+        case "$checked" in *" $f "*) fail "$2 duplicate MANIFEST path" "Nothing was changed." ;; esac
+        case "$f" in
+            wlcp/payload/bt/*) size "$1/$f"; actual="$h $Z" ;;
+            *) actual=`awk_ -f "$D/sha256.awk" "$1/$f"` || actual=
+               read ah az rest <<EOF
+$actual
+EOF
+               actual="$ah $az" ;;
+        esac
+        [ -n "$h" ] && [ -n "$z" ] && [ "$actual" = "$h $z" ] ||
+            fail "$2 file damaged: $f" "Nothing was changed."
+        [ "$f" != factory/lsd.sh ] || [ "$h" = "$FACTORY_LSD_SHA" ] ||
+            fail "$2 factory start script is unknown" "Nothing was changed."
+        checked="$checked$f "
+    done < "$1/MANIFEST"
+    for required in VERSION boot.sh superb.sh superb.esd factory/lsd.sh factory/version_info.txt \
+        ours/lsd.sh ours/mm-ipod jars/nav.jar jars/wheel.jar jars/wireless.jar jars/keys.jar jars/fast.jar; do
+        case "$checked" in *" $required "*) ;; *) fail "$2 MANIFEST missing $required" "Nothing was changed." ;; esac
+    done
+}
+
+upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help."; }
+
+check_upgrade() {
+    read active < "$source/VERSION" || upgrade_refused "installed version missing"
+    case "$active" in 1.6.2|1.7) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    verify_manifest "$source" Installed
+
+    # Accept a selection written by switch or by a completed preserve-settings upgrade.
+    read SET MODS < "$source/boot" || upgrade_refused "invalid boot selection"
+    [ "`cat "$source/boot"`" = "$SET $MODS" ] || upgrade_refused "invalid boot selection"
+    base=$active; ordered=
+    for m in $MODULES; do
+        case " $MODS " in *" $m "*) base="$base-$m"; ordered="${ordered:+$ordered }$m" ;; esac
+    done
+    [ -n "$ordered" ] && [ "$ordered" = "$MODS" ] || upgrade_refused "unknown or invalid selected features"
+    case "$SET" in
+        "$base") ;;
+        "$base".upgrade.*)
+            case "${SET#"$base".upgrade.}" in ""|*[!0-9]*) upgrade_refused "invalid boot set" ;; esac ;;
+        *) upgrade_refused "invalid boot set" ;;
+    esac
+    same "$LSD" "$source/ours/lsd.sh" ||
+        { [ "$resume" = yes ] && same "$LSD" "$S/ours/lsd.sh"; } ||
+        upgrade_refused "unknown active start script"
+    case " $MODS " in
+        *" nav "*|*" arrows "*)
+            same "$APPS/mm-ipod" "$source/ours/mm-ipod" ||
+                { [ "$resume" = yes ] && same "$APPS/mm-ipod" "$S/ours/mm-ipod"; } ||
+                upgrade_refused "unknown active iPhone launcher" ;;
+        *) [ ! -e "$APPS/mm-ipod" ] || upgrade_refused "unexpected iPhone launcher" ;;
+    esac
+
+    if with_wireless; then
+        bt="$M/mnt/app/wlcp/bt"
+        [ -f "$WP/ENABLED" ] && [ -s "$bt/real/btstack" ] &&
+            [ ! -e "$M/mnt/app/wlcp/.bt-new" ] || upgrade_refused "Bluetooth install is incomplete"
+        if [ -e "$WP/BT_DISABLED" ]; then
+            read disabled < "$WP/BT_DISABLED"
+            [ "$disabled" = superb ] || upgrade_refused "Bluetooth is disabled outside Superb"
         fi
-    done < "$D/MANIFEST" || exit 1
-    cp "$D/MANIFEST" "$S.new/MANIFEST" && chmod 755 "$S.new/superb.sh" "$S.new/boot.sh" "$S.new/wheelmem" "$S.new/libcpnav.so" ||
-        fail "copy failed" "Nothing was changed."
-    # nothing is switched on here; what was confirmed was another build
-    rm -rf "${P:?}"
-    sync
-    if [ -d "$S" ]; then mv "$S" "$S.old" || fail "old version not moved"; fi
-    mv "$S.new" "$S" || fail "new version not moved" "Press Install again."
-    rm -rf "${S:?}.old"
+        if [ -e "$WP/BT_STEP" ]; then
+            read bt_step < "$WP/BT_STEP"
+            case "$bt_step" in trial|used) ;; *) upgrade_refused "incompatible Bluetooth trial state" ;; esac
+        fi
+        for payload in "$source"/wlcp/payload/bt/*; do
+            name=${payload##*/}
+            same "$payload" "$D/wlcp/payload/bt/$name" || upgrade_refused "incompatible Bluetooth payload: $name"
+            case "$name" in
+                btstack.wrapper.sh) live="$APPS/btstack" ;;
+                wlcpd.conf) [ -s "$bt/$name" ] || upgrade_refused "missing Bluetooth configuration"; continue ;;
+                *) live="$bt/$name" ;;
+            esac
+            same "$payload" "$live" || upgrade_refused "unknown installed Bluetooth file: $name"
+        done
+        same "$APPS/btstack" "$D/wlcp/payload/bt/btstack.wrapper.sh" || upgrade_refused "unknown Bluetooth launcher"
+        for payload in "$D"/wlcp/payload/bt/*; do
+            [ -f "$source/wlcp/payload/bt/${payload##*/}" ] || upgrade_refused "incompatible Bluetooth payload"
+        done
+    else
+        [ ! -e "$WP/ENABLED" ] || upgrade_refused "Bluetooth enabled outside the selected set"
+    fi
+
+    fast
+    fast_level=
+    case " $MODS " in *" fast "*)
+        case "$F1 $F2 $F3" in
+            "on 1 "[012]|"on 2 "[012]) ;;
+            "try 1 0"|"tried 1 0"|"finished 1 0"|"try 2 0"|"tried 2 0"|"finished 2 0") fast_level=$F2 ;;
+            *) upgrade_refused "incompatible CarPlay first state" ;;
+        esac ;;
+    esac
+}
+
+do_install() {
+    lock; selftest; firmware
+    [ "$D" != "$S" ] || fail "Install runs from the card page only"
+    say "Checking the card (about 2 minutes)"
+    verify_manifest "$D" Card
+    read card_version < "$D/VERSION"
+    case "$card_version" in ""|*[!0-9.]*) upgrade_refused "invalid card version" ;; esac
+    [ "$card_version" = "$VERSION" ] || upgrade_refused "card version does not match its installer"
+
+    source=$S
+    resume=no
+    if [ -e "$S/boot.upgrade" ]; then
+        same "$D/MANIFEST" "$S/MANIFEST" || upgrade_refused "use the same card to finish the interrupted upgrade"
+        source=$S.old
+        resume=yes
+        verify_manifest "$S" Staged
+        [ -s "$source/boot" ] || upgrade_refused "previous boot selection missing"
+    elif [ ! -e "$S" ] && [ -d "$S.old" ]; then
+        # The first rename completed but the second did not. Keep the backup
+        # where it is until a complete replacement is ready.
+        source=$S.old
+    fi
+
+    MODS=
+    if [ -f "$WP/ENABLED" ] && [ -f "$WP/BT_STEP" ]; then
+        read bt_step < "$WP/BT_STEP"
+        case "$bt_step" in
+            probe|used)
+                current_set=
+                if [ -s "$source/boot" ]; then read selection current_set < "$source/boot"; fi
+                case " $current_set " in
+                    *" wireless "*) ;;
+                    *) fail "Bluetooth check unfinished" "Choose Wireless OFF, restart, then Install again." ;;
+                esac ;;
+        esac
+    fi
+    if [ -e "$source/boot" ]; then
+        check_upgrade
+    else
+        same "$LSD" "$D/factory/lsd.sh" && [ ! -e "$APPS/mm-ipod" ] && [ ! -e "$WP/ENABLED" ] ||
+            upgrade_refused "active files without a compatible Superb selection"
+    fi
+
+    app_rw
+    if [ "$resume" = no ] && { [ "$source" != "$S" ] || ! same "$D/MANIFEST" "$S/MANIFEST" || [ -z "$MODS" ]; }; then
+        say "Copying to the unit"
+        rm -rf "${S:?}.new"
+        # Copy only files from the manifest, excluding stray files on the card.
+        mkdir "$S.new" "$S.new/factory" "$S.new/ours" "$S.new/jars" "$S.new/test" \
+            "$S.new/wlcp" "$S.new/wlcp/bin" "$S.new/wlcp/payload" "$S.new/wlcp/payload/bt" ||
+            fail "cannot write to /mnt/app" "Nothing was changed."
+        while read h z f; do
+            cp "$D/$f" "$S.new/$f" && same "$D/$f" "$S.new/$f" ||
+                fail "copy failed: $f (disk full?)" "Press Install again."
+        done < "$D/MANIFEST"
+        cp "$D/MANIFEST" "$S.new/MANIFEST" && chmod 755 "$S.new/superb.sh" "$S.new/boot.sh" "$S.new/wheelmem" "$S.new/libcpnav.so" ||
+            fail "copy failed" "Press Install again."
+        if [ -n "$MODS" ]; then
+            # A build's confirmation and trial markers must never carry over.
+            # The suffix also isolates upgrades between different builds of 1.7.
+            next=$VERSION; for m in $MODS; do next="$next-$m"; done
+            n=1
+            running=""; [ ! -s "$RAM/superb-boot" ] || read running rest < "$RAM/superb-boot"
+            while :; do
+                candidate="$next.upgrade.$n"
+                [ "$candidate" = "$SET" ] || [ "$candidate" = "$running" ] ||
+                    [ -e "$P/ok.$candidate" ] || [ -e "$P/trial.$candidate" ] || break
+                n=$((n + 1))
+            done
+            echo "$candidate $MODS" > "$S.new/boot.upgrade" || fail "boot selection not staged"
+            if [ -n "$fast_level" ]; then
+                echo "$candidate $fast_level" > "$S.new/upgrade-fast" || fail "CarPlay first preference not staged"
+            fi
+        fi
+        sync
+        if with_wireless; then keep "$WP/BT_STEP" used; fi
+        if [ -d "$S" ]; then
+            rm -rf "${S:?}.old" || fail "old backup not removed"
+            mv "$S" "$S.old" || fail "old version not moved"
+            sync
+        fi
+        mv "$S.new" "$S" || fail "new version not moved" "Press Install again."
+        sync
+    fi
+
+    if [ -e "$S/boot.upgrade" ]; then
+        case " $MODS " in *" nav "*|*" arrows "*) put "$S/ours/mm-ipod" "$APPS/mm-ipod" 755 ;; esac
+        put "$S/ours/lsd.sh" "$LSD" 777
+    fi
     put "$S/superb.esd" "$MENU" 755
     rm -f "${OLD_MENU:?}"
+    trial=no
+    if [ -e "$S/boot.upgrade" ]; then
+        trial=yes
+        mkdir -p "$P" || fail "cannot save preferences"
+        read next rest < "$S/boot.upgrade"
+        if upgrade_fast "$next"; then keep "$FAST" "try $level 0"; fi
+        rm -f "${P:?}/starts" || fail "cannot reset quick-start count"
+        if with_wireless; then
+            keep "$WP/BT_STEP" trial
+            rm -f "${WP:?}/BT_DISABLED" || fail "cannot re-enable Bluetooth for the trial"
+        fi
+        sync
+        # Publish last. Until this rename a restart loads the factory jar set.
+        mv "$S/boot.upgrade" "$S/boot" || fail "boot selection not activated" "Press Install again."
+        sync
+    elif [ -z "$MODS" ]; then
+        rm -rf "${P:?}"
+    fi
+    rm -rf "${S:?}.old"
     sync
-    say "OK: installed $VERSION. Nothing is switched on yet."
-    say "Exit, safely eject USB, restart. Open Superb on the main menu."
+    if [ -n "$MODS" ]; then
+        say "OK: installed $VERSION with your selected features."
+        if [ "$trial" = yes ]; then
+            say "Exit, safely eject USB, restart. Test your features, then press Confirm once."
+        fi
+    else
+        say "OK: installed $VERSION. Nothing is switched on yet."
+        say "Exit, safely eject USB, restart. Open Superb on the main menu."
+    fi
 }
 
 do_repair() {
@@ -310,10 +491,14 @@ do_remove() {
     say "OK: factory files are back and verified. Restart the unit."
 }
 
+upgrade_fast() {
+    [ -s "$S/upgrade-fast" ] && read fast_set level < "$S/upgrade-fast" && [ "$fast_set" = "$1" ]
+}
+
 with_wireless() { case " $MODS " in *" wireless "*) return 0 ;; *) return 1 ;; esac; }
 
 do_confirm() {
-    installed; current
+    installed; lock; current
     [ -n "$SET" ] || fail "nothing is switched on"
     now=""; [ -s "$RAM/superb-boot" ] && read now < "$RAM/superb-boot"
     case "$now" in
@@ -326,6 +511,9 @@ do_confirm() {
             fail "wireless Bluetooth is not running steadily in this start" "Wait 2 minutes and press Confirm again. If it still says this: Try again, then restart."
     fi
     fast
+    if [ ! -s "$P/ok.$SET" ] && upgrade_fast "$SET" && [ "$F1 $F2" != "finished $level" ]; then
+        fail "CarPlay first has not completed its trial" "If it did not finish, press Try again and restart."
+    fi
     case "$F1" in
         tried|try) fail "CarPlay first is still pending" "Wait 3 minutes after restart, then check Status." ;;
         refused*|gaveup*) fail "Early start refused" "Return to factory start order." ;;
@@ -363,7 +551,8 @@ do_wheelmenu() {
 }
 
 do_retry() {
-    installed; current
+    installed; lock; current
+    if [ ! -s "$P/ok.$SET" ] && upgrade_fast "$SET"; then keep "$FAST" "try $level 0"; fi
     rm -f "${P:?}/trial.$SET" "${P:?}/starts"
     if with_wireless; then
         [ ! -e "$WP/BT_STEP" ] || step trial
@@ -385,7 +574,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -408,8 +597,59 @@ connection_mode() {
     say "Takes effect after restart. Trial not changed."
 }
 
+# Use the existing receiver protocol. A live session needs a UI request,
+# never a daemon reset. The receiver checks the session id again on receipt.
+recover_wireless() {
+    installed; lock; current
+    with_wireless && [ -f "$WP/ENABLED" ] && [ ! -e "$WP/BT_DISABLED" ] ||
+        fail "wireless is not active" "Check Installed status."
+    hmi="$WR/hmi"
+    receiver=
+    if [ -f "$WR/receiver-state" ]; then
+        while IFS= read -r line; do
+            case "$line" in state=*) receiver=${line#state=} ;; esac
+        done < "$WR/receiver-state"
+    fi
+    case "$receiver" in
+        yielded) fail "USB phone has priority" "Unplug the phone, wait and try again." ;;
+        idle) fail "receiver idle" "Check Columbus Mobile hotspot is on." ;;
+    esac
+    session=; id=
+    if [ -f "$hmi/session" ]; then
+        while IFS= read -r line; do
+            case "$line" in state=*) session=${line#state=} ;; id=*) id=${line#id=} ;; esac
+        done < "$hmi/session"
+    fi
+    case "$session" in
+        up|offered)
+            case "$id" in ''|*[!A-Za-z0-9._-]*) fail "invalid wireless session" ;; esac
+            [ "${#id}" -le 32 ] || fail "invalid wireless session"
+            # The receiver ignores a repeated (hmi, seq) even if the request was rewritten.
+            seq=0
+            if [ -f "$hmi/request" ]; then
+                while IFS= read -r line; do
+                    case "$line" in seq=*) seq=${line#seq=} ;; esac
+                done < "$hmi/request"
+            fi
+            case "$seq" in ''|*[!0-9]*|0*|??????????*) seq=0 ;; esac
+            seq=$((seq + 1))
+            { echo v=1 && echo hmi=superb && echo "seq=$seq" && echo req=connect && echo "id=$id"; } > "$hmi/request.superb" &&
+                mv -f "$hmi/request.superb" "$hmi/request" || fail "cannot request CarPlay screen"
+            say "OK: screen requested. Exit and open SmartLink." ;;
+        '')
+            [ ! -e "$hmi/session" ] || fail "wireless session changing" "Wait and try again."
+            say "No wireless session. Restarting receiver only."
+            wl wl-reset >/dev/null || fail "wireless receiver recovery failed" "Save logs now."
+            say "OK: receiver reset. Reconnect Bluetooth on iPhone." ;;
+        *) fail "unknown wireless session state" ;;
+    esac
+}
+
+install_pending() { [ -e "$S/boot.upgrade" ] || { [ ! -d "$S" ] && [ -d "$S.old" ]; }; }
+
 do_status() {
     say "Superb tools $VERSION"
+    if install_pending; then say "Install interrupted. Press Install again on the card page."; fi
     if [ -s "$RAM/superb-auto.state" ]; then
         read auto_state < "$RAM/superb-auto.state"
         say "USB logs: $auto_state"
@@ -439,10 +679,11 @@ do_status() {
         else say "Phone initiates CarPlay (auto-connect off)"; fi
     fi
     say "Selected features (one Confirm for all):"
-    for m in nav wheel wireless; do
+    for m in nav wireless; do
         case " $MODS " in *" $m "*) say " $m: ON" ;; *) say " $m: off" ;; esac
     done
-    case " $MODS " in *" arrows "*) say "Arrows use phone guidance while on." ;; esac
+    case " $MODS " in *" wheel "*) say " Wheel heating: ON" ;; *) say " Wheel heating: off" ;; esac
+    case " $MODS " in *" arrows "*) say "MaxiDot: Back hides, Menu shows directions." ;; esac
     if [ -n "$SET" ]; then
         if [ -s "$P/ok.$SET" ]; then say "Confirmed: yes"; else say "Confirmed: no"; fi
     fi
@@ -474,9 +715,6 @@ do_status() {
     esac
     states
     say "Start script: $L, iPhone launcher: $I"
-    if [ "$D" != "$S" ] && { [ -n "$MODS" ] || [ -e "$WP/ENABLED" ]; }; then
-        say "Before upgrade: turn features off and restart."
-    fi
     if [ -s "$P/wl-tested" ] || { [ -e "$WR/bt-probe-ok" ] && [ ! -e "$WR/bt-pending" ] && [ ! -e "$WR/bt-off" ]; }; then
         echo "Bluetooth look-only test: passed"
     elif [ -e "$WR/bt-pending" ]; then echo "Bluetooth: wait two minutes"
@@ -486,6 +724,12 @@ do_status() {
 }
 
 main() {
+    case "$1" in
+        check|status|export|install) ;;
+        *) if install_pending; then
+               fail "installation interrupted" "Press Install again on the card page."
+           fi ;;
+    esac
     case "$1" in
         check) selftest; firmware; known; say "OK: firmware K3343. Start script: $L, iPhone launcher: $I" ;;
         status) do_status ;;
@@ -503,6 +747,7 @@ main() {
         wheelmenu) do_wheelmenu "$2" ;;
         wheel-show) do_wheel_show ;;
         wireless-test) do_wireless_test ;;
+        reconnect) recover_wireless ;;
         remove) do_remove ;;
         *) echo "unknown action: $1"; exit 2 ;;
     esac

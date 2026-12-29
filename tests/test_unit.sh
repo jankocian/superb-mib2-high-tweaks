@@ -137,7 +137,7 @@ wireless() {
     unit "$u" confirm; is "confirmed" "$? $(start "$u") $(bt "$u") $(bt "$u")" "0 yes bridge bridge"
     start "$u" short > /dev/null; start "$u" short > /dev/null; is "quick restarts: both factory" "$(start "$u" short) $(bt "$u")" "factory factory"; unit "$u" retry; is "both back" "$(start "$u") $(bt "$u")" "yes bridge"
     unit "$u" on nav; is "with navigation" "$(files "$u") $(start "$u") $(bt "$u")" "OO trial bridge"; unit "$u" confirm; is "confirmed with navigation" "$(start "$u") $(bt "$u")" "yes bridge"
-    unit "$u" wireless-test; is "test while on" $? 1; card "$u" install; is "install over a running version" $? 1
+    unit "$u" wireless-test; is "test while on" $? 1; card "$u" install; is "same version preserves running selection" $? 0
     unit "$u" status; is "status" "$? $(grep -c 'look-only test: passed' "$u.out")" "0 1"
     # OFF fails half-way: Bluetooth is factory, and Confirm or Try again for the rest must not bring it back
     cp "$u/mnt/app/superb/wlcp/wlcp.sh" "$W/wlcp.keep"; echo 'exit 1' > "$u/mnt/app/superb/wlcp/wlcp.sh"

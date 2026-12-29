@@ -8,10 +8,10 @@ PIN = {  # target in superb/: (source, sha256)
     "factory/version_info.txt": (FW + "stage2/ifs/version_info.txt", None),
     "wheelmem": ("build/native/wheelmem", "37cc13af2d041cf7405390b46d9c6720a19fce16989cfcb511c44e32984fa691"),
     "sha256.awk": ("refs/mhi2-aid-carplay/installer/sd/pmcp/bin/sha256.awk", None),
-    "jars/nav.jar": ("build/nav/nav.jar", "c48ef2ff7078d9b5e34e39179398a713dd6318a143de516be8da1d10671c851d"),
+    "jars/nav.jar": ("build/wheel-17/nav.jar", "dcba5fc81a07aa0daa7ae4de21dce699c4b1a1bf9df83789925e38cebfe874e8"),
     "libcpnav.so": ("build/nav/libcpnav.so", "db4f7bead37c0395bcbc0283e56334f3701549cdcdbd29f49a13a82579b97fb7"),
     "ours/mm-ipod": ("build/nav/mm-ipod", "d37f4adcf145178933cc288144938f92288df2200bb725e218bfaee6782dac7d"),
-    "jars/wheel.jar": ("build/wheel/wheel.jar", "5fb417a197bea0c7b7c4baea8bc982bad6077e36f7f1f096c7dd6534ab3f2e8b"),
+    "jars/wheel.jar": ("build/wheel-17/wheel.jar", "730876a4ae9abba077835c41fa28985678b84e856659fa641f53cd194afdddf5"),
     "jars/wireless.jar": ("build/wireless/hmi/pmcp-wl.jar", "abfe2c9773ec72c3a5a0d582e2b50267ea325f1b96b49430b6c34fbb254bc53e"),
 }
 WL = "build/wireless/payload"   # made by tools/build_wireless.sh; wlcp.sh carries the hashes of its own files
@@ -38,8 +38,8 @@ def files(version):
     out["ours/lsd.sh"] = patched_lsd(out["factory/lsd.sh"])
     # Alternative classpaths. Do not start wheel remapping for panel shortcuts,
     # or the whole phone navigation stack for a startup order change.
-    keys = rd("build/wheel/keys.jar")
-    assert sha(keys) == "7e147e4830b8bafd9193d45c23bc99854a195841ac904b2ec1809345c426366c"
+    keys = rd("build/key-variants-17/keys.jar")
+    assert sha(keys) == "55551cb5246c761e1c536cea50e04efe26e45b032fafa28439dad6296b054f07"
     out["jars/keys.jar"] = keys
     fast = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(out["jars/nav.jar"])) as nav, zipfile.ZipFile(fast, "w") as subset:
@@ -50,7 +50,7 @@ def files(version):
                 assert data.count(b"cpnav/FastStart") == 1
                 data = data.replace(b"cpnav/FastStart", b"cpnav/EarlyBoot")
             subset.writestr(nav.getinfo(cls), data)
-        early = rd("build/wheel/EarlyBoot.class")
+        early = rd("build/key-variants-17/EarlyBoot.class")
         assert sha(early) == "f000313599c581128114f0447081f4ebcc53e792b5224cd145f94311821cd75b"
         subset.writestr(zipfile.ZipInfo("cpnav/EarlyBoot.class"), early)
     out["jars/fast.jar"] = fast.getvalue()

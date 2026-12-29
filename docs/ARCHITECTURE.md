@@ -4,7 +4,7 @@ Target: `MHI2_ER_SKG11_K3343` / MU1433 only (Skoda Superb III, MIB2 High). The 1
 
 ## Rules
 
-1. **Installing changes nothing that is factory.** It adds one folder and one menu page. Features are off until switched on.
+1. **Fresh installation.** It adds one folder and one menu page. Features are off until switched on.
 2. **Screen startup changes**, and only while a feature needs it: `lsd.sh` gets one short block. An exact factory copy travels
    with the add-on. Wireless adds the Bluetooth program `btstack`: a small start script takes its name, the factory file is kept,
    verified at every start and used whenever anything is unclear.
@@ -63,3 +63,7 @@ chrzanowy/mhi2-wireless-carplay (wireless), chrzanowy/mhi2-aid-carplay (build ch
 except `airplayd`, pinned by hash.
 
 See [field notes and regression checks](LESSONS.md) before extending the launcher or feature loader.
+
+## 1.7 upgrades
+
+Install carries the 1.6.2 boot selection forward. It compares existing launchers and the wireless payload, stages the new package, then activates the selection last. An interrupted swap can be resumed with Install from the same stick. A new combination gets one trial and one confirmation. Existing pairings and preferences remain in place. See [MaxiDot controls](WHEEL-MENU.md).
