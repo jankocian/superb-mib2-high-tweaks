@@ -3,7 +3,7 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.5   |   Choose any feature"
+    label   "Superb 1.7.6   |   Choose any feature"
     poll    0
 
 script
@@ -39,7 +39,7 @@ screen Superb_Controls Superb
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Wheel heat / front keys / MaxiDot directions"
+    label   "Wheel heat / CarPlay / front keys / MaxiDot"
     poll    0
 
 screen Superb_Nav Superb_CarPlay
@@ -71,6 +71,21 @@ script
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wheel"
     label   "OFF: restart after change"
+
+screen Superb_Wheel_CarPlay Superb_Controls
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Use only if Travel Assist has no factory function."
+    poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh shortcut on"
+    label   "Travel Assist opens CarPlay: ON"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh shortcut off"
+    label   "Wheel CarPlay shortcut: OFF"
 
 screen Superb_NAV_PHONE_MEDIA Superb_Controls
 

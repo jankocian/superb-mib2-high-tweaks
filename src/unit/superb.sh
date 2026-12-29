@@ -7,6 +7,7 @@
 #   fast-on | fast-off             early CarPlay
 #   buttons maps|last|off          faceplate keys
 #   wheelmenu bap|off              cluster arrow shortcuts
+#   shortcut on|off                wheel button opens CarPlay when it has no factory function
 #   export | repair                support actions from USB
 #   wheel-show                     the steering wheel buttons seen since the start
 #   wireless-test                  first step of wireless CarPlay: Bluetooth starts once with a library that only looks
@@ -20,6 +21,7 @@ P="$M/mnt/persist/superb"
 FAST="$P/fast_start"       # "try|tried|finished|on|gaveup|refused LEVEL COUNT", see FastStart.java; no file = factory order
 BUTTONS="$P/buttons"       # what NAV opens, read by Wheel.java: 3 = CarPlay's maps, 0 = CarPlay as it was left; no file = the car's own
 WMENU="$P/wheelmenu"       # "bap" = the arrows move the cluster's CarPlay nav page (read by Wheel.java); no file = the big screen
+SHORTCUT="$P/shortcut"    # "on" = opt in to the wheel CarPlay shortcut
 # GEM stops reading at the first unreadable file. Sort before the optional
 # z_Launcher-sda0.esd USB link even with the drive unplugged.
 MENU="$M/mnt/app/eso/hmi/engdefs/y_superb.esd"
@@ -31,7 +33,7 @@ LOCK="$RAM/superb.lock"
 LOGFILE="$M/mnt/ota/superb.log"
 LOG=""
 GAWK="${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}"
-MODULES="nav wheel wireless panel arrows fast"
+MODULES="nav wheel wireless panel arrows fast shortcut"
 WP="$M/mnt/persist/wlcp"  # wireless CarPlay keeps its own places and has its own installer, wlcp/wlcp.sh, which replaces
 WR="$RAM/wlcp"            # the Bluetooth program btstack by a small script and keeps and verifies the factory file
 
@@ -138,6 +140,10 @@ lock() {
 # interrupted run). On: iPhone launcher, list, start script. Off: start script, list, iPhone launcher.
 apply() {
     selftest; firmware; known; app_rw
+    case " $* " in
+        *" shortcut "*) ;;
+        *) [ ! -e "$SHORTCUT" ] || { rm -f "${SHORTCUT:?}" && sync; } || fail "shortcut preference not removed" ;;
+    esac
     case " $* " in *" nav "*|*" arrows "*) N=yes ;; *) N=no ;; esac
     [ $N = no ] || put "$D/ours/mm-ipod" "$APPS/mm-ipod" 755
     if [ $# -gt 0 ]; then
@@ -217,6 +223,7 @@ switch() {   # on|off MODULE
     say "Working. Do not switch the ignition off."
     apply $new
     case "$1 $2" in
+        "on shortcut") keep "$SHORTCUT" on ;;
         "off panel") rm -f "${BUTTONS:?}" ;;
         "off arrows") rm -f "${WMENU:?}" ;;
         "off fast") rm -f "${FAST:?}" ;;
@@ -230,6 +237,7 @@ switch() {   # on|off MODULE
     case "$new" in *wireless*) [ ! -e "$WP/BT_STEP" ] || step trial ;; esac   # a new set, a new trial start
     say "OK: $2 is $1"
     case "$1 $2" in
+        "on shortcut") say "Use only if the Travel Assist button has no factory function." ;;
         "on fast") say "Restart. Wait 3 minutes. Check navigation and voice before Confirm."; return ;;
         "on wireless") say "Restart. Wait 2 minutes. Test calls and wireless CarPlay before Confirm."; return ;;
     esac
@@ -272,7 +280,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -574,7 +582,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -699,6 +707,15 @@ do_status() {
         case " $MODS " in *" $m "*) say " $m: ON" ;; *) say " $m: off" ;; esac
     done
     case " $MODS " in *" wheel "*) say " Wheel heating: ON" ;; *) say " Wheel heating: off" ;; esac
+    case " $MODS " in
+        *" shortcut "*)
+            if [ -f "$SHORTCUT" ] && [ "`cat "$SHORTCUT"`" = on ]; then
+                say " Wheel CarPlay shortcut: ON"
+            else
+                say " Wheel CarPlay shortcut: off"
+            fi ;;
+        *) say " Wheel CarPlay shortcut: off" ;;
+    esac
     case " $MODS " in *" arrows "*) say "MaxiDot: Back hides, Menu shows directions." ;; esac
     if [ -n "$SET" ]; then
         if [ -s "$P/ok.$SET" ]; then say "Confirmed: yes"; else say "Confirmed: no"; fi
@@ -761,6 +778,8 @@ main() {
         fast-off) switch off fast ;;
         buttons) do_buttons "$2" ;;
         wheelmenu) do_wheelmenu "$2" ;;
+        shortcut)
+            case "$2" in on|off) switch "$2" shortcut ;; *) fail "unknown choice" ;; esac ;;
         wheel-show) do_wheel_show ;;
         wireless-test) do_wireless_test ;;
         launch|reconnect) recover_wireless "$1" ;;

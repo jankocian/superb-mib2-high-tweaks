@@ -1,0 +1,35 @@
+--- WlRuntime.java
++++ WlRuntime.java
+@@ -92,0 +93,15 @@
++    private boolean openRequested;
++
++    // Called from the SmartLink main view or the optional wheel shortcut.
++    public static synchronized void userOpen() {
++        if (instance != null) instance.queueOpen();
++    }
++
++    void queueOpen() {
++        synchronized (lock) {
++            if (!active() || otherId != -1 || state.state() > WlState.OFFERED || openRequested) return;
++            openRequested = true;
++            kick = true;
++            lock.notifyAll();
++        }
++    }
+@@ -295,0 +311 @@
++            openRequested = false;
+@@ -413,0 +430,2 @@
++        boolean requested;
++        boolean reopen = false;
+@@ -416,0 +435,2 @@
++            requested = openRequested;
++            openRequested = false;
+@@ -453,0 +474,4 @@
++            if (requested && otherId == -1 && pending.request == null && !readBad && !staleLogged) {
++                if (state.state() == WlState.OFFERED) state.onHmiConnect(now, pending);
++                else reopen = s == null && state.state() == WlState.NONE;
++            }
+@@ -461,0 +486 @@
++        if (reopen && files.reopen()) log("SmartLink requested Bluetooth reopen");
+@@ -697,0 +723 @@
++            openRequested = false;

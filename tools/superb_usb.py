@@ -11,7 +11,7 @@ PREFIX = '/net/mmx/fs/usb0_0/'
 ROOT = Path(__file__).resolve().parents[1]
 
 def package():
-    payload = build_card.files('1.7.5')
+    payload = build_card.files('1.7.6')
     manifest = ''.join(f'{build_card.sha(b)} {len(b)} {n}\n' for n,b in sorted(payload.items()))
     files = {'superb/'+n:b for n,b in payload.items()}
     files['superb/MANIFEST'] = manifest.encode('ascii')

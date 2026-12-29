@@ -20,6 +20,7 @@ import org.dsi.ifc.carplay.DSICarplay;
 public final class Wheel {
     static String log = "/ramdisk/superb-wheel.log";
     static String buttons = "/mnt/persist/superb/buttons";
+    static String shortcut = "/mnt/persist/superb/shortcut";
     static String wmenu = "/mnt/persist/superb/wheelmenu";
     private static final boolean HEATING_ENABLED = true;
     private static final int PANEL = 13, MEDIA = 1, PHONE = 3, NAV = 4;
@@ -59,7 +60,8 @@ public final class Wheel {
         // Keep logging independent of the action, including for keys handled by the factory.
         if (state <= 2) { try { log(key, state); } catch (Throwable e) { } }
         boolean heat = HEATING_ENABLED && key == 256 + 0x25;
-        boolean arrow = (key == 36 || key == 37) && bapMode();
+        boolean arrow = (key == 36 || key == 37) && enabled(wmenu, "bap");
+        boolean resume = key == 256 + 0x74 && enabled(shortcut, "on");
         if (state == 1 || state == 2) {   // 2 = pressed again quickly
             try {
                 if (heat) {
@@ -67,9 +69,13 @@ public final class Wheel {
                     t.getServiceRegister().triggerObserver(0x400000F4);
                 }
                 else if (arrow) clusterNav(key == 36);
+                else if (resume) {
+                    if (carplayActive()) open(t, 0);
+                    else Class.forName("com.wlcp.hmi.WlRuntime").getMethod("userOpen", new Class[0]).invoke(null, new Object[0]);
+                }
             } catch (Throwable e) { }
         }
-        return heat || arrow;
+        return heat || arrow || resume;
     }
 
     /**
@@ -99,7 +105,7 @@ public final class Wheel {
 
     private static boolean open(AslTargetSystemKeyPanelHandling t, int key) {
         try {
-            int ui = key == PHONE ? DSICarplay.UI_PHONE : key == MEDIA ? DSICarplay.UI_MEDIA_NOWPLAYING : navApp();
+            int ui = key == 0 ? 0 : key == PHONE ? DSICarplay.UI_PHONE : key == MEDIA ? DSICarplay.UI_MEDIA_NOWPLAYING : navApp();
             CarPlayGlobalProperies p = (CarPlayGlobalProperies) get(ASLCarPlayFactory.getCarPlayApi().getServices(), "properties");
             ((HsmTarget) get(p, "target")).getDSICarPlay().requestUI(ui);
             // the phone has the screen already, so no change will come that makes the factory do this
@@ -129,14 +135,15 @@ public final class Wheel {
     }
 
     /** True only when the wheelmenu file is exactly "bap" (optionally one newline); anything else = off. */
-    private static boolean bapMode() {
+    private static boolean enabled(String path, String value) {
         try {
-            if (!new File(wmenu).exists()) return false;
+            if (!new File(path).exists()) return false;
             byte[] b = new byte[8];
-            FileInputStream in = new FileInputStream(wmenu);
+            FileInputStream in = new FileInputStream(path);
             int n; try { n = in.read(b); } finally { in.close(); }
-            boolean bap = n >= 3 && b[0] == 'b' && b[1] == 'a' && b[2] == 'p';
-            return bap && (n == 3 || (n == 4 && b[3] == '\n'));   // reject "b", "bad", "carrier", "bap x", ...
+            if (n <= 0) return false;
+            String mode = new String(b, 0, n, "UTF-8");
+            return value.equals(mode) || value.concat("\n").equals(mode);
         } catch (Throwable e) { return false; }
     }
 

@@ -16,7 +16,7 @@ rm -f "${R:?}"
 read SET MODS < "$S/boot"
 [ -n "$SET" ] && [ -n "$MODS" ] || exit 0
 # Choose one implementation per shared class. Arrow mode needs the route
-# provider. Panel keys alone never run wheelmem or override steering controls.
+# provider. Only heating and the wheel CarPlay shortcut need wheelmem.
 JARS=""
 case " $MODS " in
     *" nav "*|*" arrows "*) JARS=nav ;;
@@ -24,7 +24,7 @@ case " $MODS " in
 esac
 case " $MODS " in
     *" wheel "*) JARS="$JARS wheel" ;;
-    *" panel "*|*" arrows "*) JARS="$JARS keys" ;;
+    *" panel "*|*" arrows "*|*" shortcut "*) JARS="$JARS keys" ;;
 esac
 case " $MODS " in *" wireless "*) JARS="$JARS wireless" ;; esac
 [ -n "$JARS" ] || exit 0
@@ -72,12 +72,14 @@ case "$USE" in yes|trial) ;; *) exit 0 ;; esac
 CP=""
 for m in $JARS; do
     CP="$CP${CP:+:}$S/jars/$m.jar"
-    if [ "$m" = wheel ]; then
+done
+case " $MODS " in
+    *" wheel "*|*" shortcut "*)
         # runs on the radio board and changes its RAM only; that board may still be starting
         ( n=0; while [ $n -lt 12 ]; do
             on -f rcc "/net/mmx$S/wheelmem" on > "$M/ramdisk/superb-wheelmem" && break
             n=$((n + 1)); sleep 10
         done ) >/dev/null 2>&1 &
-    fi
-done
+        ;;
+esac
 echo "$CP"

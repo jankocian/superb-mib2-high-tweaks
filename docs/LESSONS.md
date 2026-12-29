@@ -89,6 +89,12 @@ The 1.7.1 reports show repeated start requests, hotspot departures and successfu
 
 Start wireless CarPlay requests the screen for a live session. It uses a numeric writer ID distinct from the JVM and a sequence number as in the [HMI protocol](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/hmi/DESIGN.md). Without a session it requests one standard channel reopen when listening. The bridge can decline, especially if a channel is already open. No automatic reset or phone paging is added. Reports include timing between recognized wlcpd events, DHCP and client scan messages when available, and more specific reopen decisions.
 
+## 1.7.6 · SmartLink and wheel keys
+
+A Bluetooth connection and a Wi-Fi association can coexist with the USB prompt. The K3343 SmartLink main view is Sm_B005. Its entry can also happen without a tap. Queue one request on the existing wireless thread, coalesce duplicates and recheck the session there. An offered phone uses the existing connect command. With no session and a listening receiver, the bridge decides whether a Bluetooth reopen is possible. Never restart the receiver on view entry. The stock USB prompt stays available.
+
+The retrofit mapping predicts key 372. Its physical location remains unconfirmed. Keep the mapping opt-in and leave key 268 alone. Loading the key handler for a shortcut must never activate the climate popup.
+
 ## 1.7.5 · Wheel icon
 
 Opening the seat popup and showing its wheel control are separate decisions. The previous callback test verified popup 569 but did not exercise the visibility rule. The heating build now runs the generated display script directly as well. Keep the vehicle’s actual availability, activation and tap checks independent. See [the K3343 display trace](MAXIDOT-RESEARCH.md) for the factory inputs and the two-byte change.

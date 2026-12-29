@@ -1,0 +1,32 @@
+--- WlFiles.java
++++ WlFiles.java
+@@ -77,0 +78,26 @@
++        return read(session);
++    }
++
++    // Only the poll thread uses buffer. Leave phone selection and cooldown to bthook.
++    boolean reopen() {
++        try {
++            File dir = new File(session).getParentFile().getParentFile();
++            File requestFile = new File(dir, "bt-reopen");
++            if (!exists(switchPath("ENABLED")) || !exists(switchPath("BT_CLIENT_ON"))
++                    || exists(switchPath("BT_DISABLED")) || new File(dir, "bt-off").exists()
++                    || new File(dir, "bt-client-trying").exists() || requestFile.exists()) return false;
++            int n = read(new File(dir, "receiver-state").getPath());
++            if (n <= 0 || n == buffer.length) return false;
++            String receiver = new String(buffer, 0, n, "UTF-8");
++            if (!receiver.startsWith("v=1\n") || receiver.indexOf("\nstate=listening\n") < 0) return false;
++            // The receiver can publish page=1 concurrently. Never replace or truncate
++            // that request. The bridge reads the first v=1 and scans for page separately.
++            if (requestFile.exists()) return false;
++            FileOutputStream out = new FileOutputStream(requestFile.getPath(), true);
++            try { out.write("v=1\n".getBytes("UTF-8")); } finally { out.close(); }
++            return true;
++        } catch (Exception ignored) { }
++        return false;
++    }
++
++    private int read(String path) {
+@@ -80 +106 @@
+-            in = new FileInputStream(session);
++            in = new FileInputStream(path);

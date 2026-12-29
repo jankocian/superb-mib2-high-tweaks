@@ -67,6 +67,16 @@ public class TestButtons {
             }
         }
         Files.delete(wheelMenu);
+        Path shortcut = Paths.get(a[0], "shortcut");
+        TestWheel.set("shortcut", shortcut);
+        Files.write(shortcut, "on\n".getBytes());
+        t.updateKey2(4, 268, 1, 0, 1);
+        t.updateKey2(4, 268, 0, 0, 1);
+        is("Assist unchanged");
+        t.updateKey2(4, 372, 1, 0, 1);
+        t.updateKey2(4, 372, 0, 0, 1);
+        is("resume once", "ui0", "6100008");
+        Files.delete(shortcut);
         for (int[] k : new int[][]{{15, 282, 281}, {78, 320, 319}, {6, 303, 304}}) { tap(k[0]); is("other buttons", "" + k[1], "" + k[2]); }
         // the phone answers a request by taking the screen: the factory's own code then shows CarPlay
         CarPlayModeHandling modes = (CarPlayModeHandling) TestWheelKeys.un.allocateInstance(CarPlayModeHandling.class); TestWheelKeys.fill(modes);

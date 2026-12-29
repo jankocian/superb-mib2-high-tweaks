@@ -22,7 +22,7 @@ class USBUpdateTest(unittest.TestCase):
         old = {updater.PAGE: b'old page', updater.VERSION: b'1.6\n',
                'superb/boot.sh': b'old boot', 'superb/keep': b'keep'}
         later = {**old, updater.VERSION: b'1.6.1\n', 'superb/boot.sh': b'later boot'}
-        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.5\n',
+        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.6\n',
                'superb/boot.sh': b'new boot'}
         self.old, self.later, self.new = map(self.with_manifest, (old, later, new))
         self.write_files(self.source, self.new)
