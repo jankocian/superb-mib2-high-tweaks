@@ -6,7 +6,7 @@ import re
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT / 'build' / 'Superb-1.7.4'
+KIT = ROOT / 'build' / 'Superb-1.7.5'
 MANIFESTS = ROOT / 'tools' / 'manifests'
 MANIFEST = 'CARD_SHA256.txt'
 PAGE = 'esd/Launcher-sda0.esd'
@@ -14,6 +14,8 @@ VERSION = 'superb/VERSION'
 MARKER = b'SUPERBMOD 1\n'
 APPLEDOUBLE_MAGIC = b'\x00\x05\x16\x07'
 LEGACY_MANIFESTS = (
+    ('original-1.7.4.sha256', '79c6a3ce270abb205a3679325a83982aa66747fdd3771edfac6eb35611691b0e',
+     MANIFESTS / 'original-1.7.4.sha256'),
     ('original-1.7.3.sha256', 'c243b00d1cc0927b19a275bd24928dae39c69289a5b2e8eb7d86e3839e070248',
      MANIFESTS / 'original-1.7.3.sha256'),
     ('original-1.7.2.sha256', 'd498c89061f0596e26c0482289abf5075b859330a7a42782e40f67e04d329ac7',
@@ -125,7 +127,7 @@ def update(drive, kit):
     source = kit / 'SUPERBMOD'
     after = entries(read_file(source, MANIFEST))
     if any(before.keys() != after.keys() for before in originals.values()):
-        raise ValueError('Unexpected file set in the 1.7.4 kit')
+        raise ValueError('Unexpected file set in the 1.7.5 kit')
 
     # The USB manifest identifies the starting release until the last replacement.
     current = sha(read_file(drive, MANIFEST))
@@ -137,8 +139,8 @@ def update(drive, kit):
     changed = []
     for name in sorted(after, key=lambda n: (n == MANIFEST, n == PAGE, n)):
         data = read_file(source, name)
-        if sha(data) != after[name] or (name == VERSION and data != b'1.7.4\n'):
-            raise ValueError(f'Damaged or incorrect 1.7.4 kit: {name}')
+        if sha(data) != after[name] or (name == VERSION and data != b'1.7.5\n'):
+            raise ValueError(f'Damaged or incorrect 1.7.5 kit: {name}')
         payload[name] = data
         actual = sha(read_file(drive, name))
         if actual == after[name]:
@@ -159,7 +161,7 @@ def update(drive, kit):
         if sha(read_file(drive, name)) != digest:
             raise ValueError(f'Verification failed: {name}')
     provision(drive)
-    print(f'SUPERBMOD 1.7.4 verified. {len(changed)} files updated. Eject using Finder.')
+    print(f'SUPERBMOD 1.7.5 verified. {len(changed)} files updated. Eject using Finder.')
 
 
 def main():

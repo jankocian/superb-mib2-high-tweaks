@@ -105,3 +105,13 @@ A host replay called the K3343 controller and the actual CommonScript with simul
 Extract Picsv.jxe from each Resources/skinN/viewhandler.zip in the private app.img. Use the same jxe2jar conversion as the firmware preparation. Inspect Picsv.RunCommonScript_SteeringWheelHeatingVisibleScript and executeScript_SteeringWheelHeatingVisibleScript. Trace the five inputs via res/asldatapool.res and HapticClimateDynStateActivity. Inspect the corresponding method in generated.de.vw.mib.view.internal.script.CommonScript. All 32 combinations of side and four Boolean inputs matched the expression above. PopupPoInfoClimateSeatheaterVentilationDynStateActivity checks 312 before sending the factory wheel toggle.
 
 To establish the vehicle-specific cause, capture 2364, both popup flags, 318, 3993, 312 and 299 together while the driver’s seat popup is open. The 1.7.4 reports lack this snapshot. If 318 and 312 are true and 3993 is false, the narrow display change is to allow an operational wheel heater as an alternative to coupling availability in this one container. Preserve the driver-side rule, existing selection indication and factory tap handler. Do not write a global coupling capability, link the heaters or force the toggle. This research did not change the vehicle software.
+
+## 1.7.5 · Driver’s seat popup
+
+The heating variant now changes the factory visibility expression to
+`wheelAvailable AND (steeringSide == 0 ? leftPopupOpen : rightPopupOpen)`.
+This removes the dependency on link capability for this icon only. The driver can see the selected state even when the heater is temporarily unavailable for interaction. The factory still controls taps through 312 and highlighting through 299. Nothing sets 3992 or 3993. A missing wheel remains hidden.
+
+The build replaces the two-byte load of the link capability in the unique K3343 visibility expression with a constant true. All other bytes in CommonScript are identical to the stock class. The class ships only in wheel.jar. The source firmware, skin files, controller configuration and keys-only variant stay unchanged. Disabling Superb_Heating and restarting restores the factory rule.
+
+TestHeatPopup exercises the K3343 script for all 32 input combinations. It also checks callback ordering for ON and OFF, duplicates, timeout and popup suppression. This verifies the outgoing state and factory visibility decision on the host. It cannot verify the physical display. The wheel button continues to request the left seat popup on this left-hand-drive Superb.

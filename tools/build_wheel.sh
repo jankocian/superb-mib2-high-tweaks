@@ -10,6 +10,24 @@ mkdir -p "$W"/{stock,helper,out,bin}; W=$(cd "$W" && pwd)
 javac --release 8 -nowarn -cp "$JAR" -d "$W/helper" "$R/src/java/com/superb/Wheel.java"
 javac -nowarn -cp "$CP" -d "$W/bin" "$R/tools/java/PatchWheel.java" "$B/buildtools/Guard.java" "$B/buildtools/RefCheck.java" "$B/hmiextras/patcher/Verify.java"
 java -cp "$CP:$W/bin" PatchWheel "$W/stock/$C" "$W/out/$C" "$W/helper/com/superb/Wheel.class" "$W/out/com/superb/Wheel.class" "$W/stock/$H" "$W/out/$H"
+# K3343 Picsv calls CommonScript for the driver-side wheel icon. Keep the
+# heater and side checks. Ignore only the separate seat-link capability.
+python3 -IB - "$JAR" "$W/out" <<'PYICON'
+from pathlib import Path
+from zipfile import ZipFile
+import sys
+name = "generated/de/vw/mib/view/internal/script/CommonScript.class"
+with ZipFile(sys.argv[1]) as stock:
+    data = stock.read(name)
+# ILOAD 8 (heater available), IFEQ, ILOAD 9 (coupling available), IFEQ,
+# ILOAD 5 (driver side). Replace the second load with BIPUSH 1 in place.
+rule = bytes.fromhex("15 08 99 00 1e 15 09 99 00 19 15 05 9a 00 0b")
+if data.count(rule) != 1:
+    raise SystemExit("Expected one K3343 wheel icon visibility rule")
+target = Path(sys.argv[2]) / name
+target.parent.mkdir(parents=True, exist_ok=True)
+target.write_bytes(data.replace(rule, rule[:5] + bytes((0x10, 1)) + rule[7:]))
+PYICON
 java -cp "$CP:$W/bin" Verify "$W/out" "$JAR" $(find "$W/out" -name '*.class' | sort)
 (cd "$W/out" && find . -name '*.class' -exec env TZ=UTC touch -t 202612230000 {} + && find . -name '*.class' | LC_ALL=C sort | TZ=UTC zip -q -X -@ "$W/wheel.jar")
 java -cp "$CP:$W/bin" RefCheck "$JAR" "$W/wheel.jar"

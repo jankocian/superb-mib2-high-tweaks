@@ -88,3 +88,7 @@ This release removes the 1.7.2–1.7.3 delayed request. The USB watcher only col
 The 1.7.1 reports show repeated start requests, hotspot departures and successful streaming sessions across multiple starts. The last snapshot was a trial. A later factory fallback can also prevent wireless startup if a trial was left unconfirmed. These observations cannot identify which failure affected any particular reconnect. The 90-second stability requirement applies to saving a Bluetooth trial, never to using CarPlay.
 
 Start wireless CarPlay requests the screen for a live session. It uses a numeric writer ID distinct from the JVM and a sequence number as in the [HMI protocol](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/hmi/DESIGN.md). Without a session it requests one standard channel reopen when listening. The bridge can decline, especially if a channel is already open. No automatic reset or phone paging is added. Reports include timing between recognized wlcpd events, DHCP and client scan messages when available, and more specific reopen decisions.
+
+## 1.7.5 · Wheel icon
+
+Opening the seat popup and showing its wheel control are separate decisions. The previous callback test verified popup 569 but did not exercise the visibility rule. The heating build now runs the generated display script directly as well. Keep the vehicle’s actual availability, activation and tap checks independent. See [the K3343 display trace](MAXIDOT-RESEARCH.md) for the factory inputs and the two-byte change.

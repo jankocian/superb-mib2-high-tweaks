@@ -70,13 +70,13 @@ details p{font-size:16px}button{touch-action:manipulation}
 <g fill="#083e33"><circle cx="75" cy="55" r="16"/><circle cx="285" cy="55" r="16"/></g>
 <circle cx="75" cy="55" r="9"/><circle cx="285" cy="55" r="9"/>
 <path d="M75 47v16m-8-8h16m202-8v16m-8-8h16" opacity=".6"/></svg>
-<div><span>4 GB · SUPERBMOD</span><span>Add-on 1.7.4</span></div></header>
+<div><span>4 GB · SUPERBMOD</span><span>Add-on 1.7.5</span></div></header>
 <p><a href="install.html#mib">M.I.B. installation</a> · <a href="install.html#backup">Backups</a> · <a href="how-it-works.html">How it works</a></p>
 <nav><div><b aria-live="polite">Main steps</b><a href="#help" id="trouble">Help</a><a href="#p1" id="next">Next ↓</a></div><progress aria-label="Main steps"></progress></nav>
 <p id="status">Check off each step as you go.</p>
 <p><a href="#p4">SmartLink asks for USB? Recover wireless CarPlay ↓</a></p>
 <h3>Upgrade with your settings</h3>
-<p><b>Running 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on.</b> While parked, unplug the phone and insert SUPERBMOD. In the green menu choose <b>Superb_Card_USB → 3. Install / upgrade 1.7.4</b>. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.</p>
+<p><b>Running 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on.</b> While parked, unplug the phone and insert SUPERBMOD. In the green menu choose <b>Superb_Card_USB → 3. Install / upgrade 1.7.5</b>. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.</p>
 <h3 id="auto">Collect logs without pressing buttons</h3>
 <ol class="steps">
 <li>With at least one feature selected, the installed add-on checks the original USB socket about every 30 seconds. Without the stick, recent actions and wireless events stay in limited storage in the car. Old entries eventually rotate out.</li>
@@ -90,7 +90,7 @@ details p{font-size:16px}button{touch-action:manipulation}
 <p>If “Čekejte prosím” (“Please wait”) blocks touch after submitting a PIN, stay parked. Leave SUPERBMOD connected. Photograph the overlay without showing a PIN and note the time, how long it lasts and what clears it. Allow at least a minute for automatic collection if active. Once controls return, save logs before any further pairing attempts. Use safe eject before unplugging.</p>
 <ol class="steps">
 <li><b>Leave the PIN blank.</b> Cancel with Back. Stay parked. Save logs before deleting pairings, retrying or reinstalling. A car that was switched off may still have the earlier logs.</li>
-<li><b>Plug in SUPERBMOD 1.7.4</b> in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.</li>
+<li><b>Plug in SUPERBMOD 1.7.5</b> in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.</li>
 <li><b>Wait for Exported SuperbLogs-N.</b> Exit, safely eject USB on Columbus, then unplug. Bring back the whole numbered folder. It contains status.txt, actions.log and wireless.txt. The last file summarizes recent events per log. Old entries can rotate away. Missing events do not prove a connection failed.</li>
 </ol>
 <h3>Check ordinary Bluetooth</h3>
@@ -109,18 +109,18 @@ details p{font-size:16px}button{touch-action:manipulation}
 <label><input type="checkbox"><span>Park, keep the unit powered and unplug the phone. Keep your M.I.B. backups. Insert <b>SUPERBMOD</b> in the same port.</span></label>
 <label><input type="checkbox"><span>Hold <b>MENU</b> past the service screen for 10–20 seconds. Choose <b>Green Engineering Menu</b> if prompted. Open <b>Superb_Card_USB</b> on the main page.</span></label>
 <label><input type="checkbox"><span>Select <b>1. Installed status</b>. Read the <b>Installed</b> line. The tools version at the top belongs to the USB stick.</span></label>
-<div class="pick"><strong>Which result do you see?</strong><p><b>No, or an older version with features off</b> — continue to step 2.</p><p>1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2 with active features — keep them on and continue to step 2. Earlier active versions require their settings off first.</p><p><b>1.7.4 already installed</b> — skip installation. If the page disappears, use Repair. Otherwise go to step 3.</p><a href="#help">Repair, missing page or error ↓</a></div>
+<div class="pick"><strong>Which result do you see?</strong><p><b>No, or an older version with features off</b> — continue to step 2.</p><p>1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2 with active features — keep them on and continue to step 2. Earlier active versions require their settings off first.</p><p><b>1.7.5 already installed</b> — skip installation. If the page disappears, use Repair. Otherwise go to step 3.</p><a href="#help">Repair, missing page or error ↓</a></div>
 </details>
 <details class="core" id="p2"><summary><i><span>02   /   Upgrade or install</span><em></em></i>Install the new controls</summary>
 <p class="route">Superb_Card_USB</p><label><input type="checkbox"><span>Select <b>2. Check unit</b>. Continue only after <b>OK: firmware K3343</b>. For a clean installation the start script is <b>factory</b> and the iPhone launcher is <b>none</b>.</span></label>
-<label><input type="checkbox"><span>Select <b>3. Install / upgrade 1.7.4</b> once. Allow several minutes. Leave power and USB connected until <b>OK: installed 1.7.4</b>. A STOPPED message means the action failed. Take a photo and use Help.</span></label>
-<label><input type="checkbox"><span>Open <b>1. Installed status</b> again. Look for <b>Installed: 1.7.4</b> and <b>Menu: available without USB</b>. Only fresh installs start with all options off. Upgrades keep your selection.</span></label>
+<label><input type="checkbox"><span>Select <b>3. Install / upgrade 1.7.5</b> once. Allow several minutes. Leave power and USB connected until <b>OK: installed 1.7.5</b>. A STOPPED message means the action failed. Take a photo and use Help.</span></label>
+<label><input type="checkbox"><span>Open <b>1. Installed status</b> again. Look for <b>Installed: 1.7.5</b> and <b>Menu: available without USB</b>. Only fresh installs start with all options off. Upgrades keep your selection.</span></label>
 <aside>Do not use Software Update for this stick. Install copies the add-on and its green-menu page. It does not update the Columbus firmware.</aside>
 </details>
 <details class="core" id="p3"><summary><i><span>03   /   Unplug · restart · verify</span><em></em></i>Check it without the stick</summary>
 <label><input type="checkbox"><span>Exit the green menu. Once the operation is finished, safely eject USB in the car and unplug it. Leave both sticks out.</span></label>
 <label><input type="checkbox"><span>Hold the volume/power knob until the display goes dark and the unit restarts. Wait for the normal home screen. This is the restart used throughout this guide.</span></label>
-<label><input type="checkbox"><span>Hold <b>MENU</b> again and open the green menu. Find <b>Superb</b> on the main page. Open <b>Installed status</b> to confirm the installed version (1.7.4). After an upgrade, check your saved features. Allow 90 seconds of stable Bluetooth before you confirm the whole trial once in Superb before shutting down.</span></label>
+<label><input type="checkbox"><span>Hold <b>MENU</b> again and open the green menu. Find <b>Superb</b> on the main page. Open <b>Installed status</b> to confirm the installed version (1.7.5). After an upgrade, check your saved features. Allow 90 seconds of stable Bluetooth before you confirm the whole trial once in Superb before shutting down.</span></label>
 <p><b>Superb_Card_USB</b> belongs to the stick and disappears. <b>Superb</b> belongs to the car. If both vanish, use Help below.</p>
 </details>
 <section id="features"><h2>Choose any feature</h2><p>No installation order. Open <b>Superb</b> and pick <b>Superb_CarPlay</b> or <b>Superb_Controls</b>. The names below match the submenus.</p>
@@ -161,7 +161,7 @@ details p{font-size:16px}button{touch-action:manipulation}
 <p>Works independently of the steering-wheel setting. Your iPhone chooses the maps app.</p>
 </details>
 <details class="extra" id="p7"><summary><i><span>Controls   /   Wheel</span><em></em></i>Wheel heating</summary>
-<p class="route">Superb → Superb_Controls → Superb_Heating</p><p>After a wheel button press, a confirmed change within 2.5 seconds requests the factory seat popup if allowed. Look beside OFF on the driver’s side. A two-row seat popup can appear without the wheel symbol. K3343 requires both wheel heating and support for linking it to the seat to be reported available. The link can stay switched off. If the icon is missing, it tells you nothing about whether the wheel is heating. For a read-only check, press Climatronic MENU and read the wheel symbol before toggling heat. It can already be on after a cold start. The seat key may change heating. Leave seat and wheel coupling off to keep them independent. MaxiDot → Jízdní data → Komfortní spotřebiče lists only the top three consumers. Absence does not mean OFF. No permanent cluster icon is enabled.</p><label><input type="checkbox"><span>Select <b>ON</b> and restart. Press the heat button on a wired and coded heated wheel. The popup uses the climate controller’s reply.</span></label>
+<p class="route">Superb → Superb_Controls → Superb_Heating</p><p>With Superb_Heating on, look beside OFF in the driver’s seat popup. The wheel symbol stays visible whether heat is on or off while the car reports a heated wheel. Highlighted means selected. A wheel button press toggles heat and requests this popup when the car confirms a change within 2.5 seconds. Adjusting the driver’s seat also opens the factory popup. The seat key can change the seat setting. To check without changing anything, use Climatronic MENU. Leave seat and wheel linking off for independent control. Automatic heating alone does not open the popup.</p><label><input type="checkbox"><span>Select <b>ON</b> and restart. Press the heat button on a wired and coded heated wheel. The popup uses the climate controller’s reply.</span></label>
 <label><input type="checkbox"><span>Use <b>Superb_Recovery → Show pressed wheel buttons</b> if a key does nothing. Confirm a good trial or select <b>OFF</b> and restart.</span></label>
 </details>
 <details class="extra" id="p8"><summary><i><span>Controls   /   Arrows</span><em></em></i>Hide or show MaxiDot directions</summary>
@@ -180,7 +180,7 @@ details p{font-size:16px}button{touch-action:manipulation}
 const $=q=>document.querySelector(q)
 const boxes=[...document.querySelectorAll('input')]
 const main=[...document.querySelectorAll('.core input')]
-const key='superb-k3343-1.7.4'
+const key='superb-k3343-1.7.5'
 const first=()=>main.find(x=>!x.checked)
 try{
  const data=JSON.parse(localStorage.getItem(key))

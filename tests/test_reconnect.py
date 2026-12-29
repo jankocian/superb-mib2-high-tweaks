@@ -14,13 +14,13 @@ with tempfile.TemporaryDirectory(prefix="superb-reconnect-") as tmp:
     for folder in (hmi, prefs, root / "mnt/ota"):
         folder.mkdir(parents=True)
     shutil.copytree(Path(sys.argv[1]) / "superb", unit)
-    (unit / "boot").write_text("1.7.4-wireless wireless\n")
+    (unit / "boot").write_text("1.7.5-wireless wireless\n")
     reset = root / "reset"
     (unit / "wlcp/wlcp.sh").write_text('echo "$1" >> "$SUPERB_ROOT/reset"\n')
     request = hmi / "request"
 
     startup = root / "ramdisk/superb-boot"
-    startup.write_text("1.7.4-wireless yes\n")
+    startup.write_text("1.7.5-wireless yes\n")
     reopen = hmi.parent / "bt-reopen"
 
     def run(rc, action="reconnect"):
@@ -52,9 +52,9 @@ with tempfile.TemporaryDirectory(prefix="superb-reconnect-") as tmp:
     session.write_text("v=1\nhotspot=want\n")
     run(1, "launch")
     (prefs / "BT_CLIENT_ON").touch()
-    startup.write_text("1.7.4-wireless tripped\n")
+    startup.write_text("1.7.5-wireless tripped\n")
     run(1, "launch")
-    startup.write_text("1.7.4-wireless trial\n")
+    startup.write_text("1.7.5-wireless trial\n")
     run(0, "launch")
     assert reopen.read_text() == "v=1\n" and not reset.exists()
     reopen.write_text("v=1\npage=1\n")
