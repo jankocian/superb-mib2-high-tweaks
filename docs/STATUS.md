@@ -1,4 +1,4 @@
-# Status · Superb 1.7.1
+# Status · Superb 1.7.2
 
 1.6.2 field evidence and the changes awaiting confirmation on the Superb are recorded in [field notes](LESSONS.md).
 
@@ -49,3 +49,5 @@
 - Apple Maps and Google Maps send turns over CarPlay. Waze does so in its iPhone beta ([report of 23 December 2026](https://github.com/chrzanowy/mhi2-aid-carplay/issues/7), digital cluster);
   not seen here or on a MaxiDot. `libcpnav` accepts route data from any app and logs the first 40 messages with the app name.
 - K3343's Bluetooth program is another build than the Golf's, which is why the one-start Bluetooth wrapper test comes first.
+
+Wireless 1.7.2 adds a manual start and a single conditional retry. Vehicle confirmation is pending. See [field notes](LESSONS.md).

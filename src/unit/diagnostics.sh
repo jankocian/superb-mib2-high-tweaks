@@ -9,6 +9,7 @@ _diag_line() {
         'STOPPED: this start'*) echo 'STOPPED: this start has no matching trial' ;;
         'STOPPED: CarPlay first'*) echo 'STOPPED: CarPlay first incomplete' ;;
         'Checking the card (about 2 minutes)'|'Copying to the unit'|'Working. Do not switch the ignition off.'|'OK: confirmed.') echo "$1" ;;
+        'Start requested. Exit and wait up to 30 seconds.'|'STOPPED: factory start'|'STOPPED: Bluetooth bridge stopped'|'STOPPED: receiver not ready or busy'|'STOPPED: restart needed') echo "$1" ;;
         'OK: screen requested.'*) echo 'OK: screen requested' ;;
         'OK: receiver reset.'*) echo 'OK: receiver reset' ;;
         'STOPPED: wireless receiver recovery failed'|'STOPPED: USB phone has priority'|'STOPPED: receiver idle'|'STOPPED: wireless is not active') echo "$1" ;;
@@ -43,7 +44,7 @@ diag_say() {
 open_log() {
     DIAG_ACTION=$1
     DIAG_CAPTURE=
-    case "$DIAG_ACTION" in reconnect|phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
+    case "$DIAG_ACTION" in launch|reconnect|phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|wireless-test|remove) ;; *) return 0 ;; esac
     case "$DIAG_ACTION $2" in
         "on nav"|"off nav"|"on wheel"|"off wheel"|"on wireless"|"off wireless"|"buttons maps"|"buttons last"|"buttons off"|"wheelmenu bap"|"wheelmenu off") DIAG_ACTION="$DIAG_ACTION $2" ;;
     esac
@@ -86,6 +87,12 @@ _diag_wl_event() {
         bt-wrapper:*'wlcp-bt: the last hooked start '*' factory btstack until the next boot'*) _wl_event='Bluetooth: crash guard fallback' ;;
         bt-wrapper:*'wlcp-bt: hooked start limit '*' factory btstack until the next boot'*) _wl_event='Bluetooth: start limit fallback' ;;
         bt-wrapper:*'wlcp-bt: start without the bridge library:'*) _wl_event='Bluetooth: bridge disabled' ;;
+        bthook:*'bt reopen: request '*' accepted:'*) _wl_event='Bluetooth: reopen accepted' ;;
+        bthook:*'bt reopen: request '*' ignored: rate limit:'*) _wl_event='Bluetooth: reopen rate limited' ;;
+        bthook:*'bt reopen: request '*'nothing to reopen'*) _wl_event='Bluetooth: channel already open' ;;
+        bthook:*'bt reopen: request '*' ignored:'*) _wl_event='Bluetooth: reopen ignored' ;;
+        bthook:*'bt reopen: request '*': our attempt starts '*) _wl_event='Bluetooth: reopen started' ;;
+        bthook:*'bt reopen: request '*' expired '*|bthook:*'bt reopen: request '*' dropped:'*) _wl_event='Bluetooth: reopen ended without attempt' ;;
         bthook:*'client open mode ON ('*) _wl_event='Bluetooth: car can initiate iAP2' ;;
         bthook:*'client open mode off (no '*) _wl_event='Bluetooth: phone initiates iAP2' ;;
         bthook:*'client open mode off: marker '*) _wl_event='Bluetooth: earlier attempt interrupted' ;;
@@ -196,7 +203,7 @@ _diag_actions() {
         # Reclassify on export, including logs from older builds.
         while IFS= read -r _diag_text || [ -n "$_diag_text" ]; do
             case "$_diag_text" in
-                '== action reconnect'|'== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
+                '== action launch'|'== action reconnect'|'== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
                 'exit '*) _diag_code=${_diag_text#exit }; case "$_diag_code" in ''|*[!0-9]*) : ;; *) echo "$_diag_text" ;; esac ;;
                 'stderr: storage full'|'stderr: permission denied'|'stderr: read only filesystem'|'stderr: input/output error'|'stderr: required file or command missing'|'STOPPED: firmware mismatch'|'STOPPED: card file damaged'|'STOPPED: copy failed'|'STOPPED: app storage unavailable'|'STOPPED: prerequisite failed'|'STOPPED: action refused or failed'|'OK: installed'|'OK: screen requested'|'OK: receiver reset') echo "$_diag_text" ;;
                 *) _diag_line "$_diag_text" ;;
@@ -220,6 +227,9 @@ _diag_driving() {
         fi
         echo "$_file: $_value"
     done
+    _open=
+    [ ! -f "$_r/wlcp/superb-open" ] || read _open < "$_r/wlcp/superb-open"
+    case "$_open" in manual|auto) echo "Wireless start request: $_open" ;; esac
     echo "Wireless route samples enabled: $(_diag_present "${M:-}/mnt/persist/wlcp/RG_SAMPLE_ON")"
     echo "Wireless route mailbox: $(_diag_present "$_r/pmcp-wl-rg/latest.bin")"
     _source=unknown _active=unknown _index=no _maneuver=no _eta=no _distance=no
@@ -332,6 +342,58 @@ _auto_save() {
         mv -f Writing.tmp Latest.txt && sync
     )
 }
+# airplayd also uses the session path for a standalone hotspot hint.
+_no_airplay_session() {
+    [ -e "$1" ] || return 0
+    [ -f "$1" ] || return 1
+    _hint=no
+    while IFS= read -r _field; do
+        case "$_field" in v=1) ;; hotspot=want) _hint=yes ;; *) return 1 ;; esac
+    done < "$1"
+    [ "$_hint" = yes ]
+}
+# Same one-shot request as cable release. No page=1, no forced connection
+# or daemon restart. The bridge checks link, session, safety and rate limits.
+_wireless_open() (
+    dir="$M/ramdisk/wlcp"
+    pref="$M/mnt/persist/wlcp"
+    [ -f "$pref/ENABLED" ] && [ -f "$pref/BT_CLIENT_ON" ] &&
+        [ ! -e "$pref/BT_DISABLED" ] && [ ! -e "$dir/bt-off" ] &&
+        [ ! -e "$dir/bt-client-trying" ] && [ ! -e "$dir/bt-reopen" ] &&
+        _no_airplay_session "$dir/hmi/session" && [ -f "$dir/receiver-state" ] || exit 1
+    if [ "$1" = auto ]; then
+        # A previous session, deliberate disconnect or custom policy wins.
+        if [ -e "$dir/hmi/state" ]; then
+            idle=no
+            while IFS= read -r line; do
+                case "$line" in state=NONE) idle=yes ;; state=*|id=?*) exit 1 ;; esac
+            done < "$dir/hmi/state"
+            [ "$idle" = yes ] || exit 1
+        fi
+        if [ -f "$dir/hmi/request" ]; then
+            while IFS= read -r line; do
+                [ "$line" != req=disconnect ] || exit 1
+            done < "$dir/hmi/request"
+        fi
+        [ ! -e "$pref/settings" ] &&
+            [ ! -e "$dir/superb-open" ] && [ -e "$dir/bt-count" ] &&
+            [ ! -e "$dir/bt-pending" ] || exit 1
+        read selected mods < "$M/mnt/app/superb/boot" || exit 1
+        case " $mods " in *" wireless "*) ;; *) exit 1 ;; esac
+        read running mode < "$M/ramdisk/superb-boot" || exit 1
+        [ "$running" = "$selected" ] || exit 1
+        case "$mode" in yes|trial) ;; *) exit 1 ;; esac
+    fi
+    listening=no
+    while IFS= read -r line; do
+        case "$line" in state=listening) listening=yes ;; state=*) exit 1 ;; esac
+    done < "$dir/receiver-state"
+    [ "$listening" = yes ] || exit 1
+    tmp="$dir/superb-reopen.$$"
+    echo v=1 > "$tmp" && _no_airplay_session "$dir/hmi/session" && [ ! -e "$dir/bt-reopen" ] &&
+        mv "$tmp" "$dir/bt-reopen" || { rm -f "$tmp"; exit 1; }
+    echo "$1" > "$dir/superb-open"
+)
 _auto_watch() {
     M=${SUPERB_ROOT:-}
     usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0}
@@ -352,9 +414,13 @@ _auto_watch() {
     fi
     trap 'rm -f "$work" "$state"; rm -rf "${lock:?}"' EXIT
     echo "$$" > "$lock/pid" || return 1
+    _ticks=0
     while [ -s "$M/mnt/app/superb/boot" ]; do
         sleep 30 || break
         [ -s "$M/mnt/app/superb/boot" ] || break
+        # One opportunity after normal Bluetooth negotiation, even without USB.
+        _ticks=$((_ticks + 1))
+        if [ "$_ticks" = 4 ]; then _wireless_open auto || :; fi
         _auto_save
         case $? in
             0) echo 'saved to SuperbAuto' ;;

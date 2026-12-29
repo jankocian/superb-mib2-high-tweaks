@@ -272,7 +272,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -574,7 +574,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -601,8 +601,16 @@ connection_mode() {
 # never a daemon reset. The receiver checks the session id again on receipt.
 recover_wireless() {
     installed; lock; current
-    with_wireless && [ -f "$WP/ENABLED" ] && [ ! -e "$WP/BT_DISABLED" ] ||
-        fail "wireless is not active" "Check Installed status."
+    with_wireless && [ -f "$WP/ENABLED" ] || fail "wireless is not active" "See Superb_CarPlay > Superb_Wireless."
+    started=
+    [ ! -s "$RAM/superb-boot" ] || read started < "$RAM/superb-boot"
+    case "$started" in
+        "$SET tripped"|"$SET no") fail "factory start" "Superb_Recovery > Retry, then restart once." ;;
+        "$SET yes"|"$SET trial") ;;
+        *) fail "restart needed" "Restart Columbus once with phone unplugged." ;;
+    esac
+    [ ! -e "$WP/BT_DISABLED" ] && [ ! -e "$WR/bt-off" ] ||
+        fail "Bluetooth bridge stopped" "Save logs before restarting."
     hmi="$WR/hmi"
     receiver=
     if [ -f "$WR/receiver-state" ]; then
@@ -637,7 +645,14 @@ recover_wireless() {
                 mv -f "$hmi/request.superb" "$hmi/request" || fail "cannot request CarPlay screen"
             say "OK: screen requested. Exit and open SmartLink." ;;
         '')
-            [ ! -e "$hmi/session" ] || fail "wireless session changing" "Wait and try again."
+            _no_airplay_session "$hmi/session" || fail "wireless session changing" "Wait and try again."
+            if [ "$1" = launch ]; then
+                [ -f "$WP/BT_CLIENT_ON" ] || fail "phone initiates CarPlay" "Reconnect Bluetooth on the iPhone."
+                _wireless_open manual || fail "receiver not ready or busy" "Wait, then use Superb_Wireless > Open / recover."
+                say "Start requested. Exit and wait up to 30 seconds."
+                say "If blank, use Superb_Wireless > Open / recover."
+                return
+            fi
             say "No wireless session. Restarting receiver only."
             wl wl-reset >/dev/null || fail "wireless receiver recovery failed" "Save logs now."
             say "OK: receiver reset. Reconnect Bluetooth on iPhone." ;;
@@ -747,7 +762,7 @@ main() {
         wheelmenu) do_wheelmenu "$2" ;;
         wheel-show) do_wheel_show ;;
         wireless-test) do_wireless_test ;;
-        reconnect) recover_wireless ;;
+        launch|reconnect) recover_wireless "$1" ;;
         remove) do_remove ;;
         *) echo "unknown action: $1"; exit 2 ;;
     esac

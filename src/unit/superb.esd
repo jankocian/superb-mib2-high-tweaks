@@ -3,8 +3,12 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.1   |   Choose any feature"
+    label   "Superb 1.7.2   |   Choose any feature"
     poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh launch"
+    label   "Start wireless CarPlay (phone unplugged)"
 
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh status"

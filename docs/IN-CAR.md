@@ -1,8 +1,8 @@
-# Superb 1.7.1 in the car
+# Superb 1.7.2 in the car
 K3343 / MU1433 · M.I.B. already installed · 4 GB SUPERBMOD
 
 ## Upgrade with your settings
-Running 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.1. Wait for OK, exit, safely eject USB and restart Columbus once. Wait two minutes. Check the selected features. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
+Running 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.2. Wait for OK, exit, safely eject USB and restart Columbus once. Wait two minutes. Check the selected features. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
 
 ## Collect logs without pressing buttons
 With at least one feature selected, the installed add-on checks the original USB socket about every 30 seconds. Without the stick, recent actions and wireless events stay in limited storage in the car. Old entries eventually rotate out.
@@ -17,7 +17,7 @@ Confirm matching numbers only when both screens show the same code. If a separat
 If “Čekejte prosím” (“Please wait”) blocks touch after submitting a PIN, stay parked. Leave SUPERBMOD connected. Photograph the overlay without showing a PIN and note the time, how long it lasts and what clears it. Allow at least a minute for automatic collection if active. Once controls return, save logs before any further pairing attempts. Use safe eject before unplugging.
 
 1. **Leave the PIN blank.** Cancel with Back. Stay parked. Save logs before deleting pairings, retrying or reinstalling. A car that was switched off may still have the earlier logs.
-2. **Plug in SUPERBMOD 1.7.1** in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.
+2. **Plug in SUPERBMOD 1.7.2** in the original USB socket. The car can keep 1.6 installed. Hold MENU → Green Engineering Menu → Superb_Card_USB → Superb_Card_USB_Export → Save logs now (includes wireless). If the USB page is missing, exit and reopen the green menu. Restart with the stick inserted only if needed. This loses the current startup status and can end a trial.
 3. **Wait for Exported SuperbLogs-N.** Exit, safely eject USB on Columbus, then unplug. Bring back the whole numbered folder. It contains status.txt, actions.log and wireless.txt. The last file summarizes recent events per log. Old entries can rotate away. Missing events do not prove a connection failed.
 
 **Check ordinary Bluetooth**
@@ -46,22 +46,22 @@ Your green menu works. Leave the 16 GB M.I.B. installer out. Use the 4 GB stick 
 
 Which result do you see?
 No, or an older version with features off — continue to step 2.
-1.7 or 1.6.2 with active features — keep them on and continue to step 2. Earlier active versions require their settings off first.
-1.7.1 already installed — skip installation. If the page disappears, use Repair. Otherwise go to step 3.
+1.7.1, 1.7 or 1.6.2 with active features — keep them on and continue to step 2. Earlier active versions require their settings off first.
+1.7.2 already installed — skip installation. If the page disappears, use Repair. Otherwise go to step 3.
 Repair, missing page or error ↓
 
 ## Install the new controls
 Superb_Card_USB
 - Select 2. Check unit. Continue only after OK: firmware K3343. For a clean installation the start script is factory and the iPhone launcher is none.
-- Select 3. Install / upgrade 1.7.1 once. Allow several minutes. Leave power and USB connected until OK: installed 1.7.1. A STOPPED message means the action failed. Take a photo and use Help.
-- Open 1. Installed status again. Look for Installed: 1.7.1 and Menu: available without USB. Only fresh installs start with all options off. Upgrades keep your selection.
+- Select 3. Install / upgrade 1.7.2 once. Allow several minutes. Leave power and USB connected until OK: installed 1.7.2. A STOPPED message means the action failed. Take a photo and use Help.
+- Open 1. Installed status again. Look for Installed: 1.7.2 and Menu: available without USB. Only fresh installs start with all options off. Upgrades keep your selection.
 
 Do not use Software Update for this stick. Install copies the add-on and its green-menu page. It does not update the Columbus firmware.
 
 ## Check it without the stick
 - Exit the green menu. Once the operation is finished, safely eject USB in the car and unplug it. Leave both sticks out.
 - Hold the volume/power knob until the display goes dark and the unit restarts. Wait for the normal home screen. This is the restart used throughout this guide.
-- Hold MENU again and open the green menu. Find Superb on the main page. Open Installed status to confirm the installed version (1.7.1). After an upgrade, wait two minutes, check your saved features and confirm the whole trial once in Superb before shutting down.
+- Hold MENU again and open the green menu. Find Superb on the main page. Open Installed status to confirm the installed version (1.7.2). After an upgrade, wait two minutes, check your saved features and confirm the whole trial once in Superb before shutting down.
 
 Superb_Card_USB belongs to the stick and disappears. Superb belongs to the car. If both vanish, use Help below.
 
@@ -70,7 +70,7 @@ Superb_Card_USB belongs to the stick and disappears. Superb belongs to the car. 
 Choose any feature. Change one at a time. Wait for OK, restart and test. When Status shows TRIAL, Confirm in that same start. A new combination of remaining features may also need Confirm after switching one off. Confirm saves the whole combination.
 
 ## Wireless CarPlay
-If SmartLink asks for USB, leave the phone unplugged. Keep Bluetooth and Wi-Fi on, iPhone Personal Hotspot off and the Columbus hotspot on. Open Superb → Superb_CarPlay → Superb_Wireless → Open / recover wireless CarPlay. If you see “screen requested”, exit and open SmartLink. If you see “receiver reset”, reconnect the car in iPhone Bluetooth settings. Keep the existing pairing. If only the ETA appears, leave the route running and SUPERBMOD connected for a minute before ejecting. Save logs before a restart.
+If SmartLink asks for USB, leave the phone unplugged. Keep Bluetooth and Wi-Fi on, iPhone Personal Hotspot off and the Columbus hotspot on. In iPhone Wi-Fi settings check Auto-Join for the CarPlay network. While parked choose Superb → Start wireless CarPlay. Exit and wait up to 30 seconds. A request can be declined by the receiver or phone. If the menu reports factory start, select Superb → Superb_Recovery → Retry and restart Columbus once. Wait two minutes. If the receiver is running but SmartLink stays blank, use Superb → Superb_CarPlay → Superb_Wireless → Open / recover wireless CarPlay. If you see “screen requested”, exit and open SmartLink. If you see “receiver reset”, reconnect the car in iPhone Bluetooth settings. Keep the existing pairing. If only the ETA appears, leave the route running and SUPERBMOD connected for a minute before ejecting. Save logs before a restart.
 
 ### First activation only
 Superb → Superb_CarPlay → Superb_Wireless
@@ -149,7 +149,7 @@ With the 4 GB stick connected, restart and open Superb_Card_USB → Superb_Card_
 Insert only SUPERBMOD in the same socket before restarting. Open the main green menu again. If it is still missing, photograph the menu and stop. Do not reinstall M.I.B. or flash firmware.
 
 ## An action failed
-Photograph the exact message. Reconnect SUPERBMOD and open Superb_Card_USB → Superb_Card_USB_Export → Save logs now. Wait for Exported SuperbLogs-N. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log, status.txt and (with USB 1.7.1) wireless.txt. Keep it private. Old versions may have only partial logs.
+Photograph the exact message. Reconnect SUPERBMOD and open Superb_Card_USB → Superb_Card_USB_Export → Save logs now. Wait for Exported SuperbLogs-N. Eject safely and bring the stick back to the Mac. The numbered folder contains actions.log, status.txt and (with USB 1.7.2) wireless.txt. Keep it private. Old versions may have only partial logs.
 
 ## A trial went wrong
 Skip Confirm. Once the action has finished, restart. An unconfirmed combination falls back to factory screen startup. Switch the problem feature off and restart. To try the same combination again, use Superb_Recovery → Retry before restarting. If Bluetooth failed, use Wireless OFF and restart.
