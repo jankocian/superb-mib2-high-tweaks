@@ -3,7 +3,7 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.2   |   Choose any feature"
+    label   "Superb 1.7.3   |   Choose any feature"
     poll    0
 
 script

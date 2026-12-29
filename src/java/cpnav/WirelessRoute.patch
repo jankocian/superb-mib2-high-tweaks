@@ -6,9 +6,16 @@
 +    private int nextSlot;
 @@ -88,0 +90 @@
 +        byte[] instruction = new byte[0];
-@@ -348,0 +351 @@
-+                case 0x02: t.instruction = text(p, v, n, 96); break;
-@@ -368 +371,10 @@
+@@ -322,0 +325,6 @@
++        if (this.state == 5 && was != 5) {
++            // The replacement route may reuse an index before sending a new turn.
++            this.forgetRoute();
++            this.forgetTurns();
++            this.forgetLanes();
++        }
+@@ -348,0 +357 @@
++                case 0x02: t.instruction = text(p, v, n, 10); break;
+@@ -368 +377,10 @@
 -        this.turns[t.index & 15] = t;
 +        // A later turn with index i+16 used to overwrite i before it was displayed.
 +        int slot = slotFor(t.index);
@@ -20,8 +27,19 @@
 +                    || this.turns[slot].index == this.thenIndex));
 +        }
 +        this.turns[slot] = t;
-@@ -469 +481,7 @@
+@@ -469 +487,18 @@
 -    /** libcpnav's find_man. */
++    private static boolean routeCode(byte[] value) {
++        if (value.length < 2 || value.length > 8) return false;
++        int pos = 0;
++        while (pos < value.length && value[pos] >= 'A' && value[pos] <= 'Z') pos++;
++        if (pos == 0 || pos > 3 || pos == value.length) return false;
++        if (value[pos] == '-' || value[pos] == ' ') pos++;
++        if (pos == value.length) return false;
++        for (; pos < value.length; pos++) if (value[pos] < '0' || value[pos] > '9') return false;
++        return true;
++    }
++
 +    private int slotFor(int index) {
 +        for (int i = 0; i < this.turns.length; i++) {
 +            if (this.turns[i] != null && this.turns[i].index == index) return i;
@@ -29,16 +47,17 @@
 +        return -1;
 +    }
 +
-@@ -471,2 +489,2 @@
+@@ -471,2 +506,2 @@
 -        Turn t = index < 0 ? null : this.turns[index & 15];
 -        return t != null && t.index == index ? t : null;
 +        int slot = index < 0 ? -1 : slotFor(index);
 +        return slot < 0 ? null : this.turns[slot];
-@@ -492 +510,7 @@
+@@ -492 +527,8 @@
 -            o.write(t.road, 0, t.road.length);
-+            // Some apps provide only the localized instruction (0x5202 field 2).
++            // Never graft a spoken instruction onto a street. Only accept compact
++            // route identifiers (D1, E55, A-4) as a fallback for missing field 4.
 +            byte[] target = t.road;
-+            if (t.instruction.length > 0 && (target.length == 0
++            if (routeCode(t.instruction) && (target.length == 0
 +                    || (target.length == this.road.length && same(target, this.road, 0, target.length)))) {
 +                target = t.instruction;
 +            }

@@ -9,6 +9,20 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'src/unit/diagnostics.sh'
 
 
 class DiagnosticsTest(unittest.TestCase):
+    def test_compact_media_stats(self):
+        with tempfile.TemporaryDirectory() as root:
+            stats = Path(root) / 'stats'
+            stats.write_text('session older video rx 11 drop 87\n'
+                             'session private video rx 100 drop 3 q_wait_max_ms 75 | audio 100 pk 9 under 1 lost 2 | touch_ms n 3 p50 42 p95 156\n'
+                             'session private video rx 101 drop 0 q_wait_max_ms 1 | audio 101 pk 9 under 0 lost secret\n')
+            code = '. "$1"; SUPERB_GAWK=$2; _diag_media "$3"'
+            out = subprocess.check_output(['/bin/ksh','-c',code,'test',SCRIPT,shutil.which("awk"),stats],text=True)
+            self.assertEqual(out.strip(), 'Receiver peaks: video drops 3, audio under 1, lost 2, queue ms 75, touch p95 ms 156')
+
+            stats.write_text('session test video rx 11 drop 0 | touch_ms n 0 p50 0 p95 0\n')
+            out = subprocess.check_output(['/bin/ksh','-c',code,'test',SCRIPT,shutil.which("awk"),stats],text=True)
+            self.assertEqual(out.strip(), 'Receiver peaks: video drops 0, audio under -, lost -, queue ms -, touch p95 ms -')
+
     def test_redacted_turns(self):
         with tempfile.TemporaryDirectory() as root:
             ram = Path(root) / "ramdisk"

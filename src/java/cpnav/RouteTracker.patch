@@ -18,14 +18,29 @@
 -    private int turnsLogged;
 @@ -89,0 +96 @@
 +        hidden = false;
-@@ -105,0 +113,4 @@
+@@ -105,0 +113,16 @@
++        // Some apps briefly publish "no route" while replacing the route.
++        // Hold focus for four ticks at most. Arrival and native takeover win.
++        if (s != null && s.state == 0 && this.guiding && writerAlive && !nativeGuiding
++                && !hidden && s.pid == lastWriter) {
++            if (idleSince < 0) idleSince = nowMs;
++            if (nowMs - idleSince < IDLE_GRACE_MS) {
++                this.follow(s, nowMs);
++                return;
++            }
++        } else if (s != null) {
++            idleSince = -1;
++        }
 +        // A stopped, disconnected or superseded route must not hide the next one.
 +        if (s != null && s.routeEnded()) this.knownLht = -1;
 +        if (nativeGuiding || (s != null && s.routeEnded())
 +                || nowMs - this.lastChangeMs >= STALE_MS) hidden = false;
-@@ -129,0 +141 @@
+@@ -124 +147 @@
+-            if (!this.guiding || quietMs < STALE_MS) {
++            if (!this.guiding || (idleSince < 0 ? quietMs < STALE_MS : nowMs - idleSince < IDLE_GRACE_MS)) {
+@@ -129,0 +153 @@
 +            hidden = false;
-@@ -150,0 +163,8 @@
+@@ -150,0 +175,8 @@
 +        if (hidden && stop == null) {
 +            if (this.guiding) {
 +                this.sink.stopped("hidden on MaxiDot");
@@ -34,17 +49,19 @@
 +            }
 +            return;
 +        }
-@@ -174,0 +195 @@
+@@ -174,0 +207 @@
 +        this.emptySinceMs = -1;
-@@ -181 +201,0 @@
+@@ -181 +213,0 @@
 -        this.emptySinceMs = -1;
-@@ -189,0 +210,3 @@
+@@ -189,0 +222,5 @@
 +    private long emptySinceMs = -1;
 +    private int lastWriter = -1;
++    private long idleSince = -1;
++    private static final int IDLE_GRACE_MS = 2000;
 +
-@@ -190,0 +214 @@
+@@ -190,0 +228 @@
 +        if (s.pid != lastWriter) this.knownLht = -1;
-@@ -198,60 +222,30 @@
+@@ -198,60 +236,30 @@
 -        if (s.manIndex >= 0 && s.manType >= 0) {
 -            this.emptySinceMs = -1;
 -            TurnMap.Turn t = TurnMap.map(s.manType, lht, s.angle);
@@ -117,8 +134,8 @@
 +        boolean ready = usable && s.manIndex >= 0 && s.manType >= 0;
 +        TurnMap.Turn t = ready ? ManeuverInfo.map(s.manType, lht, s.angle) : TurnMap.none();
 +        TurnMap.Turn preview = ready ? then(s, lht) : null;
-+        String road = ready ? ManeuverInfo.line(s, t, preview) : "";
-+        String exit = ready ? s.exit : "";
++        String road = ready ? ManeuverInfo.line(s) : usable ? "" : "Přepočet";
++        String exit = ""; // The exit is already handled by the single compact line.
 +        if (!hold && (this.turn == null || !t.equals(this.turn) || !road.equals(this.turnRoad)
 +                || !exit.equals(this.turnExit) || s.manIndex != this.turnIndex
 +                || s.manType != this.turnType
@@ -135,9 +152,21 @@
 +        }
 +
 +        int meters = usable ? known(s.distNext) : -1;
-@@ -259 +252,0 @@
+@@ -259 +266,0 @@
 -            // without a turn yet the cluster shows "follow the road" with the distance
-@@ -274,3 +267,4 @@
+@@ -265,5 +272,6 @@
+-        int destMeters = known(s.distDest);
+-        int destSeconds = known(s.timeDest);
+-        if (destMeters != this.sentDestMeters || destSeconds != this.sentDestSeconds || s.eta != this.sentEta) {
+-            this.sink.destination(destMeters, destSeconds, s.eta);
+-            this.sentEta = s.eta;
++        int destMeters = usable ? known(s.distDest) : -1;
++        int destSeconds = usable ? known(s.timeDest) : -1;
++        long eta = usable ? s.eta : 0;
++        if (destMeters != this.sentDestMeters || destSeconds != this.sentDestSeconds || eta != this.sentEta) {
++            this.sink.destination(destMeters, destSeconds, eta);
++            this.sentEta = eta;
+@@ -274,3 +282,4 @@
 -        if (!s.lanes.equals(this.sentLanes)) {
 -            this.sink.lanes(s.lanes);
 -            this.sentLanes = s.lanes;
@@ -145,10 +174,10 @@
 +        if (!lanes.equals(this.sentLanes)) {
 +            this.sink.lanes(lanes);
 +            this.sentLanes = lanes;
-@@ -288 +282 @@
+@@ -288 +297 @@
 -        TurnMap.Turn t = TurnMap.map(s.thenType, lht, s.thenAngle);
 +        TurnMap.Turn t = ManeuverInfo.map(s.thenType, lht, s.thenAngle);
-@@ -296,6 +289,0 @@
+@@ -296,6 +304,0 @@
 -    private void logTurn(String line) {
 -        // a long drive has hundreds of turns; the first ones are what a log check needs
 -        if (++this.turnsLogged <= 200) {

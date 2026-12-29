@@ -70,7 +70,7 @@ public class TestClusterNav {
             "5201 0005000100"
         };
         String[] arrows = {"0/0","13/64","13/64","13/192","21/192","29/0","29/0","29/0","29/0", "0/0","0/0"};
-        String[] labels = {"","Vlevo New","Vlevo New","Vpravo D1","Kruh 3. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","Kruh 2. vyjezd","",""};
+        String[] labels = {"","New","New","D1","3. výjezd","2. výjezd","2. výjezd","2. výjezd","2. výjezd","Přepočet","Přepočet"};
         for (int i=0; i<cases.length; i++) {
             String[] parts = cases[i].split(" ");
             String line = "t=" + i + " " + parts[0] + " len=" + parts[1].length()/2 + " | hex " + parts[1] + "\n";
@@ -82,9 +82,16 @@ public class TestClusterNav {
             byte[] data = Files.readAllBytes(rg);
             Object result = parse.invoke(null, data, data.length);
             update.invoke(tracker, result, true, false, 500L * ++sequence);
-            if (i == cases.length-1) { expect("guidance", "0"); break; }
+            expect("guidance", "1");
+            if (i >= cases.length - 2) expect("next", "none");
             expect("turnTo", labels[i]);
             expect("arrow", arrows[i]);
+            if (i == cases.length-1) {
+                for (int tick=1; tick<=4; tick++) {
+                    update.invoke(tracker, result, true, false, 500L * ++sequence);
+                    expect("guidance", tick == 4 ? "0" : "1");
+                }
+            }
         }
     }
 
@@ -109,6 +116,12 @@ public class TestClusterNav {
         feed(0, 1, -1);
         tap(36); tap(37);
         feed(1, 1, 30000); expect("guidance", "1"); expect("arrow", "13/192");
+        rg.getField("exit").set(reading, "Praha centrum sever západ");
+        feed(1, 1, 30000); expect("turnTo", "Praha centrum");
+        rg.getField("exit").set(reading, "");
+        rg.getField("nextRoad").set(reading, "A B C D");
+        feed(1, 1, 30000); expect("turnTo", "A B C");
+        rg.getField("nextRoad").set(reading, "");
         tap(37); feed(1, 1, 29000); expect("guidance", "0"); expect("next", "none");
         feed(1, 2, 150); expect("guidance", "0");
         tap(36); feed(1, 2, 150); expect("guidance", "1"); expect("arrow", "22/0");
@@ -119,7 +132,13 @@ public class TestClusterNav {
             Files.write(mode, bad.getBytes()); tap(37); feed(1, 1, 30000); expect("guidance", "1");
         }
         Files.delete(mode); tap(37); tap(36); feed(1, 1, 30000); expect("guidance", "1");
-        feed(0, 1, -1);
+        Files.write(mode, "bap\n".getBytes());
+        feed(0, 1, -1); expect("guidance","1"); expect("turnTo","Přepočet"); expect("arrow","0/0");
+        feed(1, 1, 500); expect("guidance","1"); expect("arrow","13/192");
+        feed(5, 1, 500); expect("turnTo","Přepočet"); expect("next","none");
+        tap(37); feed(5, 1, -1); expect("guidance","0");
+        tap(36); feed(1, 1, 350); expect("guidance","1");
+        feed(2, 1, -1); expect("guidance","0");
         try {
             wireless(dir);
             for (String line : Files.readAllLines(dir.resolve("trace")))

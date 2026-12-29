@@ -187,8 +187,37 @@ _diag_wl_file() {
     # Keep the latest lines, then the latest classified events, in source order.
     { tail -n 2000 "$_wl_path" || { echo; echo '__SUPERB_READ_FAILED__'; }; } | _diag_wl_scan "$_wl_kind" | tail -n 64 | _diag_wl_print
 }
+# Read the receiver's existing 16 KiB statistics only during an export.
+# Keep numeric peaks over the latest session in the file. No IDs or raw lines.
+_diag_media() {
+    [ -s "$1" ] || return 0
+    "${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}" '
+        function num(v) { return length(v)<=9 && v ~ /^[0-9]+$/ ? v+0 : -1 }
+        function peak(a,b) { return a > b ? a : b }
+        function shown(v) { return v < 0 ? "-" : v }
+        /session .* video rx / {
+            for(i=1;i<NF;i++) if ($i=="session") break
+            if (i>=NF) next
+            if (id != $(i+1)) {
+                id=$(i+1); drop=under=lost=wait=touch=-1
+            }
+            for(;i<NF;i++) {
+                if ($i=="drop") drop=peak(drop,num($(i+1)))
+                if ($i=="under") under=peak(under,num($(i+1)))
+                if ($i=="lost") lost=peak(lost,num($(i+1)))
+                if ($i=="q_wait_max_ms") wait=peak(wait,num($(i+1)))
+                if ($i=="touch_ms" && $(i+5)=="p95" && num($(i+2))>0)
+                    touch=peak(touch,num($(i+6)))
+            }
+        }
+        END {
+            if (id!="") printf "Receiver peaks: video drops %s, audio under %s, lost %s, queue ms %s, touch p95 ms %s\n", shown(drop),shown(under),shown(lost),shown(wait),shown(touch)
+        }
+    ' "$1" 2>/dev/null || :
+}
 _diag_wl_export() {
     _wl_dir="${M:-}/mnt/ota/wlcp/logs"
+    _diag_media "$_wl_dir/airplayd-stats.log"
     for _wl_kind in bt-wrapper bthook wlcpd wlcp-guard airplayd; do
         _diag_wl_file "$_wl_kind.log.1" "$_wl_kind" "$_wl_dir/$_wl_kind.log.1" || return 1
         _diag_wl_file "$_wl_kind.log" "$_wl_kind" "$_wl_dir/$_wl_kind.log" || return 1
@@ -394,6 +423,28 @@ _wireless_open() (
         mv "$tmp" "$dir/bt-reopen" || { rm -f "$tmp"; exit 1; }
     echo "$1" > "$dir/superb-open"
 )
+# Keep the automatic decision for this boot, including across watcher restarts.
+# A session may have ended by the time the fourth collection runs.
+_auto_recovery_observed() {
+    dir="$ram/wlcp"
+    pref="$M/mnt/persist/wlcp"
+    [ ! -e "$pref/BT_DISABLED" ] && [ ! -e "$dir/bt-off" ] &&
+        [ ! -e "$pref/settings" ] && [ ! -e "$dir/superb-open" ] || return 0
+    if [ -f "$dir/hmi/request" ]; then
+        while IFS= read -r line; do
+            [ "$line" != req=disconnect ] || return 0
+        done < "$dir/hmi/request"
+    fi
+    for file in "$dir/hmi/session" "$dir/hmi/state" "$dir/receiver-state"; do
+        [ -f "$file" ] || continue
+        while IFS= read -r line; do
+            case "$line" in
+                state=yielded|state=up|state=offered|state=CONNECTED|state=CONNECTING|state=OFFERED|state=STARTED|state=ENDED|state=OFF) return 0 ;;
+            esac
+        done < "$file"
+    done
+    return 1
+}
 _auto_watch() {
     M=${SUPERB_ROOT:-}
     usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0}
@@ -402,6 +453,7 @@ _auto_watch() {
     ram="$M/ramdisk"
     work="$ram/superb-auto.tmp"
     state="$ram/superb-auto.state"
+    recovery="$ram/superb-auto-recovery"
     # RAM resets at reboot. A second HMI start must not create another writer.
     lock="$ram/superb-auto.lock"
     if ! mkdir "$lock" 2>/dev/null; then
@@ -415,18 +467,32 @@ _auto_watch() {
     trap 'rm -f "$work" "$state"; rm -rf "${lock:?}"' EXIT
     echo "$$" > "$lock/pid" || return 1
     _ticks=0
+    if [ ! -e "$recovery" ] && _auto_recovery_observed; then
+        echo blocked > "$recovery"
+    fi
     while [ -s "$M/mnt/app/superb/boot" ]; do
         sleep 30 || break
         [ -s "$M/mnt/app/superb/boot" ] || break
         # One opportunity after normal Bluetooth negotiation, even without USB.
-        _ticks=$((_ticks + 1))
-        if [ "$_ticks" = 4 ]; then _wireless_open auto || :; fi
+        if [ ! -e "$recovery" ]; then
+            _ticks=$((_ticks + 1))
+            if _auto_recovery_observed; then
+                echo blocked > "$recovery"
+            elif [ "$_ticks" = 4 ]; then
+                # Claim the opportunity before the request, even if it fails.
+                echo attempted > "$recovery" || return 1
+                _wireless_open auto || :
+            fi
+        fi
         _auto_save
         case $? in
-            0) echo 'saved to SuperbAuto' ;;
-            2) echo 'waiting for SUPERBMOD' ;;
-            *) echo 'save failed, use Save logs now' ;;
-        esac > "$state"
+            0) message='saved to SuperbAuto' ;;
+            2) message='waiting for SUPERBMOD' ;;
+            *) message='save failed, use Save logs now' ;;
+        esac
+        previous=
+        [ ! -f "$state" ] || read previous < "$state"
+        [ "$previous" = "$message" ] || echo "$message" > "$state"
     done
 }
 case "$0" in */diagnostics.sh) [ "$1" != watch ] || _auto_watch ;; esac

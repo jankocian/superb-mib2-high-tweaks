@@ -12,8 +12,8 @@ If a turn is missing, keep the route active with the marked USB attached for one
 
 ## Reading the display
 
-With wireless Google Maps, look for a short Czech direction and the road after the turn. For example, “Vlevo D1” means left onto D1. “Kruh 3. vyjezd” means take the third exit. “Pak” marks a later instruction. When a turn is missing or the arrow disagrees, follow the phone and road signs. Leave SUPERBMOD connected during the route. Once parked, allow a minute and safely eject before switching off. No manual export is needed if USB logs say saved.
+Read the arrow for direction. The line shows one item, up to three words and 16 characters. “3. výjezd” means third roundabout exit. Otherwise look for the exit or next road, such as D1. The line stays blank if no suitable label arrives. Google Maps, Apple Maps and Waze depend on the guidance each app sends. “Přepočet” means recalculating. The old turn clears. A brief idle signal holds the page up to two seconds, so stopping a route can take that long too. When a turn is missing or the arrow disagrees, follow the phone and road signs. Leave SUPERBMOD connected during the route. Once parked, allow a minute and safely eject before switching off. No manual export is needed if USB logs say saved.
 
-While parked, check MaxiDot → Jízdní data → Komfortní spotřebiče before pressing the heater button. Some cars list wheel heating here. Only the biggest three loads appear, so a missing entry does not mean OFF. For a definite check use Climatronic MENU and look at the wheel symbol on Columbus. No coding is included.
+Press Climatronic MENU and read the wheel symbol before toggling heat. It can already be on after a cold start. If the driver’s heated-seat popup appears, look beside OFF for a wheel symbol. The seat key may change heating. Leave seat and wheel coupling off to keep them independent. MaxiDot → Jízdní data → Komfortní spotřebiče lists only the top three consumers. Absence does not mean OFF. No permanent cluster icon is enabled.
 
 [Sources and technical details](MAXIDOT-RESEARCH.md)

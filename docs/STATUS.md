@@ -1,4 +1,4 @@
-# Status · Superb 1.7.2
+# Status · Superb 1.7.3
 
 1.6.2 field evidence and the changes awaiting confirmation on the Superb are recorded in [field notes](LESSONS.md).
 
@@ -7,7 +7,7 @@
 | Request | State |
 |---|---|
 | Green menu page with on/off buttons | Built. Uses the factory menu's own extension mechanism; run through K3343's own menu code. |
-| CarPlay navigation on the MaxiDot | 1.7 showed a fixed straight arrow with wireless Google Maps. 1.7.1 needs in-car confirmation. |
+| CarPlay navigation on the MaxiDot | 1.7 showed a fixed straight arrow with wireless Google Maps. 1.7.1 logs show different turns. Verify 1.7.3 rendering in the car. |
 | Phone music title on the cluster | Part of the same software (CarPlay and Android Auto). For CarPlay its author found that the factory already shows it. |
 | Android Auto navigation on the MaxiDot | Part of the same software; its author has not reported it for analogue dials. |
 | CarPlay earlier after a cold start | Built, off by default, needs its own trial start. Code of elibosley/mib2-carplay-cluster (`FastStart`), with a standalone start path when navigation is off. Its order test passes on K3343's own start list (2,235 checks). Nobody has run it in a car; the gain (about 22 s instead of 39 s) is its author's forecast. The only [documented in-car change of a start order](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/14-fast-start-audit.md) moved other parts, gained 3 s and cost the factory navigation in that start. Advice: off until its author reports his trial. |
@@ -42,7 +42,7 @@
 
 ## Only the car can tell
 
-- Which arrows, text, lane details and exits the analogue display renders with wireless Google Maps on 1.7.1.
+- Which arrows, text, lane details and exits the analogue display renders with wireless Google Maps on 1.7.3.
 - Whether the new wheel sends exactly the codes from the article in this car.
 - Wireless: radio, Wi-Fi, picture, sound and microphone; whether arrows and music title also arrive over Wi-Fi.
 - Timing and tools on the real unit (the script tests its comparison tool there before trusting it).
@@ -50,4 +50,4 @@
   not seen here or on a MaxiDot. `libcpnav` accepts route data from any app and logs the first 40 messages with the app name.
 - K3343's Bluetooth program is another build than the Golf's, which is why the one-start Bluetooth wrapper test comes first.
 
-Wireless 1.7.2 adds a manual start and a single conditional retry. Vehicle confirmation is pending. See [field notes](LESSONS.md).
+Wireless 1.7.3 retains manual Start and limits extra automatic recovery to one decision per boot. Vehicle confirmation is pending. See [field notes](LESSONS.md).

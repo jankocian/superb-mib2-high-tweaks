@@ -15,37 +15,31 @@ final class ManeuverInfo {
         return t;
     }
 
-    private static String label(int type, TurnMap.Turn t) {
-        if (type >= 28 && type <= 46) return "Kruh " + (type - 27) + ". vyjezd";
-        if (type == 19) return "Kruh otocit";
-        if (type == 11 && t.event == TurnMap.EV_UNKNOWN) return "Start";
-        boolean left = t.side == TurnMap.SIDE_LEFT;
-        switch (t.event) {
-            case TurnMap.EV_TURN: return left ? "Vlevo" : "Vpravo";
-            case TurnMap.EV_SLIGHT_TURN: return left ? "Mirne vlevo" : "Mirne vpravo";
-            case TurnMap.EV_SHARP_TURN: return left ? "Ostre vlevo" : "Ostre vpravo";
-            case TurnMap.EV_U_TURN: return "Otocit";
-            case TurnMap.EV_OFF_RAMP: return left ? "Sjezd vlevo" : "Sjezd vpravo";
-            case TurnMap.EV_ON_RAMP: return "Najezd";
-            case TurnMap.EV_ROUNDABOUT_ENTER: return "Kruhovy objezd";
-            case TurnMap.EV_ROUNDABOUT_EXIT: return "Vyjezd z kruhu";
-            case TurnMap.EV_STRAIGHT: return "Rovne";
-            case TurnMap.EV_DESTINATION: return "Cil";
-            default: return "";
+    private static final int WIDTH = 16;
+
+    // One item only. Preserve complete words when possible, and never cut a surrogate pair.
+    static String compact(String raw) {
+        String value = raw.trim();
+        int words = 1, last = -1;
+        for (int i = 0; i < value.length() && i <= WIDTH; i++) {
+            if (value.charAt(i) == ' ') {
+                if (++words > 3 || i == WIDTH) return value.substring(0, i).trim();
+                last = i;
+            }
         }
+        if (value.length() <= WIDTH) return value;
+        if (last > 0) return value.substring(0, last);
+        int end = WIDTH - 1;
+        char c = value.charAt(end - 1);
+        if (c >= 0xd800 && c <= 0xdbff) end--;
+        return value.substring(0, end) + "…";
     }
 
-    static String line(RgState s, TurnMap.Turn t, TurnMap.Turn then) {
-        String cue = label(s.manType, t);
+    static String line(RgState s) {
+        if (s.manType >= 28 && s.manType <= 46) return (s.manType - 27) + ". výjezd";
+        if (s.exit.trim().length() > 0) return compact(s.exit);
         String road = s.nextRoad.trim();
-        if (road.equalsIgnoreCase(s.road.trim())) road = "";
-        if (s.exit.length() > 0 && t.event == TurnMap.EV_OFF_RAMP)
-            cue = "Exit " + s.exit + (t.side == TurnMap.SIDE_LEFT ? " vlevo" : " vpravo");
-        if (road.length() > 0) return cue.length() == 0 ? road : cue + " " + road;
-        // A preview never inherits the current instruction's distance or pictogram.
-        if (then != null && (s.manType == 0 || s.manType == 3 || s.manType == 5 || s.manType == 11))
-            return "Pak " + label(s.thenType, then);
-        return cue;
+        return road.equalsIgnoreCase(s.road.trim()) ? "" : compact(road);
     }
 
     // Last 24 changes in volatile RAM. No street names, coordinates or phone identifiers.
