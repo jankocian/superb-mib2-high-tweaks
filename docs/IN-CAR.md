@@ -119,7 +119,7 @@ Works independently of the steering-wheel setting. Your iPhone chooses the maps 
 ## Wheel heating
 Superb → Superb_Controls → Superb_Heating
 
-After a wheel button press, a confirmed change within 2.5 seconds requests the factory seat popup if allowed. Look beside OFF for the wheel symbol. For a read-only check, press Climatronic MENU and read the wheel symbol before toggling heat. It can already be on after a cold start. The seat key may change heating. Leave seat and wheel coupling off to keep them independent. MaxiDot → Jízdní data → Komfortní spotřebiče lists only the top three consumers. Absence does not mean OFF. No permanent cluster icon is enabled.
+After a wheel button press, a confirmed change within 2.5 seconds requests the factory seat popup if allowed. Look beside OFF on the driver’s side. A two-row seat popup can appear without the wheel symbol. K3343 requires both wheel heating and support for linking it to the seat to be reported available. The link can stay switched off. If the icon is missing, it tells you nothing about whether the wheel is heating. For a read-only check, press Climatronic MENU and read the wheel symbol before toggling heat. It can already be on after a cold start. The seat key may change heating. Leave seat and wheel coupling off to keep them independent. MaxiDot → Jízdní data → Komfortní spotřebiče lists only the top three consumers. Absence does not mean OFF. No permanent cluster icon is enabled.
 
 - Select ON and restart. Press the heat button on a wired and coded heated wheel. The popup uses the climate controller’s reply.
 - Use Superb_Recovery → Show pressed wheel buttons if a key does nothing. Confirm a good trial or select OFF and restart.

@@ -60,3 +60,48 @@ The owner briefly saw the wheel icon inside the seat heating and ventilation pop
 The heating variant watches the stock climate callback after property 299 is updated. A valid selection change within 2.5 seconds of the wheel key can request the factory left seat popup once through showSeatPopup. The stock eligibility gate and layout still apply. The patch does not send a seat command, force a sleeping display awake, or open a popup on automatic activation. The callback test runs the K3343 class with a simulated property manager. Only the car can confirm that this layout keeps the icon visible.
 
 Previously Back had no effect when the route reader was idle. A fresh Back press now requests a single NavSD idle update even if no phone has published a route. An old cockpit action flag can override idle in RGStatus. During the synchronous refresh alone the outgoing status can be zero without writing that flag. Active native or phone guidance has priority. The unit cannot select the trip computer page directly. No shutdown hook is installed because the cluster may already be asleep when the head unit stops.
+
+## K3343 · Why the wheel icon can flash at shutdown
+
+**The seat popup and its steering wheel icon have separate rules.** Version 1.7.4 requests the factory popup. The display still applies its own visibility rule. A working wheel heater and a visible seat popup can coexist with a hidden wheel button.
+
+### Exact display inputs
+
+In the local K3343 app images, the factory view is PO_INFO_CLIMATE_SEATHEATER_VENTILATION (Picsv, view 620). Its SteeringWheelHeatingVisible script sets visibility on container 1. The container includes SteeringWheelIcon. The inputs match across skins 1–4 on branches 50 and 70.
+
+| Model ID | ASL property or local state | Role |
+|---|---|---|
+| 16789 | 2364, steering wheel side | 0 selects left, 1 selects right |
+| 37343 / 45679 | Local left / right popup flags | Driver’s side must be open |
+| 14811 | 318, wheel heater available | Required for visibility |
+| 53880 | 3993, seat and wheel coupling available | Required for visibility |
+| 18247 | 3992, coupling selected | Outside the visibility rule |
+| 20475 | 299, wheel heat selected | Sets the button’s activated appearance |
+| 50251 | 312, heater operational | The tap handler checks this before requesting a toggle |
+
+The decoded factory visibility expression is
+
+```text
+wheelAvailable AND couplingAvailable AND
+    (steeringSide == 0 ? leftPopupOpen : rightPopupOpen)
+```
+
+The [Superb manual](https://octaviaclub.cz/wp-content/uploads/2020/02/N%C3%A1vod-k-obsluze-Superb-3.pdf#page=40) describes selecting the link. Turning that setting on changes how the heaters work together. The display script checks support for the link independently of the user's selection. No verified coding switch for this individual icon was found. The [retrofit coding reference](https://www.jansteiner.cz/automobily/retrofit-vyhrivany-volant) covers installed equipment, intensity levels and automatic activation. None establishes a direct mapping to 3993 on this car.
+
+### Why shutdown matters
+
+ClimateMainController.evaluateSteeringWheelViewOptions derives 318 from the heating view option. When both zone 1 seat heat and wheel heat report state 2 (operational), 3993 comes from AirconMasterViewOptions.airconSteeringWheelHeaterViewOptions.adjustViaSeatHeating.state. State 0 makes the link unavailable. States 1 and 2 make it available. When the wheel is present and either heater reports state 1, the controller can temporarily publish 3993 as true and 3994 (link operational) as false. When the wheel disappears entirely, both availability flags clear.
+
+A host replay called the K3343 controller and the actual CommonScript with simulated inputs. The driver’s popup stayed open, seat state stayed at 2 and the link view option stayed at 0. Only property delivery and configuration storage were simulated. This reproduces a possible flash without establishing the values on the vehicle.
+
+| Wheel view state | 318 | 3993 | 312 | Wheel control |
+|---|---|---|---|---|
+| 2, operational | yes | no | yes | Hidden |
+| 1, temporarily unavailable | yes | yes | no | Visible, toggle unavailable |
+| 0, absent | no | no | no | Hidden |
+
+### Verification and scope of a fix
+
+Extract Picsv.jxe from each Resources/skinN/viewhandler.zip in the private app.img. Use the same jxe2jar conversion as the firmware preparation. Inspect Picsv.RunCommonScript_SteeringWheelHeatingVisibleScript and executeScript_SteeringWheelHeatingVisibleScript. Trace the five inputs via res/asldatapool.res and HapticClimateDynStateActivity. Inspect the corresponding method in generated.de.vw.mib.view.internal.script.CommonScript. All 32 combinations of side and four Boolean inputs matched the expression above. PopupPoInfoClimateSeatheaterVentilationDynStateActivity checks 312 before sending the factory wheel toggle.
+
+To establish the vehicle-specific cause, capture 2364, both popup flags, 318, 3993, 312 and 299 together while the driver’s seat popup is open. The 1.7.4 reports lack this snapshot. If 318 and 312 are true and 3993 is false, the narrow display change is to allow an operational wheel heater as an alternative to coupling availability in this one container. Preserve the driver-side rule, existing selection indication and factory tap handler. Do not write a global coupling capability, link the heaters or force the toggle. This research did not change the vehicle software.
