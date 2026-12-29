@@ -23,6 +23,43 @@ public class PatchWheel {
         Guard.checkAllGuarded(c, "com/superb/");
         write(c, a[1]);
         write(read(a[2]), a[3]);
+        if (a.length == 6) climate(a[4], a[5]);
+    }
+
+    // Only the heating variant includes this class. Use the same gated popup as
+    // the left seat key after the stock callback has published property 299.
+    static void climate(String in, String out) throws Exception {
+        ClassNode c = read(in);
+        String heater = "org/dsi/ifc/caraircondition/AirconSteeringWheelHeater";
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("dsiCarAirConditionUpdateAirconSteeringWheelHeater")
+                    || !m.desc.equals("(L" + heater + ";I)V")) continue;
+            AbstractInsnNode end = m.instructions.getLast();
+            while (end.getOpcode() < 0) end = end.getPrevious();
+            if (end.getOpcode() != Opcodes.RETURN) throw new IllegalStateException("climate return");
+            InsnList p = new InsnList();
+            LabelNode done = new LabelNode();
+            p.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            p.add(new FieldInsnNode(Opcodes.GETFIELD, heater, "heating", "Z"));
+            p.add(new VarInsnNode(Opcodes.ILOAD, 2));
+            MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, "com/superb/Wheel", "heatFeedback", "(ZI)Z", false);
+            p.add(call);
+            p.add(new JumpInsnNode(Opcodes.IFEQ, done));
+            p.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            p.add(new FieldInsnNode(Opcodes.GETFIELD, c.name, "climatePopupOn", "Z"));
+            p.add(new JumpInsnNode(Opcodes.IFNE, done));
+            p.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            p.add(new LdcInsnNode(569));
+            p.add(new LdcInsnNode(111112));
+            p.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, c.name, "showSeatPopup", "(II)V", false));
+            p.add(done);
+            m.instructions.insertBefore(end, p);
+            Guard.wrapCall(c.name, m, call, Guard.popArgsReturnZero(call.desc));
+            Guard.checkAllGuarded(c, "com/superb/");
+            write(c, out);
+            return;
+        }
+        throw new IllegalStateException("missing K3343 heater callback");
     }
     static ClassNode read(String f) throws Exception {
         ClassNode c = new ClassNode(); new ClassReader(Files.readAllBytes(Paths.get(f))).accept(c, ClassReader.SKIP_FRAMES); return c;

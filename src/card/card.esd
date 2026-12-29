@@ -3,7 +3,7 @@ screen Superb_Card@TAG@ Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.3 on @WHERE@"
+    label   "Superb 1.7.4 on @WHERE@"
     poll    0
 
 script
@@ -16,7 +16,7 @@ script
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh install"
-    label   "3. Install / upgrade 1.7.3 (keep settings)"
+    label   "3. Install / upgrade 1.7.4 (keep settings)"
 
 keyValue
     value   String sys 0x00000000 0
@@ -38,7 +38,7 @@ screen Superb_Card@TAG@_Export Superb_Card@TAG@
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Auto saves with active 1.7.3. Save now if unsure."
+    label   "Auto saves with active 1.7.4. Save now if unsure."
     poll    0
 
 script

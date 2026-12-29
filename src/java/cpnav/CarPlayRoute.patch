@@ -1,0 +1,69 @@
+--- CarPlayRoute.java
++++ CarPlayRoute.java
+@@ -3,0 +4 @@
++import de.macsinspace.vcaa.PhoneGuiding;
+@@ -5,0 +7,4 @@
++import de.vw.mib.bap.mqbab2.common.api.APIFactoryInterface;
++import de.vw.mib.bap.mqbab2.common.api.navigation.NavigationASLDataAdapter;
++import de.vw.mib.bap.mqbab2.common.api.navigation.NavigationService;
++import de.vw.mib.bap.mqbab2.common.api.navigation.NavigationServiceListener;
+@@ -109,4 +114 @@
+-        CarPlayRoute me;
+-        synchronized (CarPlayRoute.class) {
+-            me = instance;
+-        }
++        CarPlayRoute me = currentInstance();
+@@ -118,0 +121,10 @@
++        }
++    }
++
++    private static synchronized CarPlayRoute currentInstance() {
++        return instance;
++    }
++
++    private static synchronized void clearInstance(CarPlayRoute expected) {
++        if (instance == expected) {
++            instance = null;
+@@ -147,4 +159 @@
+-            if (s == null && !this.tracker.guiding()) {
+-                return; // nothing published yet: no CarPlay route since the last boot
+-            }
+-            this.tracker.update(s, alive, nativeGuiding(), now);
++            this.updateCluster(s, alive, now);
+@@ -165,0 +175,29 @@
++    // Only the synchronous Back notification may supersede an old cockpit flag.
++    private static volatile Thread idleBackThread;
++    public static boolean refreshingIdleBack() {
++        return idleBackThread == Thread.currentThread();
++    }
++
++    private void updateCluster(RgState s, boolean alive, long now) {
++        if (s == null && !this.tracker.guiding() && !RouteTracker.hasIdleBack()) {
++            return;
++        }
++        if (!this.tracker.updateAndCheckIdleBack(s, alive, nativeGuiding(), now)) {
++            return;
++        }
++
++        // Re-evaluate the stock NavSD guidance status even when it is already idle.
++        // This is the same route-state notification used by wakeCockpitFunctions.
++        APIFactoryInterface api = APIFactory.getAPIFactory();
++        NavigationService navigation = api.getNavigationService();
++        if (navigation.getRouteGuidanceState() == 0 && !PhoneGuiding.active(api.getAndroidAutoService())) {
++            idleBackThread = Thread.currentThread();
++            try {
++                ((NavigationASLDataAdapter) navigation).datapoolValueChanged(
++                        NavigationServiceListener.NAVIGATION_SERVICE__ROUTE_GUIDANCE_STATE);
++            } finally {
++                idleBackThread = null;
++            }
++        }
++    }
++
+@@ -168,5 +206 @@
+-        synchronized (CarPlayRoute.class) {
+-            if (instance == this) {
+-                instance = null;
+-            }
+-        }
++        clearInstance(this);

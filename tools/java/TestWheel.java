@@ -27,11 +27,16 @@ public class TestWheel {
         boolean keysOnly = a.length > 1 && a[1].equals("keys");
         check("known wheel, unit and other keys stay factory", factory(4, 42, 1) && factory(4, 42, 0) && factory(4, 45, 1) && factory(13, 4, 1) && factory(1, 36, 1) && factory(9, 300, 1));
         seen.clear();
+        check("automatic heat has no popup", !com.superb.Wheel.heatFeedback(true, 1));
         check("heating interception", factory(4, 293, 1) == keysOnly);
+        check("same state ignored", !com.superb.Wheel.heatFeedback(true, 1));
+        check("confirmed OFF after press", com.superb.Wheel.heatFeedback(false, 1) == !keysOnly);
+        check("one popup only", !com.superb.Wheel.heatFeedback(true, 1));
         factory(4, 293, 3); factory(4, 293, 4); factory(4, 293, 0);
         check("heating once per press " + seen, seen.size() == (keysOnly ? 0 : 1)
               && (keysOnly || seen.get(0).equals("1073742068")));
         factory(4, 293, 1); factory(4, 293, 0); factory(4, 293, 2); factory(4, 293, 0);
+        check("invalid state cancels feedback", !com.superb.Wheel.heatFeedback(false, 2) && !com.superb.Wheel.heatFeedback(false, 1));
         check("two quick presses " + seen, seen.size() == (keysOnly ? 0 : 3));
         seen.clear();
         for (int k : new int[]{36, 37, 268, 372, 256 + 0x55})

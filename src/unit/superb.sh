@@ -272,7 +272,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -574,7 +574,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -632,6 +632,7 @@ recover_wireless() {
         up|offered)
             case "$id" in ''|*[!A-Za-z0-9._-]*) fail "invalid wireless session" ;; esac
             [ "${#id}" -le 32 ] || fail "invalid wireless session"
+            # Numeric writer ID separate from the HMI JVM, which owns its own sequence.
             # The receiver ignores a repeated (hmi, seq) even if the request was rewritten.
             seq=0
             if [ -f "$hmi/request" ]; then
@@ -641,16 +642,16 @@ recover_wireless() {
             fi
             case "$seq" in ''|*[!0-9]*|0*|??????????*) seq=0 ;; esac
             seq=$((seq + 1))
-            { echo v=1 && echo hmi=superb && echo "seq=$seq" && echo req=connect && echo "id=$id"; } > "$hmi/request.superb" &&
+            { echo v=1 && echo "hmi=$$" && echo "seq=$seq" && echo req=connect && echo "id=$id"; } > "$hmi/request.superb" &&
                 mv -f "$hmi/request.superb" "$hmi/request" || fail "cannot request CarPlay screen"
             say "OK: screen requested. Exit and open SmartLink." ;;
         '')
             _no_airplay_session "$hmi/session" || fail "wireless session changing" "Wait and try again."
             if [ "$1" = launch ]; then
                 [ -f "$WP/BT_CLIENT_ON" ] || fail "phone initiates CarPlay" "Reconnect Bluetooth on the iPhone."
-                _wireless_open manual || fail "receiver not ready or busy" "Wait, then use Superb_Wireless > Open / recover."
-                say "Start requested. Exit and wait up to 30 seconds."
-                say "If blank, use Superb_Wireless > Open / recover."
+                _wireless_open || fail "receiver not ready or busy" "Wait, then use Superb_Wireless > Open / recover."
+                say "Start requested. Exit and open SmartLink."
+                say "If blank, reconnect Bluetooth on the iPhone."
                 return
             fi
             say "No wireless session. Restarting receiver only."

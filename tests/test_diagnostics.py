@@ -94,6 +94,7 @@ class DiagnosticsTest(unittest.TestCase):
                 out = base / 'usb/SuperbLogs-1'
                 summary = (out / 'wireless.txt').read_text()
                 self.assertLessEqual(len(summary), 4000)
+                self.assertIn('CarPlay Wi-Fi: start requested (+1 ms)', summary)
                 self.assertLess(summary.index('Bluetooth: iAP2 and CarPlay registered'), summary.index('Bluetooth: iAP2 channel open'))
                 self.assertLess(summary.index('Receiver: listening'), summary.index('Receiver: session started'))
                 for label in ('Bluetooth: car can initiate iAP2', 'Bluetooth: phone initiates iAP2', 'Bluetooth: daemon ready', 'Bluetooth: start limit fallback',

@@ -3,22 +3,46 @@
 @@ -14 +14 @@
 - *    rerouting: keep the last turn, and only hide it after EMPTY_HIDE_MS;
 + *    rerouting: hold only during brief gaps on the same active route;
-@@ -65,0 +66,8 @@
+@@ -65,0 +66,26 @@
 +    // A wheel press only requests visibility. All cluster calls stay on the
 +    // route timer thread. Back never sends a stop request to the iPhone.
 +    private static volatile boolean hidden;
++    private static final long IDLE_BACK_MAX_AGE_MS = 1000;
++    private static volatile long idleBackAt = -1;
 +
-+    public static void setClusterVisible(boolean visible) {
-+        if (visible || CarPlayRoute.guiding()) hidden = !visible;
++    public static synchronized void setClusterVisible(boolean visible) {
++        idleBackAt = -1;
++        if (visible || CarPlayRoute.guiding()) {
++            hidden = !visible;
++        } else {
++            idleBackAt = System.currentTimeMillis();
++        }
 +    }
 +
-@@ -77 +84,0 @@
++    static boolean hasIdleBack() {
++        return idleBackAt >= 0;
++    }
++
++    private static synchronized boolean takeIdleBack() {
++        long requestedAt = idleBackAt;
++        idleBackAt = -1;
++        long age = System.currentTimeMillis() - requestedAt;
++        return requestedAt >= 0 && age >= 0 && age <= IDLE_BACK_MAX_AGE_MS;
++    }
++
+@@ -77 +102,0 @@
 -    private long emptySinceMs = -1;
-@@ -86 +92,0 @@
+@@ -86 +110,0 @@
 -    private int turnsLogged;
-@@ -89,0 +96 @@
-+        hidden = false;
-@@ -105,0 +113,16 @@
+@@ -89,0 +114 @@
++        setClusterVisible(true);
+@@ -105,0 +131,22 @@
++        updateAndCheckIdleBack(s, writerAlive, nativeGuiding, nowMs);
++    }
++
++    /** Returns true once for a recent Back press when there is no route to hide. */
++    boolean updateAndCheckIdleBack(RgState s, boolean writerAlive, boolean nativeGuiding, long nowMs) {
++        boolean idleBack = hasIdleBack() && takeIdleBack() && !nativeGuiding && !this.guiding;
 +        // Some apps briefly publish "no route" while replacing the route.
 +        // Hold focus for four ticks at most. Arrival and native takeover win.
 +        if (s != null && s.state == 0 && this.guiding && writerAlive && !nativeGuiding
@@ -26,7 +50,7 @@
 +            if (idleSince < 0) idleSince = nowMs;
 +            if (nowMs - idleSince < IDLE_GRACE_MS) {
 +                this.follow(s, nowMs);
-+                return;
++                return false;
 +            }
 +        } else if (s != null) {
 +            idleSince = -1;
@@ -35,33 +59,48 @@
 +        if (s != null && s.routeEnded()) this.knownLht = -1;
 +        if (nativeGuiding || (s != null && s.routeEnded())
 +                || nowMs - this.lastChangeMs >= STALE_MS) hidden = false;
-@@ -124 +147 @@
+@@ -117 +164 @@
+-            return;
++            return false;
+@@ -124,2 +171,2 @@
 -            if (!this.guiding || quietMs < STALE_MS) {
-+            if (!this.guiding || (idleSince < 0 ? quietMs < STALE_MS : nowMs - idleSince < IDLE_GRACE_MS)) {
-@@ -129,0 +153 @@
+-                return;
++            if (!this.guiding) {
++                return idleBack && !hidden;
+@@ -126,0 +174,3 @@
++            if (idleSince < 0 ? quietMs < STALE_MS : nowMs - idleSince < IDLE_GRACE_MS) {
++                return false;
++            }
+@@ -129,0 +180 @@
 +            hidden = false;
-@@ -150,0 +175,8 @@
+@@ -150,0 +202,8 @@
 +        if (hidden && stop == null) {
 +            if (this.guiding) {
 +                this.sink.stopped("hidden on MaxiDot");
 +                this.guiding = false;
 +                this.clearTurn();
 +            }
-+            return;
++            return false;
 +        }
-@@ -174,0 +207 @@
+@@ -161 +220,2 @@
+-            return;
++            return idleBack && s != null && (s.routeEnded() || quietMs >= STALE_MS
++                    || (!writerAlive && quietMs >= GONE_GRACE_MS));
+@@ -171,0 +232 @@
++        return false;
+@@ -174,0 +236 @@
 +        this.emptySinceMs = -1;
-@@ -181 +213,0 @@
+@@ -181 +242,0 @@
 -        this.emptySinceMs = -1;
-@@ -189,0 +222,5 @@
+@@ -189,0 +251,5 @@
 +    private long emptySinceMs = -1;
 +    private int lastWriter = -1;
 +    private long idleSince = -1;
 +    private static final int IDLE_GRACE_MS = 2000;
 +
-@@ -190,0 +228 @@
+@@ -190,0 +257 @@
 +        if (s.pid != lastWriter) this.knownLht = -1;
-@@ -198,60 +236,30 @@
+@@ -198,57 +265,27 @@
 -        if (s.manIndex >= 0 && s.manType >= 0) {
 -            this.emptySinceMs = -1;
 -            TurnMap.Turn t = TurnMap.map(s.manType, lht, s.angle);
@@ -119,9 +158,6 @@
 -                this.distanceDue = true;
 -                this.logTurn("no maneuver for " + EMPTY_HIDE_MS / 1000 + " s (rerouting?): turn hidden");
 -            }
--        }
--
--        int meters = known(s.distNext);
 +        // Brief empty lists occur between normal iPhone updates. Never retain a
 +        // direction across a source change, a reroute or a different index.
 +        boolean usable = s.routeActive() && s.state != 5;
@@ -149,12 +185,12 @@
 +            this.turnType = s.manType;
 +            this.distanceDue = true;
 +            ManeuverInfo.record(s, t);
-+        }
-+
+@@ -257 +294 @@
+-        int meters = known(s.distNext);
 +        int meters = usable ? known(s.distNext) : -1;
-@@ -259 +266,0 @@
+@@ -259 +295,0 @@
 -            // without a turn yet the cluster shows "follow the road" with the distance
-@@ -265,5 +272,6 @@
+@@ -265,5 +301,6 @@
 -        int destMeters = known(s.distDest);
 -        int destSeconds = known(s.timeDest);
 -        if (destMeters != this.sentDestMeters || destSeconds != this.sentDestSeconds || s.eta != this.sentEta) {
@@ -166,7 +202,7 @@
 +        if (destMeters != this.sentDestMeters || destSeconds != this.sentDestSeconds || eta != this.sentEta) {
 +            this.sink.destination(destMeters, destSeconds, eta);
 +            this.sentEta = eta;
-@@ -274,3 +282,4 @@
+@@ -274,3 +311,4 @@
 -        if (!s.lanes.equals(this.sentLanes)) {
 -            this.sink.lanes(s.lanes);
 -            this.sentLanes = s.lanes;
@@ -174,10 +210,10 @@
 +        if (!lanes.equals(this.sentLanes)) {
 +            this.sink.lanes(lanes);
 +            this.sentLanes = lanes;
-@@ -288 +297 @@
+@@ -288 +326 @@
 -        TurnMap.Turn t = TurnMap.map(s.thenType, lht, s.thenAngle);
 +        TurnMap.Turn t = ManeuverInfo.map(s.thenType, lht, s.thenAngle);
-@@ -296,6 +304,0 @@
+@@ -296,6 +333,0 @@
 -    private void logTurn(String line) {
 -        // a long drive has hundreds of turns; the first ones are what a log check needs
 -        if (++this.turnsLogged <= 200) {

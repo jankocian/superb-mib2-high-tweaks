@@ -1,0 +1,7 @@
+--- RGStatus.java
++++ RGStatus.java
+@@ -80,0 +81,4 @@
++        if (cpnav.CarPlayRoute.refreshingIdleBack() && navigationService.getRouteGuidanceState() == 0) {
++            rG_Status_Status.rg_Status = 0;
++            return;
++        }

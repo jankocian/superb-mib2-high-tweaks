@@ -28,6 +28,27 @@ public final class Wheel {
     private static boolean passOn;
     private static int left = 400;   // about 10 KB, then silent until the next start
 
+    private static volatile long heatPress;
+    private static int selectedHeat = -1;
+
+    // Called after K3343 updates the climate display. A key press is not a state.
+    public static boolean heatFeedback(boolean selected, int validity) {
+        if (validity != 1) {
+            selectedHeat = -1;
+            heatPress = 0;
+            return false;
+        }
+        int next = selected ? 1 : 0;
+        if (next == selectedHeat) return false;
+        selectedHeat = next;
+        long pressed = heatPress;
+        heatPress = 0;
+        long age = System.currentTimeMillis() - pressed;
+        if (pressed == 0 || age < 0 || age > 2500) return false;
+        try { write(selected ? "wheel heat selected" : "wheel heat off"); } catch (Exception ignored) { }
+        return true;
+    }
+
     private Wheel() {
     }
 
@@ -41,7 +62,10 @@ public final class Wheel {
         boolean arrow = (key == 36 || key == 37) && bapMode();
         if (state == 1 || state == 2) {   // 2 = pressed again quickly
             try {
-                if (heat) t.getServiceRegister().triggerObserver(0x400000F4);
+                if (heat) {
+                    heatPress = System.currentTimeMillis();
+                    t.getServiceRegister().triggerObserver(0x400000F4);
+                }
                 else if (arrow) clusterNav(key == 36);
             } catch (Throwable e) { }
         }

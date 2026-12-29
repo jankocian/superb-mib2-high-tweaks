@@ -3,7 +3,7 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.3   |   Choose any feature"
+    label   "Superb 1.7.4   |   Choose any feature"
     poll    0
 
 script
@@ -61,7 +61,7 @@ screen Superb_Heating Superb_Controls
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Wheel heating button only. No screen shortcuts."
+    label   "Heat button + factory popup if available."
     poll    0
 
 script
@@ -151,7 +151,7 @@ script
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Restart, wait 2 min. Test CarPlay, then Confirm."
+    label   "Restart. Check CarPlay, then Confirm."
     poll    0
 
 screen Superb_Recovery Superb
