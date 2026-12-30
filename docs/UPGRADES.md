@@ -42,7 +42,7 @@ Leave both available at startup. The K3343 startup list controls initialization 
 
 Our wireless base already includes [chrzanowy 2.2.3](https://github.com/chrzanowy/mhi2-wireless-carplay/tree/4fa189a). Its receiver has adjustable queue age, frame rate, audio latency and jitter buffering. Its default 250 ms queue age is a stale-frame cutoff, not a fixed delay. Reducing it can increase dropped frames. Raising the frame rate can increase decode load.
 
-Use Debug drive or Save logs now first. They summarize queue wait, dropped frames, audio underruns, loss and touch timing. For the next version retain the sample count, median and 95th percentile together, and separate startup from steady playback. A peak in a short session alone is weak evidence. [Receiver timing definitions](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/airplayd/IPC.md) measure a qualifying tap to the next received frame. Decode and screen presentation take additional time.
+Use Check every minute or Save logs now first. They summarize queue wait, dropped frames, audio underruns, loss and touch timing. For the next version retain the sample count, median and 95th percentile together, and separate startup from steady playback. A peak in a short session alone is weak evidence. [Receiver timing definitions](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/airplayd/IPC.md) measure a qualifying tap to the next received frame. Decode and screen presentation take additional time.
 
 | Observed together | First investigation |
 |---|---|

@@ -5,13 +5,23 @@ K3343 / MU1433 · M.I.B. already installed · 4 GB SUPERBMOD
 Running 1.7.9, 1.7.8, 1.7.7, 1.7.6, 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.10. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
 
 ## Save logs when needed
-On normal drives, no background USB collector runs. Recent actions and receiver events still rotate in limited storage. To investigate a problem, park and insert SUPERBMOD in the original port. Open Superb_Card_USB → Superb_Card_USB_Export.
+Park first. Plug SUPERBMOD into the original USB port. Open Superb_Card_USB → Superb_Card_USB_Export. Plugging in the stick alone does not start reporting in 1.7.10.
 
-For one report, select Save logs now before restarting. Wait for Exported SuperbLogs-N. This also works without an active feature.
+### Save one report after a problem
 
-To reproduce an intermittent issue, select Debug drive once while parked. This needs 1.7.10 installed and a feature selected. Leave the stick connected. The first snapshot starts immediately. Up to nine more follow at one-minute intervals. Installed status shows the USB result. Missing media or a failed write ends capture.
+If something just went wrong, choose Save logs now before restarting Columbus. For example, if Bluetooth connects but SmartLink still asks for USB, save while that message is visible. Wait for “Exported SuperbLogs-N”. N is the next available folder number. Each press creates a separate folder, even with all features off.
 
-SuperbAuto keeps the last two different reports. For a problem after the last snapshot, use Save logs now. Safely eject while parked and bring the USB stick to the Mac.
+- `actions.log` — Recent Superb menu actions, such as enabling Wireless, and their recorded results or errors.
+- `status.txt` — The installed version, selected features, startup result and current CarPlay connection state. When available, it also shows whether navigation supplied a turn, distance and time, recent numeric turn data, and selected steering wheel button and heater events.
+- `wireless.txt` — Recent Bluetooth, hotspot and CarPlay connection events. When the receiver supplies them, it also includes dropped video frames, audio interruptions and touch timing.
+
+### Check repeatedly for an intermittent problem
+
+If the problem comes and goes, choose Check every minute once before you expect it. Leave SUPERBMOD connected. This requires 1.7.10 installed and at least one feature selected. The unit checks immediately, waits 60 seconds after each report and stops after ten checks, roughly nine minutes plus processing time. It stops early if it detects a missing stick or a write failure. Installed status shows the result.
+
+Each check combines the same three sections into one text report. SuperbAuto/Latest.txt holds the newest report. When it changes, the previous version moves to SuperbAuto/Previous.txt. Identical reports are skipped. Earlier changes can be overwritten and a brief fault between checks may be missed. If you see the fault while parked, use Save logs now to keep a separate copy.
+
+Columbus keeps a limited recent history. A restart can clear temporary details. Neither option records the screen, audio, road names or a GPS track. Safely eject the stick and bring it to the Mac. Tell us roughly when it happened, what you saw and whether the phone used USB or wireless CarPlay.
 
 Leave the advanced connection options alone for normal pairing. Bluetooth introduces the phone and car. Then one of them must open a second channel for CarPlay. If the phone has not opened it after about two seconds, the car tries. Phone-only mode stops that fallback to test a suspected timing conflict. It can leave calls working without CarPlay. It cannot reset a PIN.
 

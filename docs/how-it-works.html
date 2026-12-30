@@ -89,7 +89,18 @@ The installed M.I.B. launcher looks for a menu on the connected USB stick. The f
   fall back to factory. These safeguards reduce the risk of a repeated bad start.</p>
 <h3>Recovery and logs</h3>
 <p>Keep the original K3343 backups. Enabling features changes screen startup. The wireless compatibility check also installs a wrapper around btstack and keeps the original Bluetooth program. An unconfirmed restart falls back to factory startup. Removal checks the factory script before restoring it.</p>
-<p>Connect SUPERBMOD and choose Superb_Card_USB → Superb_Card_USB_Export → Save logs now. Each SuperbLogs-N folder contains actions.log, status.txt and wireless.txt. See <a href="install.html#auto">Debug drive</a> for the hands-free option. Save the exact on-screen error too.</p>
+<p>Park first. Plug SUPERBMOD into the original USB port. Open Superb_Card_USB → Superb_Card_USB_Export. Plugging in the stick alone does not start reporting in 1.7.10.</p>
+<h4>Save one report after a problem</h4>
+<p>If something just went wrong, choose Save logs now before restarting Columbus. For example, if Bluetooth connects but SmartLink still asks for USB, save while that message is visible. Wait for “Exported SuperbLogs-N”. N is the next available folder number. Each press creates a separate folder, even with all features off.</p>
+<ul>
+<li><b>actions.log</b> — Recent Superb menu actions, such as enabling Wireless, and their recorded results or errors.</li>
+<li><b>status.txt</b> — The installed version, selected features, startup result and current CarPlay connection state. When available, it also shows whether navigation supplied a turn, distance and time, recent numeric turn data, and selected steering wheel button and heater events.</li>
+<li><b>wireless.txt</b> — Recent Bluetooth, hotspot and CarPlay connection events. When the receiver supplies them, it also includes dropped video frames, audio interruptions and touch timing.</li>
+</ul>
+<h4>Check repeatedly for an intermittent problem</h4>
+<p>If the problem comes and goes, choose Check every minute once before you expect it. Leave SUPERBMOD connected. This requires 1.7.10 installed and at least one feature selected. The unit checks immediately, waits 60 seconds after each report and stops after ten checks, roughly nine minutes plus processing time. It stops early if it detects a missing stick or a write failure. Installed status shows the result.</p>
+<p>Each check combines the same three sections into one text report. SuperbAuto/Latest.txt holds the newest report. When it changes, the previous version moves to SuperbAuto/Previous.txt. Identical reports are skipped. Earlier changes can be overwritten and a brief fault between checks may be missed. If you see the fault while parked, use Save logs now to keep a separate copy.</p>
+<p>Columbus keeps a limited recent history. A restart can clear temporary details. Neither option records the screen, audio, road names or a GPS track. Safely eject the stick and bring it to the Mac. Tell us roughly when it happened, what you saw and whether the phone used USB or wireless CarPlay.</p>
 <h2 id="navmusic">Phone navigation &amp; music in the cluster <span class="pill car">car-confirm</span></h2>
 <dl class="lead">
   <dt>What</dt><dd>CarPlay turn arrow, distance, ETA and the track title shown in the MaxiDot.</dd>

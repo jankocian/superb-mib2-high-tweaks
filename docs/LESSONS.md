@@ -207,7 +207,7 @@ capacity. The in-car event rate, pause times and perceived latency remain
 unknown.
 
 The boot script no longer starts a report collector. Inserting a stick
-alone does no report scanning. Debug drive requests up to ten snapshots,
+alone does no report scanning. Check every minute requests up to ten reports,
 with 60 seconds between scans. It ends on a missing target, failed save or
 completion. The USB marker identifies the destination. Existing receiver
 logs and action history retain their normal limits. Manual export is

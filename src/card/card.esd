@@ -38,16 +38,26 @@ screen Superb_Card@TAG@_Export Superb_Card@TAG@
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Logs off by default. Keep USB in for capture."
+    label   "Problem just happened? Save before restart."
     poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh export"
-    label   "Save logs now (includes wireless)"
+    label   "Save logs now (one new USB folder)"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Problem comes and goes? Leave USB plugged in."
+    poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh capture"
-    label   "Debug drive: save 10 times, a minute apart"
+    label   "Check every minute (up to 10 checks)"
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Keeps last 2 different reports in SuperbAuto"
+    poll    0
 
 script
     value   sys 1 0x0102 "/net/mmx/fs/@MOUNT@/superb/superb.sh phone-first"

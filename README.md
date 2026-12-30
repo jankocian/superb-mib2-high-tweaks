@@ -98,7 +98,7 @@ With USB disconnected, open **Superb → Start wireless CarPlay**. An existing s
 
 ## Collecting logs
 
-USB reporting is off by default. Choose **Save logs now** for a single report or **Debug drive** for up to ten snapshots. See [the in-car guide](docs/IN-CAR.md#save-logs-when-needed).
+USB reporting is off by default. Choose **Save logs now** for a single report or **Check every minute** for up to ten checks that keep the two latest different reports. See [the in-car guide](docs/IN-CAR.md#save-logs-when-needed).
 
 ## Using it
 
@@ -110,7 +110,7 @@ The [guide](docs/IN-CAR.md) explains the Bluetooth compatibility check before en
 ## If something goes wrong
 
 **Superb_Card_USB_Repair** restores the installed page without upgrading or clearing preferences.
-**Superb_Card_USB_Export** saves a numbered folder with action results and a status snapshot.
+**Superb_Card_USB_Export** saves a numbered folder with action results and current status and wireless events when you choose Save logs now.
 If 1.5 is still active, use the USB removal page for a complete removal after a menu repair.
 For an unconfirmed trial, restart to fall back to factory screen startup and turn off the setting that failed.
 
@@ -201,7 +201,7 @@ tools/build_smooth.sh
 python3 -IB tools/superb_usb.py --stage build/Superb-1.7.10/SUPERBMOD
 ```
 
-For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves numbered reports and adds the Debug drive destination marker. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
+For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves numbered reports and adds the USB report destination marker. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
 
 For a new stick, copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
 
