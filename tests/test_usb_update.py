@@ -22,7 +22,7 @@ class USBUpdateTest(unittest.TestCase):
         old = {updater.PAGE: b'old page', updater.VERSION: b'1.6\n',
                'superb/boot.sh': b'old boot', 'superb/jars/keep': b'keep', 'superb/keep': b'keep'}
         later = {**old, updater.VERSION: b'1.6.1\n', 'superb/boot.sh': b'later boot'}
-        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.10\n',
+        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.11\n',
                'superb/boot.sh': b'new boot', updater.SMOOTH: b'smooth'}
         self.old, self.later, self.new = map(self.with_manifest, (old, later, new))
         self.write_files(self.source, self.new)
@@ -61,7 +61,7 @@ class USBUpdateTest(unittest.TestCase):
         for name, data in files.items():
             self.assertEqual((self.drive / name).read_bytes(), data, name)
 
-    def test_upgrades_both_releases_and_preserves_logs_and_existing_marker(self):
+    def test_upgrades_both_releases_and_preserves_logs_without_creating_marker(self):
         marker = self.drive / 'SuperbAuto/ENABLE.txt'
         for release in (self.old, self.later):
             with self.subTest(version=release[updater.VERSION]):
@@ -69,11 +69,10 @@ class USBUpdateTest(unittest.TestCase):
                                               'SuperbAuto/previous.log': b'auto log'})
                 self.update()
                 self.assert_payload({**self.new, 'SuperbLogs-1/actions.log': b'log',
-                                     'SuperbAuto/previous.log': b'auto log',
-                                     'SuperbAuto/ENABLE.txt': b'SUPERBMOD 1\n'})
-                before = marker.stat().st_mtime_ns
+                                     'SuperbAuto/previous.log': b'auto log'})
+                self.assertFalse(marker.exists())
                 self.update()
-                self.assertEqual(marker.stat().st_mtime_ns, before)
+                self.assertFalse(marker.exists())
 
     def test_interrupted_update_can_retry_and_only_removes_matching_sidecars(self):
         apple = b'\x00\x05\x16\x07\x00\x02\x00\x00' + bytes(18)
@@ -129,27 +128,6 @@ class USBUpdateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Original manifest mismatch'):
             self.update()
         self.assert_payload(self.old)
-
-    def test_invalid_marker_and_symlink_are_rejected(self):
-        marker = self.drive / 'SuperbAuto/ENABLE.txt'
-        self.write_files(self.drive, {**self.old, 'SuperbAuto/ENABLE.txt': b'invalid'})
-        with self.assertRaisesRegex(ValueError, 'Invalid opt-in marker'):
-            self.update()
-        self.assert_payload({**self.old, 'SuperbAuto/ENABLE.txt': b'invalid'})
-        outside = self.root / 'outside'
-        outside.mkdir()
-        marker.unlink()
-        marker.symlink_to(outside / 'missing')
-        with self.assertRaisesRegex(ValueError, 'Invalid opt-in marker'):
-            self.update()
-        marker.unlink()
-        marker.parent.rmdir()
-        marker.parent.symlink_to(outside, target_is_directory=True)
-        with self.assertRaisesRegex(ValueError, 'Expected a directory'):
-            self.update()
-        self.assert_payload(self.old)
-        self.assertEqual(list(outside.iterdir()), [])
-
 
 if __name__ == '__main__':
     unittest.main()

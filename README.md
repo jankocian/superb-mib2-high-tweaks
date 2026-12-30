@@ -16,14 +16,14 @@ dials, switched on and off from the unit's own green engineering menu:
 | **CarPlay starts first** (experiment) | After a cold start CarPlay comes before navigation and voice control. Its author expects about 22 s instead of 39 s for the cable | **Leave it off for now:** nobody has tried it in a car, not even its author |
 | **Smooth** | Less temporary work for touch and screen clipping | Independent switch. Host measurements in [performance notes](docs/UPGRADES.md). |
 | **Wheel microphone** | Tap for Siri, hold for Columbus during CarPlay | Optional. K3343 events checked. In-car confirmation pending. |
-| **Wheel heating** | Heated wheel button where wired and coded | 1.7.10 shows the factory wheel icon in the driver’s seat popup when wheel heating is available. |
+| **Wheel heating** | Heated wheel button where wired and coded | 1.7.11 shows the factory wheel icon in the driver’s seat popup when wheel heating is available. |
 | **MaxiDot controls** | Back hides guidance. Menu shows the current turn | [How it works](docs/WHEEL-MENU.md). Back and Menu confirmed in the Superb on 1.7. |
 | Wireless Android Auto | – | **Not included**, see [Limits](#limits) |
 
 Every feature is off on a fresh install and can be switched on and off on its own.
 
 > [!WARNING]
-> This changes software in your car. 1.7.10 still needs in-car confirmation. It is made for one exact
+> This changes software in your car. 1.7.11 still needs in-car confirmation. It is made for one exact
 > firmware and refuses every other. You use it at your own risk; have a backup first. Try things out while parked.
 
 ## Contents
@@ -90,7 +90,7 @@ Optional and off by default. After confirming the upgrade, choose Smooth ON and 
 
 The wireless improvement from 1.7.8 reduces temporary memory use when handling touch gestures and checking the wireless session. It applies automatically with Wireless ON. Keep your pairing and current settings. No new switch or receiver reset is needed. [Measurements and limitations](docs/UPGRADES.md).
 
-Running 1.7.9, 1.7.8, 1.7.7, 1.7.6, 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.10. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
+Running 1.7.10, 1.7.9, 1.7.8, 1.7.7, 1.7.6, 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.11. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
 
 ## Wireless start
 
@@ -98,7 +98,7 @@ With USB disconnected, open **Superb → Start wireless CarPlay**. An existing s
 
 ## Collecting logs
 
-USB reporting is off by default. Choose **Save logs now** for a single report or **Check every minute** for up to ten checks that keep the two latest different reports. See [the in-car guide](docs/IN-CAR.md#save-logs-when-needed).
+While parked, choose **Save logs now** before restarting Columbus. Each press saves a separate folder on SUPERBMOD. See [the in-car guide](docs/IN-CAR.md#save-logs-when-needed).
 
 ## Using it
 
@@ -198,33 +198,32 @@ tools/build_wireless.sh build/wireless
 bash tools/keys_variant.sh build/key-variants-1710
 tools/build_smartlink.sh
 tools/build_smooth.sh
-python3 -IB tools/superb_usb.py --stage build/Superb-1.7.10/SUPERBMOD
+python3 -IB tools/superb_usb.py --stage build/Superb-1.7.11/SUPERBMOD
 ```
 
-For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves numbered reports and adds the USB report destination marker. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
+For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves existing reports. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
 
 For a new stick, copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
 
 ```sh
-COPYFILE_DISABLE=1 cp -R build/Superb-1.7.10/SUPERBMOD/. /Volumes/SUPERBMOD/
+COPYFILE_DISABLE=1 cp -R build/Superb-1.7.11/SUPERBMOD/. /Volumes/SUPERBMOD/
 python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD
 ```
 
-Eject safely after all 42 package files and the marker verify. Run these checks on the host when changing the package.
+Eject safely after all 42 package files verify. Run these checks on the host when changing the package.
 
 ```sh
-python3 -IB tests/test_superb_upgrade.py build/Superb-1.7.10/SUPERBMOD
+python3 -IB tests/test_superb_upgrade.py build/Superb-1.7.11/SUPERBMOD
 python3 -IB tests/test_diagnostics.py
-python3 -IB tests/test_auto_logs.py
 python3 -IB tests/test_usb_update.py
-python3 -IB tests/test_pairing.py build/Superb-1.7.10/SUPERBMOD
-python3 -IB tests/test_reconnect.py build/Superb-1.7.10/SUPERBMOD
-python3 -IB tests/test_fast_only.py build/Superb-1.7.10/SUPERBMOD
+python3 -IB tests/test_pairing.py build/Superb-1.7.11/SUPERBMOD
+python3 -IB tests/test_reconnect.py build/Superb-1.7.11/SUPERBMOD
+python3 -IB tests/test_fast_only.py build/Superb-1.7.11/SUPERBMOD
 ```
 
 ```sh
-tests/test_menu.sh build/Superb-1.7.10/SUPERBMOD                  # our pages in the unit's own menu program
-for t in logic wireless start power; do tests/test_unit.sh build/Superb-1.7.10/SUPERBMOD ksh $t; done    # the scripts on a simulated unit
+tests/test_menu.sh build/Superb-1.7.11/SUPERBMOD                  # our pages in the unit's own menu program
+for t in logic wireless start power; do tests/test_unit.sh build/Superb-1.7.11/SUPERBMOD ksh $t; done    # the scripts on a simulated unit
 tests/test_wheelmem.sh                         # the key table on a real QNX 6.5 in an emulator
 docker build -t superb-armemu tests/armemu && tests/test_bthook.sh build/wireless/lib # inside the real Bluetooth program
 ```

@@ -339,44 +339,6 @@ export_logs() {
     echo "Exported SuperbLogs-$_diag_n"
 }
 
-# Automatic collection runs only from the installed copy. USB input is data,
-# never code. Use an existing opt-in directory and never create a mount point.
-_auto_target() {
-    [ -f "$dest/ENABLE.txt" ] && [ -f "$usb/superb/MANIFEST" ] &&
-        [ -f "$usb/esd/Launcher-sda0.esd" ] && read marker < "$dest/ENABLE.txt" &&
-        [ "$marker" = 'SUPERBMOD 1' ]
-}
-_auto_equal() {
-    [ -f "$2" ] && "$compare" 'BEGIN {
-        while ((a = getline x < ARGV[1]) > 0) {
-            if ((getline y < ARGV[2]) != 1 || x != y) exit 1
-        }
-        exit (a != 0 || (getline y < ARGV[2]) != 0)
-    }' "$1" "$2"
-}
-_auto_report() {
-    _diag_status && echo '--- Actions ---' && _diag_actions &&
-        echo '--- Wireless (recent events per source) ---' && _diag_wl_export &&
-        echo '--- End of report ---'
-}
-_auto_save() {
-    _auto_target || return 2
-    _auto_report > "$work" || return 1
-    _auto_equal "$work" "$dest/Latest.txt" && return 0
-    _auto_target || return 2
-    [ -n "$M" ] || mount -uw "$usb" 2>/dev/null || :
-    # Work relative to the mounted directory during the short write only.
-    (
-        cd "$dest" || exit 1
-        _auto_target || exit 1
-        for file in Writing.tmp Latest.txt Previous.txt; do
-            [ ! -e "$file" ] || [ -f "$file" ] || exit 1
-        done
-        cp "$work" Writing.tmp && _auto_equal "$work" Writing.tmp && sync || exit 1
-        if [ -f Latest.txt ]; then mv -f Latest.txt Previous.txt || exit 1; fi
-        mv -f Writing.tmp Latest.txt && sync
-    )
-}
 # airplayd also uses the session path for a standalone hotspot hint.
 _no_airplay_session() {
     [ -e "$1" ] || return 0
@@ -406,43 +368,3 @@ _wireless_open() (
         mv "$tmp" "$dir/bt-reopen" || { rm -f "$tmp"; exit 1; }
     echo manual > "$dir/superb-open"
 )
-_auto_watch() {
-    M=${SUPERB_ROOT:-}
-    usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0}
-    dest="$usb/SuperbAuto"
-    compare=${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}
-    ram="$M/ramdisk"
-    work="$ram/superb-auto.tmp"
-    state="$ram/superb-auto.state"
-    # RAM resets at reboot. A second HMI start must not create another writer.
-    lock="$ram/superb-auto.lock"
-    if ! mkdir "$lock" 2>/dev/null; then
-        # Give another starter time to publish its PID. Never signal it.
-        sleep 1 || return 1
-        owner=
-        [ ! -f "$lock/pid" ] || read owner < "$lock/pid"
-        case "$owner" in ''|*[!0-9]*) ;; *) kill -0 "$owner" 2>/dev/null && return 0 ;; esac
-        rm -rf "${lock:?}" && mkdir "$lock" || return 1
-    fi
-    trap 'rm -f "$work"; rm -rf "${lock:?}"' EXIT
-    echo "$$" > "$lock/pid" || return 1
-    remaining=10
-    while [ "$remaining" -gt 0 ]; do
-        [ -s "$M/mnt/app/superb/boot" ] || break
-        _auto_save
-        result=$?
-        case $result in
-            0) message='saved to SuperbAuto' ;;
-            2) message='capture ended, USB missing' ;;
-            *) message='save failed, use Save logs now' ;;
-        esac
-        previous=
-        [ ! -f "$state" ] || read previous < "$state"
-        [ "$previous" = "$message" ] || echo "$message" > "$state"
-        [ "$result" = 0 ] || break
-        remaining=$((remaining - 1))
-        [ "$remaining" -gt 0 ] || { echo "capture complete in SuperbAuto" > "$state"; break; }
-        sleep 60 || break
-    done
-}
-case "$0" in */diagnostics.sh) [ "$1" != watch ] || _auto_watch ;; esac

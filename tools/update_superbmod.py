@@ -6,15 +6,16 @@ import re
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT / 'build' / 'Superb-1.7.10'
+KIT = ROOT / 'build' / 'Superb-1.7.11'
 MANIFESTS = ROOT / 'tools' / 'manifests'
 MANIFEST = 'CARD_SHA256.txt'
 PAGE = 'esd/Launcher-sda0.esd'
 VERSION = 'superb/VERSION'
-MARKER = b'SUPERBMOD 1\n'
 APPLEDOUBLE_MAGIC = b'\x00\x05\x16\x07'
 SMOOTH = 'superb/jars/smooth.jar'
 LEGACY_MANIFESTS = (
+    ('original-1.7.10.sha256', '280b6437f26f6247f2f5bac3aa2a44accfdf381a0856040d26a11d2401b582b0',
+     MANIFESTS / 'original-1.7.10.sha256'),
     ('original-1.7.9.sha256', '19d968784b221123e649d3824c4963cd31d0c26f6b17bab4d89066fe375634c9',
      MANIFESTS / 'original-1.7.9.sha256'),
     ('original-1.7.8.sha256', 'cad87ff46920f40f8ed9f9c01b04e4cd3819e1232962ae15e90b8c264de01b87',
@@ -82,31 +83,6 @@ def legacy_entries(kit):
     return result
 
 
-def marker_path(drive):
-    directory = drive / 'SuperbAuto'
-    if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-        raise ValueError(f'Expected a directory: {directory}')
-    marker = directory / 'ENABLE.txt'
-    if marker.is_symlink() or (marker.exists() and (
-            not marker.is_file() or marker.read_bytes() != MARKER)):
-        raise ValueError(f'Invalid opt-in marker: {marker}')
-    return marker
-
-
-def provision(drive):
-    marker = marker_path(drive)
-    marker.parent.mkdir(exist_ok=True)
-    remove_appledouble(marker.parent)
-    try:
-        with marker.open('xb') as out:
-            out.write(MARKER)
-            out.flush()
-            os.fsync(out.fileno())
-        remove_appledouble(marker)
-    except FileExistsError:
-        marker_path(drive)
-
-
 def remove_appledouble(target):
     sidecar = target.with_name('._' + target.name)
     if sidecar.is_symlink() or not sidecar.is_file():
@@ -133,12 +109,11 @@ def update(drive, kit):
     if drive.is_symlink():
         raise ValueError(f'Expected a USB directory: {drive}')
     drive, kit = drive.resolve(), kit.resolve()
-    marker_path(drive)
     originals = legacy_entries(kit)
     source = kit / 'SUPERBMOD'
     after = entries(read_file(source, MANIFEST))
     if any(before.keys() | {SMOOTH} != after.keys() for before in originals.values()):
-        raise ValueError('Unexpected file set in the 1.7.10 kit')
+        raise ValueError('Unexpected file set in the 1.7.11 kit')
 
     # The USB manifest identifies the starting release until the last replacement.
     current = sha(read_file(drive, MANIFEST))
@@ -150,8 +125,8 @@ def update(drive, kit):
     changed = []
     for name in sorted(after, key=lambda n: (n == MANIFEST, n == PAGE, n)):
         data = read_file(source, name)
-        if sha(data) != after[name] or (name == VERSION and data != b'1.7.10\n'):
-            raise ValueError(f'Damaged or incorrect 1.7.10 kit: {name}')
+        if sha(data) != after[name] or (name == VERSION and data != b'1.7.11\n'):
+            raise ValueError(f'Damaged or incorrect 1.7.11 kit: {name}')
         payload[name] = data
         target = drive / name
         if name == SMOOTH and name not in before and not target.exists() and not target.is_symlink():
@@ -177,8 +152,7 @@ def update(drive, kit):
     for name, digest in after.items():
         if sha(read_file(drive, name)) != digest:
             raise ValueError(f'Verification failed: {name}')
-    provision(drive)
-    print(f'SUPERBMOD 1.7.10 verified. {len(changed)} files updated. Eject using Finder.')
+    print(f'SUPERBMOD 1.7.11 verified. {len(changed)} files updated. Eject using Finder.')
 
 
 def main():
