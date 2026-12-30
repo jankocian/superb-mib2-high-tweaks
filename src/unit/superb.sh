@@ -287,7 +287,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -589,7 +589,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"

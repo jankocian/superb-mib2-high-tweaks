@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-out=${1:-build/smartlink-176}
+out=${1:-build/smartlink-178}
 wheel=${2:-build/wheel-177}
 base=build/wireless/hmi
 fw=firmware/x/lsd-k3343.jar
@@ -11,13 +11,13 @@ echo "abfe2c9773ec72c3a5a0d582e2b50267ea325f1b96b49430b6c34fbb254bc53e  $base/pm
 mkdir "$out"
 mkdir "$out"/{stock,classes,bin}
 unzip -q "$fw" "$view" -d "$out/stock"
-for name in WlRuntime WlFiles; do
+for name in WlRuntime WlFiles CpRuntime StandIn; do
     patch -s -F0 -o "$out/$name.java" "$source/$name.java" < "src/wireless/$name.patch"
 done
-javac --release 8 -g:none -nowarn -cp "$base/helpers:$fw:$base/ext" -d "$out/classes" "$out"/Wl*.java
+javac --release 8 -g:none -nowarn -cp "$base/helpers:$fw:$base/ext" -d "$out/classes" "$out"/{Wl*,CpRuntime,StandIn}.java
 javac -cp "$cp" -d "$out/bin" tools/java/PatchSmartLink.java
 java -cp "$cp" PatchSmartLink "$out/stock/$view" "$out/classes/$view"
-for f in "$out/classes/com/wlcp/hmi"/Wl*.class; do
+for f in "$out/classes/com/wlcp/hmi"/*.class; do
     java -cp "$cp" RouteClass "$f" "$f"
 done
 python3 -IB - "$base/pmcp-wl.jar" "$out" <<'PY'
@@ -37,6 +37,7 @@ javac -cp "$tests" -d "$out/bin" tools/java/TestSmartLink.java
 python3 -IB - "$tests" "$out" <<'PY'
 import subprocess, sys, tempfile
 with tempfile.TemporaryDirectory(dir=sys.argv[2]) as d:
-    subprocess.run(['java', '-Xverify:all', '-Djava.io.tmpdir='+d, '-cp', sys.argv[1],
-                    'com.wlcp.hmi.TestSmartLink'], check=True)
+    for suite in ['TestWl', 'TestCp', 'TestSmartLink']:
+        subprocess.run(['java', '-Xverify:all', '-Djava.io.tmpdir='+d, '-cp', sys.argv[1],
+                    'com.wlcp.hmi.'+suite], check=True)
 PY

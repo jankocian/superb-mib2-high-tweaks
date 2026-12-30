@@ -2,7 +2,30 @@
 
 30 December 2026 · MHI2_ER_SKG11_K3343 / MU1433 · analogue MaxiDot
 
-The most useful combination would be a native settings tile and a short performance report for each wireless session. Version 1.7.7 implements the steering wheel voice option only. The proposals below are independent.
+The most useful combination would be a native settings tile and a short performance report for each wireless session. Version 1.7.8 includes the 1.7.7 steering wheel voice option and the wireless changes below. The remaining proposals are independent.
+
+## Wireless changes in 1.7.8
+
+I compared the packaged 1.7.7 wireless build with [mib2h-wireless main](https://github.com/mib2h/mib2h-wireless/tree/8ebfaa3) and checked [next](https://github.com/mib2h/mib2h-wireless/tree/6198974). Its [source record](https://github.com/mib2h/mib2h-wireless/blob/8ebfaa3/menu/SOURCE.txt) identifies the same upstream receiver release, with a different digital cluster producer. The [startup settings](https://github.com/mib2h/mib2h-wireless/blob/8ebfaa3/card/cp/start.sh) already match our 30 fps target and audio/video priority overrides. Our analogue MaxiDot needs route data, not a second map video stream.
+
+The [menu change](https://github.com/mib2h/mib2h-wireless/blob/8ebfaa3/menu/change.py) adds 1.5 seconds to the normal wait with no phone. This can delay discovering a fresh session without a wake event. We retained the 500 ms interval, immediate input wakeups and existing connection guards.
+
+Only three classes change inside the wireless jar. StandIn builds each touch command in one buffer. CpRuntime reuses the control packet and skips allocating an array for empty and single-item batches. WlRuntime compares up to 1 KiB of fresh session data to avoid parsing an identical report twice. Missing files and stale sessions clear the snapshot. No extra thread, retry, permanent log or user setting was added.
+
+### Mac allocation comparison
+
+Run `tests/compare_wireless.sh build/Superb-1.7.{7,8}/SUPERBMOD/superb/jars/wireless.jar` in Bash with both packages staged. The host JVM counted calling-thread allocations over 10,000 calls after warmup. The loopback listener received all 12,000 touch commands including warmup in each run.
+
+| Operation | 1.7.7 bytes per call | 1.7.8 bytes per call | Reduction |
+|---|---:|---:|---:|
+| Unchanged session poll in TestWl | 1,725 | 242 | 86% |
+| Single touch move and queue drain in TestCp | 561 | 289 | 48% |
+
+These figures include fixture overhead. They quantify temporary allocations on this Mac only. The phone, QNX scheduler, unit JVM, decoder and display are outside the measurement. No in-car speedup or total RAM reduction is established.
+
+### Factory navigation and speech
+
+Leave both available at startup. The K3343 startup list controls initialization order. It does not expose a verified mechanism to load either service on first use. Both the speech arbitration path used by Siri and the cluster guidance path depend on factory services. Delaying their startup is separate from reducing running load. Keep the existing optional startup experiment unchanged.
 
 ## 1. Find the cause of lag before changing the receiver
 

@@ -31,5 +31,35 @@
 +            }
 @@ -461,0 +486 @@
 +        if (reopen && files.reopen()) log("SmartLink requested Bluetooth reopen");
-@@ -697,0 +723 @@
+@@ -524,0 +550,11 @@
++    // Owned by the poll thread. Session fields are read-only after parse.
++    private final byte[] snapshot = new byte[Session.MAX_BYTES];
++    private int snapshotSize;
++    private boolean snapshotHotspot;
++
++    private boolean unchanged(byte[] bytes, int n) {
++        if (n <= 0 || n != snapshotSize) return false;
++        for (int i = 0; i < n; i++) if (bytes[i] != snapshot[i]) return false;
++        return true;
++    }
++
+@@ -529,0 +566 @@
++            snapshotSize = 0;
+@@ -540,0 +578 @@
++            snapshotSize = 0;
+@@ -544,0 +583,7 @@
++        // Still read the file and enforce freshness on every poll. Timestamps
++        // alone can miss a phone mode change within the same second.
++        if (unchanged(files.buffer(), n)) {
++            hotspotWant = snapshotHotspot;
++            return lastGood;
++        }
++        snapshotSize = 0;
+@@ -553,0 +599,5 @@
++        if (!readBad) {
++            System.arraycopy(files.buffer(), 0, snapshot, 0, n);
++            snapshotSize = n;
++            snapshotHotspot = hotspotWant;
++        }
+@@ -697,0 +748 @@
 +            openRequested = false;

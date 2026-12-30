@@ -1,0 +1,12 @@
+--- StandIn.java
++++ StandIn.java
+@@ -258,4 +258,5 @@
+-        String xy = String.valueOf(e.x).concat(" ").concat(String.valueOf(e.y));
+-        if (state == 1 || state == 2) return (down ? "touch move " : "touch down ").concat(xy);
+-        if (state == 0) return down ? "touch up ".concat(xy) : null;
+-        return null;
++        String prefix;
++        if (state == 1 || state == 2) prefix = down ? "touch move " : "touch down ";
++        else if (state == 0 && down) prefix = "touch up ";
++        else return null;
++        return new StringBuffer(34).append(prefix).append(e.x).append(' ').append(e.y).toString();

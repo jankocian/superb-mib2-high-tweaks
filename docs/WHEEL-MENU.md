@@ -1,4 +1,4 @@
-# MaxiDot directions and wheel heating in 1.7.7
+# MaxiDot directions and wheel heating in 1.7.8
 
 Keep your selected features when upgrading from 1.6.2 or any previous 1.7 release. The switches have separate jobs in **Superb → Superb_Controls**.
 

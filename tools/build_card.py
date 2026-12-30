@@ -12,7 +12,7 @@ PIN = {  # target in superb/: (source, sha256)
     "libcpnav.so": ("build/nav/libcpnav.so", "db4f7bead37c0395bcbc0283e56334f3701549cdcdbd29f49a13a82579b97fb7"),
     "ours/mm-ipod": ("build/nav/mm-ipod", "d37f4adcf145178933cc288144938f92288df2200bb725e218bfaee6782dac7d"),
     "jars/wheel.jar": ("build/wheel-177/wheel.jar", "1dbc7ddaf3ce399021ee2143c2afc88369a868e438ccaee43ab3dee5409bf297"),
-    "jars/wireless.jar": ("build/smartlink-176/wireless.jar", "1821df19949c92ebe3c0758af9bfaf19ad0e9dcb5a568a5e1e39fd3a6efb5367"),
+    "jars/wireless.jar": ("build/smartlink-178/wireless.jar", "59e446cb52e2735a7674aedce39b5baaeffc1057066d5ddf56285ef75d393a12"),
 }
 WL = "build/wireless/payload"   # made by tools/build_wireless.sh; wlcp.sh carries the hashes of its own files
 sha = lambda b: hashlib.sha256(b).hexdigest()

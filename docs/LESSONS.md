@@ -89,6 +89,12 @@ The 1.7.1 reports show repeated start requests, hotspot departures and successfu
 
 Start wireless CarPlay requests the screen for a live session. It uses a numeric writer ID distinct from the JVM and a sequence number as in the [HMI protocol](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/hmi/DESIGN.md). Without a session it requests one standard channel reopen when listening. The bridge can decline, especially if a channel is already open. No automatic reset or phone paging is added. Reports include timing between recognized wlcpd events, DHCP and client scan messages when available, and more specific reopen decisions.
 
+## 1.7.8 · Wireless responsiveness
+
+The latest project name and release date do not identify a faster decoder. Check its receiver source, build and actual configuration. On K3343 the existing wireless base already has a separate urgent input path. Keep its full session poll independent of touch traffic. Compare fresh file bytes before reusing a parsed session. File timestamp and length alone can miss a replacement. Preserve stale and missing file handling.
+
+A lower host allocation count cannot establish screen latency or a smaller resident heap. See [measurements](UPGRADES.md).
+
 ## 1.7.7 · Voice button
 
 K3343 maps DSI 50 to listener 15. Both keyboard 4 (wheel) and 13 (dash) use it. Changing listener 15 globally would affect both. Key 268 is an unrelated assist control. Preserve the unit’s 500 ms multipress timer and 600 ms long threshold. Swap only the classified wheel events with active CarPlay. The stock key lock still sees them. With the optional switch enabled a tap yields 352, 349, 350 and a hold yields 352, 353. These are HMI events. Hearing Siri respond requires a live phone. See [research and next steps](UPGRADES.md).

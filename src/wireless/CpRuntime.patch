@@ -1,0 +1,34 @@
+--- CpRuntime.java
++++ CpRuntime.java
+@@ -187,0 +188 @@
++    private DatagramPacket commandPacket; // only the poll thread sends commands
+@@ -435,0 +437 @@
++        commandPacket = null;
+@@ -627 +629,2 @@
+-        Object[] items;
++        Object[] items = null;
++        Object single = null;
+@@ -632,2 +635,6 @@
+-            items = new Object[n];
+-            System.arraycopy(queue, 0, items, 0, n);
++            // The common case is a single touch. Batch order stays unchanged.
++            if (n == 1) single = queue[0];
++            else if (n > 1) {
++                items = new Object[n];
++                System.arraycopy(queue, 0, items, 0, n);
++            }
+@@ -650,2 +657,3 @@
+-            if (items[i] instanceof String) {
+-                String line = (String) items[i];
++            Object item = n == 1 ? single : items[i];
++            if (item instanceof String) {
++                String line = (String) item;
+@@ -667 +675 @@
+-                Object[] mr = (Object[]) items[i];
++                Object[] mr = (Object[]) item;
+@@ -1358 +1366,4 @@
+-            tx.send(new DatagramPacket(b, b.length, InetAddress.getByName("127.0.0.1"), ctlPort));
++            if (commandPacket == null)
++                commandPacket = new DatagramPacket(b, b.length, InetAddress.getByName("127.0.0.1"), ctlPort);
++            else commandPacket.setData(b);
++            tx.send(commandPacket);
