@@ -144,7 +144,8 @@ Run from the repository root with a local converted firmware JAR and JDK.
   j=firmware/x/lsd-k3343.jar
   javac -cp "$j" -d "$d" tools/java/GestureRetention.java
   for overlay in smooth keys wheel; do
-    java -cp "build/Superb-1.7.9/SUPERBMOD/superb/jars/$overlay.jar:$d:$j" GestureRetention
+    java -cp "build/Superb-1.7.9/SUPERBMOD/superb/jars/$overlay.jar:$d:$j" GestureRetention 100000
+    java -cp "build/Superb-1.7.10/SUPERBMOD/superb/jars/$overlay.jar:$d:$j" GestureRetention 0
   done
 )
 ```
@@ -190,3 +191,39 @@ CarPlay listener counts. The route reader polls every 500 ms and closes
 its stream. Slowing it could delay the first instruction. Leave receiver
 lifetime, polling cadence and native navigation and voice services unchanged
 until device traces show a benefit.
+
+
+## 1.7.10 follow-up
+
+With another consumer holding the service, every patched handler returned
+to the original list size after 100,000 calls. The factory path grew by
+100,000 entries. The handler retains the original result across a single
+ungetService call. The null reference branch still skips both operations.
+This is a memory fix. On the Mac, five JVM runs with 20,000 warm-up calls
+and 100,000 timed calls gave medians of 42 ns before and 46 ns after.
+The calling thread allocated about 1.67 MB before and a median of zero
+bytes after during that interval. Array growth depends on the starting
+capacity. The in-car event rate, pause times and perceived latency remain
+unknown.
+
+The boot script no longer starts a report collector. Inserting a stick
+alone does no report scanning. Debug drive requests up to ten snapshots,
+with 60 seconds between scans. It ends on a missing target, failed save or
+completion. The USB marker identifies the destination. Existing receiver
+logs and action history retain their normal limits. Manual export is
+available independently. Avoid adding a cache of raw wireless data.
+
+The wired library now detaches each successfully created route worker.
+The real driver harness also needs to resolve pthread_detach to the host
+pthread implementation. The 1.7.10 library (SHA-256 prefix
+`b8f08e6a9e675947`) passed the K3343 driver replay, including 3,600 simulated
+seconds of guidance with stable file descriptor counts. A separate host
+replay detached 1,000 successful starts exactly once each and skipped
+duplicate starts and failed creation. These checks cover resource handling
+and route output. They cannot establish a frame rate improvement.
+
+An interruption between installer renames leaves only superb.old as a
+recoverable copy. Remove must refuse at that point. Press Install again
+with the same USB before removing. The power-cut simulation checks that
+the guard preserves the backup and that recovery then permits a complete
+return to factory files.

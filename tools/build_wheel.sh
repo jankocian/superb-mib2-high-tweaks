@@ -39,7 +39,7 @@ java -Xverify:all -cp "$W/bin:$W/wheel.jar:$JAR" TestButtons "$W" "$T"
 # Run the real cluster functions with the exact overlay we will ship.
 "$R/tools/build_cluster_controls.sh" "$W"
 javac -nowarn -cp "$W/out:$JAR:$W/bin" -d "$W/bin" "$R/tools/java/TestClusterNav.java"
-java -Xverify:all -cp "$W/bin:$W/wheel.jar:$W/nav.jar:$JAR:$R/build/nav/out/test" TestClusterNav "$W" "$T"
+java -Xverify:all -cp "$W/bin:$W/wheel.jar:$W/nav.jar:$JAR:$R/build/nav-1710/out/test" TestClusterNav "$W" "$T"
 mkdir -p "$W/fake/de/vw/mib/asl/api/carplay"   # test only: CarPlay service that is active
 cat > "$W/fake/ASLCarPlayFactory.java" <<'F'
 package de.vw.mib.asl.api.carplay;

@@ -20,11 +20,36 @@ public class PatchWheel {
         p.add(go);
         m.instructions.insert(p);
         Guard.wrapCall(c.name, m, call, Guard.popArgsReturnZero(call.desc));   // missing or broken helper = factory behaviour
+        balanceGesture(c);
         voice(c);
         Guard.checkAllGuarded(c, "com/superb/");
         write(c, a[1]);
         write(read(a[2]), a[3]);
         if (a.length == 6) climate(a[4], a[5]);
+    }
+
+    // K3343 BundleInfo records every lookup, even when it returns null.
+    // Balance just the InputManager presence check. Keep its result on the stack.
+    static void balanceGesture(ClassNode c) {
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("updateGesture2") || !m.desc.equals("(IIIZIIIIII)V")) continue;
+            for (AbstractInsnNode n : m.instructions) {
+                if (!(n instanceof MethodInsnNode call) || !call.name.equals("getService")
+                        || !call.owner.equals("org/osgi/framework/BundleContext")) continue;
+                if (!(n.getPrevious() instanceof VarInsnNode ref) || ref.getOpcode() != Opcodes.ALOAD
+                        || !(ref.getPrevious() instanceof VarInsnNode ctx) || ctx.getOpcode() != Opcodes.ALOAD)
+                    throw new IllegalStateException("gesture lookup");
+                InsnList release = new InsnList();
+                release.add(new VarInsnNode(Opcodes.ALOAD, ctx.var));
+                release.add(new VarInsnNode(Opcodes.ALOAD, ref.var));
+                release.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, call.owner, "ungetService",
+                        "(Lorg/osgi/framework/ServiceReference;)Z", true));
+                release.add(new InsnNode(Opcodes.POP));
+                m.instructions.insert(call, release);
+                return;
+            }
+        }
+        throw new IllegalStateException("missing gesture lookup");
     }
 
     static void voice(ClassNode c) throws Exception {

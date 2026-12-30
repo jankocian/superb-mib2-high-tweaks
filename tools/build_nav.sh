@@ -9,6 +9,7 @@ E=$R/refs/mib2-carplay-cluster; FORK=$R/refs/macsinspace-android-auto-vc; X=$R/f
 [ "$(git -C "$E" ls-tree HEAD third_party/mib2-android-auto-vc | awk '{print $3}')" = "$(git -C "$FORK" rev-parse HEAD)" ]
 [ -z "$(git -C "$E" status --porcelain; git -C "$FORK" status --porcelain)" ] || { echo "sources changed" >&2; exit 1; }
 mkdir -p "$W"/{fw/bin,out,conf,route,wl}; W=$(cd "$W" && pwd); cp -R "$E/libcpnav" "$W/lib"
+patch -d "$W/lib" -p1 < "$R/src/native/cpnav-thread.patch"
 cp "$X/lsd-k3343.jar" "$W/fw/lsd.jar"; cp "$X/stage2/ifs/hmi/res/configurationmanager.res" "$X/sys50/iap2.cfg" "$W/fw/"
 cp "$X"/app50/armle/usr/sbin/mm-ipod "$X"/app50/armle/lib/dll/ipod-{drvr-iap2,transport-usbdevice}.so "$W/fw/bin/"
 # the iPhone programs of the car this runs in

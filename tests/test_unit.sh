@@ -183,6 +183,14 @@ one() { # NAME BASE KILLAT HALF WHERE ACTION...   prints lines on failure, "end"
     # cut before the passed test was written down: the user is told to press Test again
     if [ "$name" = wl-on ] && [ ! -s "$u/mnt/persist/superb/wl-tested" ]; then unit "$u" wireless-test; start "$u" > /dev/null; [ "$(bt "$u")" = probe ] && passed "$u"; fi
     SUPERB_ROOT=$u $SH "$prog" "$@" > "$u.out" 2>&1 || echo "FAIL $name $k/$half: second press: $(tail -2 "$u.out" | tr '\n' ' ')"
+    # Between the two renames, the installer must protect the only backup.
+    if [ "$name" = reinstall ] && [ ! -d "$u.c/mnt/app/superb" ] && [ -d "$u.c/mnt/app/superb.old" ]; then
+        SUPERB_ROOT=$u.c $SH "$CARD/superb/superb.sh" remove > "$u.out" 2>&1
+        [ $? = 1 ] && grep -q 'installation interrupted' "$u.out" && [ -s "$u.c/mnt/app/superb.old/MANIFEST" ] ||
+            echo "FAIL $name $k/$half: interrupted install guard"
+        SUPERB_ROOT=$u.c $SH "$CARD/superb/superb.sh" install > "$u.out" 2>&1 ||
+            echo "FAIL $name $k/$half: recovery before removal"
+    fi
     # and Remove from the card gives the exact factory tree
     SUPERB_ROOT=$u.c $SH "$CARD/superb/superb.sh" remove > "$u.out" 2>&1 || echo "FAIL $name $k/$half: remove: $(tail -1 "$u.out")"
     snap "$u.c" | cmp -s - "$W/factory" || { echo "FAIL $name $k/$half: Remove left something"; snap "$u.c" | diff - "$W/factory" | head -4; }

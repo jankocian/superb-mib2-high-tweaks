@@ -26,15 +26,15 @@ with tempfile.TemporaryDirectory() as tmp:
         # Shorten just the polling interval. The test stops after one cycle.
         code = '''. "$1"
 sync() { :; }
-sleep() { [ "$1" != 1 ] || return 0; if [ -n "$polled" ]; then cat "$state"; return 1; fi; polled=yes; }
+sleep() { [ "$1" != 1 ] || return 0; return 1; }
 ''' + pre + '''
 _auto_watch
 '''
         result=sp.run(['/bin/ksh','-c',code,'test',script],env=env,capture_output=True,text=True,timeout=10)
         assert result.returncode==0,(result.stdout,result.stderr)
         assert not (ram/'superb-auto.lock').exists()
-        state=result.stdout
-        assert ['saved','save failed','waiting'][expected] in state,state
+        state=(ram/'superb-auto.state').read_text()
+        assert ['saved','save failed','USB missing'][expected] in state,state
     lock=ram/'superb-auto.lock'
     lock.mkdir()
     (lock/'pid').write_text('99999999\n')
@@ -87,13 +87,14 @@ _auto_watch
     reopen = wlcp/'bt-reopen'
 
     code = ''' . "$1"
-_auto_save() { return 2; }
+_auto_save() { saves=$((saves+1)); return 0; }
 sleep() {
     [ "$1" != 1 ] || return 0
     cycle=$((cycle + 1))
-    [ "$cycle" -le 8 ]
+    [ "$1" = 60 ] && [ "$cycle" -le 9 ]
 }
 _auto_watch
+[ "$saves" = 10 ] && [ "$cycle" = 9 ]
 '''
     sp.run(['/bin/ksh','-c',code,'test',script],env=env,check=True,timeout=10)
     assert not reopen.exists() and not (ram/'superb-auto.lock').exists()

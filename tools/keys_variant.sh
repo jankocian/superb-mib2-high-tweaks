@@ -2,7 +2,7 @@
 # Build the panel and cluster-arrow handler without wheel remapping or heating.
 set -euo pipefail
 out=${1:?use a new scratch directory}
-wheel=${2:-build/wheel-177}
+wheel=${2:-build/wheel-1710}
 nav="$wheel/nav.jar"
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -32,7 +32,7 @@ java -Xverify:all -cp "$testcp" TestButtons "$out" "$table" panel
 
 if [ -f "$nav" ]; then
     javac -nowarn -cp "$testcp" -d "$out/test" tools/java/TestClusterNav.java
-    java -Xverify:all -cp "$out/test:$out/keys.jar:$nav:build/nav/out/test:$fw" TestClusterNav "$out" "$table" panel
+    java -Xverify:all -cp "$out/test:$out/keys.jar:$nav:build/nav-1710/out/test:$fw" TestClusterNav "$out" "$table" panel
     javac --release 8 -nowarn -cp "$nav:$fw" -d "$out/helper" src/java/cpnav/EarlyBoot.java
     java -cp "$cp" EarlyClass "$out/helper/cpnav/EarlyBoot.class" "$out/EarlyBoot.class"
 else

@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
-out=${1:-build/smooth-179}
+out=${1:-build/smooth-1710}
 fw=firmware/x/lsd-k3343.jar
-cp="tools/lib/*:build/wheel-177/bin:$out/bin"
+cp="tools/lib/*:build/wheel-1710/bin:$out/bin"
 echo "079df5ae1439d6468d93da468a08a28d0bf05aae7faa160529ca03fc6e7031a3  $fw" | shasum -a 256 -c -
 mkdir "$out"
 mkdir "$out"/{stock,classes,bin}
-unzip -q "$fw" de/vw/mib/asl/internal/system/input/{AbstractInputDevice,TouchInputDeviceImpl}.class de/vw/mib/widgets/ui/AbstractWidgetUI.class -d "$out/stock"
+unzip -q "$fw" de/vw/mib/asl/internal/system/AslTargetSystemKeyPanelHandling.class de/vw/mib/asl/internal/system/input/{AbstractInputDevice,TouchInputDeviceImpl}.class de/vw/mib/widgets/ui/AbstractWidgetUI.class -d "$out/stock"
 javac --release 8 -g:none -nowarn -cp "$fw" -d "$out/bin" tools/java/SmoothClip.java
 javac -cp "$cp" -d "$out/bin" tools/java/PatchSmooth.java
 java -cp "$cp" PatchSmooth "$out/stock" "$out/bin/SmoothClip.class" "$out/classes"

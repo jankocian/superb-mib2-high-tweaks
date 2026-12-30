@@ -31,7 +31,7 @@ menu parse "$W/usb" > "$W/old.txt"
 grep -h 'value   sys' "$C/superb/superb.esd" "$C/esd/Launcher-sda0.esd" | sed 's/.*"\(.*\)"/\1/' | while read -r f a m x; do
     case $f in /mnt/app/superb/superb.sh|/net/mmx/fs/sda0/superb/superb.sh|/net/mmx/fs/usb0_0/superb/superb.sh) ;; *) echo "bad path $f"; exit 1 ;; esac
     grep -q "^        [a-z|-]*$a[a-z|-]*)" "$C/superb/superb.sh" || { echo "unknown action $a"; exit 1; }
-    case $a in export|repair|phone-first|car-first) [ "$f" = /net/mmx/fs/usb0_0/superb/superb.sh ] || { echo "$a must use USB"; exit 1; } ;; esac
+    case $a in export|capture|repair|phone-first|car-first) [ "$f" = /net/mmx/fs/usb0_0/superb/superb.sh ] || { echo "$a must use USB"; exit 1; } ;; esac
     case $a:$m in *:|on:nav|on:wheel|on:wireless|on:smooth|off:nav|off:wheel|off:wireless|off:smooth|buttons:maps|buttons:last|buttons:off|wheelmenu:bap|wheelmenu:off|shortcut:on|shortcut:off|voice:on|voice:off) ;; *) echo "bad module $m"; exit 1 ;; esac; done
 printf '#!/bin/ksh\necho "$# $1 $2" > %s/ran\n' "$W" > "$W/entry.sh"; chmod +x "$W/entry.sh"
 menu run "$W/entry.sh on nav" > /dev/null; [ "$(cat "$W/ran")" = "2 on nav" ]

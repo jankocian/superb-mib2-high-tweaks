@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 out=${1:-build/smartlink-178}
-wheel=${2:-build/wheel-177}
+wheel=${2:-build/wheel-1710}
 base=build/wireless/hmi
 fw=firmware/x/lsd-k3343.jar
 source=refs/mhi2-wireless-carplay-2.2.3/hmi/src/com/wlcp/hmi

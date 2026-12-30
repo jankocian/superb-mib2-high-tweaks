@@ -424,20 +424,25 @@ _auto_watch() {
         case "$owner" in ''|*[!0-9]*) ;; *) kill -0 "$owner" 2>/dev/null && return 0 ;; esac
         rm -rf "${lock:?}" && mkdir "$lock" || return 1
     fi
-    trap 'rm -f "$work" "$state"; rm -rf "${lock:?}"' EXIT
+    trap 'rm -f "$work"; rm -rf "${lock:?}"' EXIT
     echo "$$" > "$lock/pid" || return 1
-    while [ -s "$M/mnt/app/superb/boot" ]; do
-        sleep 30 || break
+    remaining=10
+    while [ "$remaining" -gt 0 ]; do
         [ -s "$M/mnt/app/superb/boot" ] || break
         _auto_save
-        case $? in
+        result=$?
+        case $result in
             0) message='saved to SuperbAuto' ;;
-            2) message='waiting for SUPERBMOD' ;;
+            2) message='capture ended, USB missing' ;;
             *) message='save failed, use Save logs now' ;;
         esac
         previous=
         [ ! -f "$state" ] || read previous < "$state"
         [ "$previous" = "$message" ] || echo "$message" > "$state"
+        [ "$result" = 0 ] || break
+        remaining=$((remaining - 1))
+        [ "$remaining" -gt 0 ] || { echo "capture complete in SuperbAuto" > "$state"; break; }
+        sleep 60 || break
     done
 }
 case "$0" in */diagnostics.sh) [ "$1" != watch ] || _auto_watch ;; esac

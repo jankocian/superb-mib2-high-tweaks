@@ -6,7 +6,7 @@ import re
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT / 'build' / 'Superb-1.7.9'
+KIT = ROOT / 'build' / 'Superb-1.7.10'
 MANIFESTS = ROOT / 'tools' / 'manifests'
 MANIFEST = 'CARD_SHA256.txt'
 PAGE = 'esd/Launcher-sda0.esd'
@@ -15,6 +15,8 @@ MARKER = b'SUPERBMOD 1\n'
 APPLEDOUBLE_MAGIC = b'\x00\x05\x16\x07'
 SMOOTH = 'superb/jars/smooth.jar'
 LEGACY_MANIFESTS = (
+    ('original-1.7.9.sha256', '19d968784b221123e649d3824c4963cd31d0c26f6b17bab4d89066fe375634c9',
+     MANIFESTS / 'original-1.7.9.sha256'),
     ('original-1.7.8.sha256', 'cad87ff46920f40f8ed9f9c01b04e4cd3819e1232962ae15e90b8c264de01b87',
      MANIFESTS / 'original-1.7.8.sha256'),
     ('original-1.7.7.sha256', '8fe1890ec4a5a9a8ebc0ff5d41656d91eefc654bbf30da45bac9f90ef570f682',
@@ -136,7 +138,7 @@ def update(drive, kit):
     source = kit / 'SUPERBMOD'
     after = entries(read_file(source, MANIFEST))
     if any(before.keys() | {SMOOTH} != after.keys() for before in originals.values()):
-        raise ValueError('Unexpected file set in the 1.7.9 kit')
+        raise ValueError('Unexpected file set in the 1.7.10 kit')
 
     # The USB manifest identifies the starting release until the last replacement.
     current = sha(read_file(drive, MANIFEST))
@@ -148,8 +150,8 @@ def update(drive, kit):
     changed = []
     for name in sorted(after, key=lambda n: (n == MANIFEST, n == PAGE, n)):
         data = read_file(source, name)
-        if sha(data) != after[name] or (name == VERSION and data != b'1.7.9\n'):
-            raise ValueError(f'Damaged or incorrect 1.7.9 kit: {name}')
+        if sha(data) != after[name] or (name == VERSION and data != b'1.7.10\n'):
+            raise ValueError(f'Damaged or incorrect 1.7.10 kit: {name}')
         payload[name] = data
         target = drive / name
         if name == SMOOTH and name not in before and not target.exists() and not target.is_symlink():
@@ -176,7 +178,7 @@ def update(drive, kit):
         if sha(read_file(drive, name)) != digest:
             raise ValueError(f'Verification failed: {name}')
     provision(drive)
-    print(f'SUPERBMOD 1.7.9 verified. {len(changed)} files updated. Eject using Finder.')
+    print(f'SUPERBMOD 1.7.10 verified. {len(changed)} files updated. Eject using Finder.')
 
 
 def main():

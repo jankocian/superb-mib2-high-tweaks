@@ -1,0 +1,26 @@
+--- a/src/cpnav.c
++++ b/src/cpnav.c
+@@ -364,2 +364,4 @@
+         cplog_sd("start: no thread (%d)", e);
++    else
++        pthread_detach(t);
+ }
+--- a/src/qnx.h
++++ b/src/qnx.h
+@@ -75,2 +75,3 @@
+ extern int pthread_create(pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
++extern int pthread_detach(pthread_t t);
+ extern int unlink(const char *path);
+--- a/src/stub_libc.c
++++ b/src/stub_libc.c
+@@ -4,2 +4,2 @@
+ S(memset) S(memcmp) S(strlen) S(strstr) S(strcmp) S(getenv) S(clock_gettime) S(getpid) S(mkdir) S(time)
+-S(usleep) S(pthread_create) S(unlink)
++S(usleep) S(pthread_create) S(pthread_detach) S(unlink)
+--- a/src/realdrv.c
++++ b/src/realdrv.c
+@@ -275,3 +275,3 @@
+     S("open", l_open) S("getpid", l_getpid) S("getenv", l_getenv) S("dlsym", l_dlsym) S("clock_gettime", q_clock_gettime)
+-    L(close) L(write) L(lseek64) L(mkdir) L(unlink) L(time) L(usleep) L(pthread_create)
++    L(close) L(write) L(lseek64) L(mkdir) L(unlink) L(time) L(usleep) L(pthread_create) L(pthread_detach)
+     L(memcpy) L(memset) L(snprintf) L(vsnprintf) L(strcmp) L(strstr)

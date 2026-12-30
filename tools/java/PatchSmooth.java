@@ -85,9 +85,11 @@ class PatchSmooth {
     }
 
     public static void main(String[] args) throws Exception {
-        for (String name : new String[]{BASE, INPUT + "TouchInputDeviceImpl", "de/vw/mib/widgets/ui/AbstractWidgetUI"}) {
+        String panel = "de/vw/mib/asl/internal/system/AslTargetSystemKeyPanelHandling";
+        for (String name : new String[]{panel, BASE, INPUT + "TouchInputDeviceImpl", "de/vw/mib/widgets/ui/AbstractWidgetUI"}) {
             ClassNode c = PatchWheel.read(args[0] + "/" + name + ".class");
-            if (name.equals(BASE)) listeners(c);
+            if (name.equals(panel)) PatchWheel.balanceGesture(c);
+            else if (name.equals(BASE)) listeners(c);
             else if (name.startsWith(INPUT)) touch(c);
             else clipping(c, method(PatchWheel.read(args[1]), "superbClip"));
             PatchWheel.write(c, args[2] + "/" + name + ".class");

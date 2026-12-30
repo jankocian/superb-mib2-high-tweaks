@@ -57,10 +57,6 @@ decide() {
 }
 decide 2>/dev/null
 echo "$SET $USE" > "$R"
-# No USB operations in the startup path. The collector gets no HMI descriptors.
-if [ -z "$M" ] && [ -f "$S/diagnostics.sh" ]; then
-    /bin/ksh "$S/diagnostics.sh" watch </dev/null >/dev/null 2>&1 &
-fi
 
 # Wireless CarPlay goes with this set: Bluetooth starts factory while the set does not run (at the latest from the next start
 # of Bluetooth). A crash of Bluetooth itself is handled in btstack's start script: BT_STEP for the unconfirmed start, then its guard.

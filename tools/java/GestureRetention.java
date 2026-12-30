@@ -40,11 +40,15 @@ public final class GestureRetention {
         AslTargetSystemKeyPanelHandling handler = type.cast(allocator.getMethod("allocateInstance",
             Class.class).invoke(field(allocator, "theUnsafe").get(null), type));
         System.out.println(type.getProtectionDomain().getCodeSource().getLocation());
+        // An existing consumer must still own its reference after the replay.
+        if (bundle.getService(ref) == null) throw new AssertionError();
         int before = uses.size();
         for (int i = 0; i < 100000; i++) {
             handler.updateGesture2(0, 0, 0, false, 0, 0, 0, 0, 0, 0);
         }
         System.out.println("100000 callbacks, added entries = " + (uses.size() - before));
+        if (args.length > 0 && (uses.size() - before != Integer.parseInt(args[0])
+                || !bundle.ungetService(ref))) throw new AssertionError("Unexpected retention");
         // Independent control using a fresh bundle, without modifying the handler.
         BundleInfo control = new BundleInfo(2, "control", "control");
         for (int i = 0; i < 100000; i++) {

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 W=${1:?wheel build directory}
-nav=build/nav/nav.jar
+nav=build/nav-1710/nav.jar
 fw=firmware/x/lsd-k3343.jar
 asm=tools/lib/asm-9.7.jar:tools/lib/asm-tree-9.7.jar:tools/lib/asm-analysis-9.7.jar
 source_dir=refs/mib2-carplay-cluster/cluster/overlay/src/cpnav

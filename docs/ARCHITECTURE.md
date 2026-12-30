@@ -31,7 +31,7 @@ Target: `MHI2_ER_SKG11_K3343` / MU1433 only (Skoda Superb III, MIB2 High). The 1
 | Module `wheel` | `jars/wheel.jar`, `wheelmem` | `wheelmem` runs on the second board at each start and lets the three dropped wheel codes through (RAM only, checked word by word); the jar maps shortcuts and leaves Assist native. |
 | Module `wireless` | `jars/wireless.jar`, `wlcp/` | Wireless CarPlay: `src/wireless` holds the K3343 profile and patches; the rest is chrzanowy's project 2.2.3 with its own installer `wlcp.sh`. |
 
-The boot file records feature choices. The loader chooses either wheel.jar or keys.jar, and either nav.jar or fast.jar. The arrows require the phone route provider while enabled. Wireless can run alone. Heating and the independent shortcut each activate the RCC wheel helper. Only heating loads the climate handler and driver popup changes.
+The boot file records feature choices. The loader chooses either wheel.jar or keys.jar, and either nav.jar or fast.jar. The arrows require the phone route provider while enabled. Smooth loads last. It provides the factory key handler with a balanced touch lookup when neither button jar is selected. Both button jars include the same lookup fix and take precedence over Smooth. Wireless can run alone. Heating and the independent shortcut each activate the RCC wheel helper. Only heating loads the climate handler and driver popup changes.
 
 GEM sorts menu files and stops reading on an inaccessible USB link. The persistent y_superb.esd page sorts before z_Launcher-sda0.esd. The Repair action reuses the installed page and removes the old zz_superb.esd copy. Version 1.6 classifies action results in /mnt/ota/superb.log. USB Export writes a numbered SuperbLogs folder.
 

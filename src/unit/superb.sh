@@ -293,7 +293,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9|1.7.10) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -595,7 +595,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9|1.7.10) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -792,6 +792,14 @@ main() {
         install) do_install ;;
         repair) do_repair ;;
         export) export_logs ;;
+        capture)
+            [ -s "$S/boot" ] && read installed < "$S/VERSION" && [ "$installed" = "$VERSION" ] ||
+                fail "Install $VERSION and activate a feature first."
+            usb=${SUPERB_USB_ROOT:-/net/mmx/fs/usb0_0}
+            dest="$usb/SuperbAuto"
+            _auto_target || fail "Connect SUPERBMOD in the original port."
+            /bin/ksh "$S/diagnostics.sh" watch </dev/null >/dev/null 2>&1 &
+            say "Debug requested. Check Installed status for USB logs." ;;
         phone-first) connection_mode off ;;
         car-first) connection_mode on ;;
         on|off) switch "$1" "$2" ;;
@@ -815,7 +823,7 @@ main() {
 # Keep console output live. A failure in a child action must also reach the log.
 dispatch() {
     case "$1" in
-        check|status|export) main "$@"; return $? ;;
+        check|status|export|capture) main "$@"; return $? ;;
     esac
     open_log "$@"
     if [ -n "$DIAG_CAPTURE" ]; then

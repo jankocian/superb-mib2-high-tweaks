@@ -3,8 +3,8 @@ import pathlib, subprocess, sys, tempfile, zipfile
 
 jar = pathlib.Path(sys.argv[1]).resolve()/'superb/jars/fast.jar'
 fw = pathlib.Path('firmware/x/lsd-k3343.jar').resolve()
-conf = pathlib.Path('build/nav/fw/configurationmanager.res').resolve()
-tests = pathlib.Path('build/nav/out/test').resolve()
+conf = pathlib.Path('build/nav-1710/fw/configurationmanager.res').resolve()
+tests = pathlib.Path('build/nav-1710/out/test').resolve()
 with tempfile.TemporaryDirectory() as tmp:
     root = pathlib.Path(tmp)
     old = b'/mnt/persist/superb/fast_start'

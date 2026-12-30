@@ -8,11 +8,11 @@ PIN = {  # target in superb/: (source, sha256)
     "factory/version_info.txt": (FW + "stage2/ifs/version_info.txt", None),
     "wheelmem": ("build/native/wheelmem", "37cc13af2d041cf7405390b46d9c6720a19fce16989cfcb511c44e32984fa691"),
     "sha256.awk": ("refs/mhi2-aid-carplay/installer/sd/pmcp/bin/sha256.awk", None),
-    "jars/nav.jar": ("build/wheel-177/nav.jar", "dc2bfa2912c8016a4f15fa57313af9692d828f8b52230ad94bf1ade4fb205e62"),
-    "libcpnav.so": ("build/nav/libcpnav.so", "db4f7bead37c0395bcbc0283e56334f3701549cdcdbd29f49a13a82579b97fb7"),
-    "ours/mm-ipod": ("build/nav/mm-ipod", "d37f4adcf145178933cc288144938f92288df2200bb725e218bfaee6782dac7d"),
-    "jars/wheel.jar": ("build/wheel-177/wheel.jar", "1dbc7ddaf3ce399021ee2143c2afc88369a868e438ccaee43ab3dee5409bf297"),
-    "jars/smooth.jar": ("build/smooth-179/smooth.jar", "b71e427d448a3b2913a685061a02ffb393306a7924994b81ea49a35023f4518b"),
+    "jars/nav.jar": ("build/wheel-1710/nav.jar", "dc2bfa2912c8016a4f15fa57313af9692d828f8b52230ad94bf1ade4fb205e62"),
+    "libcpnav.so": ("build/nav-1710/libcpnav.so", "b8f08e6a9e6759475f195c49d4b67f7f8f2fc638eb8f52b853b42bc561a68528"),
+    "ours/mm-ipod": ("build/nav-1710/mm-ipod", "d37f4adcf145178933cc288144938f92288df2200bb725e218bfaee6782dac7d"),
+    "jars/wheel.jar": ("build/wheel-1710/wheel.jar", "1399c845bfd8441525f23e096297477f1b72d7876daa89e6c51601e421a6f44a"),
+    "jars/smooth.jar": ("build/smooth-1710/smooth.jar", "cd06843a716df55bc1c2eee7b5f5bfa823a1d11d4e6216c9c1912569b65afb2f"),
     "jars/wireless.jar": ("build/smartlink-178/wireless.jar", "59e446cb52e2735a7674aedce39b5baaeffc1057066d5ddf56285ef75d393a12"),
 }
 WL = "build/wireless/payload"   # made by tools/build_wireless.sh; wlcp.sh carries the hashes of its own files
@@ -39,8 +39,8 @@ def files(version):
     out["ours/lsd.sh"] = patched_lsd(out["factory/lsd.sh"])
     # Alternative classpaths. Do not start wheel remapping for panel shortcuts,
     # or the whole phone navigation stack for a startup order change.
-    keys = rd("build/key-variants-177/keys.jar")
-    assert sha(keys) == "db3c869e602a79ca42f8a94456db0237d41c1f1bce7b3d0287b16d5a5d8a2de1"
+    keys = rd("build/key-variants-1710/keys.jar")
+    assert sha(keys) == "4b8c1377a6f581bb6e2f9de13056e2e3cc8e7f5a8ca99a02e44de773882c08da"
     out["jars/keys.jar"] = keys
     fast = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(out["jars/nav.jar"])) as nav, zipfile.ZipFile(fast, "w") as subset:
@@ -51,7 +51,7 @@ def files(version):
                 assert data.count(b"cpnav/FastStart") == 1
                 data = data.replace(b"cpnav/FastStart", b"cpnav/EarlyBoot")
             subset.writestr(nav.getinfo(cls), data)
-        early = rd("build/key-variants-177/EarlyBoot.class")
+        early = rd("build/key-variants-1710/EarlyBoot.class")
         assert sha(early) == "f000313599c581128114f0447081f4ebcc53e792b5224cd145f94311821cd75b"
         subset.writestr(zipfile.ZipInfo("cpnav/EarlyBoot.class"), early)
     out["jars/fast.jar"] = fast.getvalue()
@@ -69,6 +69,11 @@ def files(version):
     for j in ("nav", "wheel", "wireless", "smooth"):   # modules must be independent
         for n in zipfile.ZipFile(os.path.join(R, PIN[f"jars/{j}.jar"][0])).namelist():
             if n == "META-INF/MANIFEST.MF": continue
+            # Smooth provides the stock-key fallback. Boot puts wheel/keys first,
+            # both with the same balanced gesture lookup.
+            if j == "smooth" and n == "de/vw/mib/asl/internal/system/AslTargetSystemKeyPanelHandling.class":
+                assert seen[n] == "wheel"
+                continue
             assert seen.setdefault(n, j) == j, f"{n} is in {j} and {seen[n]}"
     for f in ("superb.sh", "boot.sh", "superb.esd", "ours/mm-ipod", "wlcp/wlcp.sh"):
         assert b"\r" not in out[f] and max(out[f]) < 128, f + " must be plain ASCII with LF"

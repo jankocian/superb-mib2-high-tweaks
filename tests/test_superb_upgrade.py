@@ -235,7 +235,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     assert (unit.ram / "superb-boot").read_text().endswith(" trial\n")
     unit.action("confirm")
 
-    # This unit already has 1.7.9. A second package with the same version
+    # This unit already has 1.7.10. A second package with the same version
     # and different contents must get its own trial and confirmation.
     second = work / "second"
     shutil.copytree(new / "superb", second / "superb")
@@ -256,7 +256,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     shutil.copytree(second / "superb", future / "superb")
     (future / "superb/VERSION").write_text("1.8\n")
     installer = future / "superb/superb.sh"
-    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.9"', b'VERSION="1.8"'))
+    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.10"', b'VERSION="1.8"'))
     manifest(future)
     unit.action("install", card=future)
     assert boot.read_text().startswith("1.8-fast.")
@@ -393,7 +393,7 @@ if __name__ == "__main__":
         sp.run(["cc", "-Wno-deprecated-declarations", "-o", gawk, "tests/gawk.c"], check=True)
         test_upgrade(work, gawk, new, old)
         test_active_trial_upgrade(work, gawk, new, old)
-        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6", "1.7.7", "1.7.8"):
+        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6", "1.7.7", "1.7.8", "1.7.9"):
             previous = Path(f"build/Superb-{version}/SUPERBMOD").resolve()
             if previous.is_dir():
                 (work / version).mkdir()
