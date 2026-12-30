@@ -114,3 +114,79 @@ The retrofit mapping predicts key 372. Its physical location remains unconfirmed
 ## 1.7.5 · Wheel icon
 
 Opening the seat popup and showing its wheel control are separate decisions. The previous callback test verified popup 569 but did not exercise the visibility rule. The heating build now runs the generated display script directly as well. Keep the vehicle’s actual availability, activation and tap checks independent. See [the K3343 display trace](MAXIDOT-RESEARCH.md) for the factory inputs and the two-byte change.
+
+## Performance audit of 1.7.9 on K3343
+
+### Touch service retention
+
+The factory key panel subscribes to DSI attribute 20 (GESTURE2). Each
+`AslTargetSystemKeyPanelHandling.updateGesture2` call with an InputManager
+reference asks the bundle for the service to decide whether to use the
+fallback touch path. K3343's `BundleInfo.getService` appends the reference to
+`servicesInUse` before resolving it. The handler never releases it.
+Repeated references keep growing the backing array for the bundle lifetime.
+
+The Mac probe invoked that method 100,000 times with a registered placeholder
+and the real K3343 registry. Factory, keys.jar and wheel.jar each added
+100,000 list entries for one service. Smooth alone loads the factory handler.
+A separate control pairing every acquisition with `ungetService` retained zero.
+This measures list entries, not distinct managers, physical taps or elapsed
+time in the car. Hardware startup and the absent-manager branch are outside
+the probe.
+
+Run from the repository root with a local converted firmware JAR and JDK.
+
+```sh
+(
+  set -e
+  d=$(mktemp -d)
+  trap 'rm -rf "$d"' EXIT
+  j=firmware/x/lsd-k3343.jar
+  javac -cp "$j" -d "$d" tools/java/GestureRetention.java
+  for overlay in smooth keys wheel; do
+    java -cp "build/Superb-1.7.9/SUPERBMOD/superb/jars/$overlay.jar:$d:$j" GestureRetention
+  done
+)
+```
+
+Prioritize a local release after the presence check. Preserve service
+availability changes and fallback coordinates. Account for all handler
+variants and class loading order. Avoid a global registry change or caching
+a stale manager. Verify that every variant returns to baseline, including
+with a second legitimate consumer. Measure actual callbacks before estimating
+memory saved per drive.
+
+### Automatic diagnostic export
+
+With an enabled stick, `_auto_save` builds the report before comparing it
+with Latest.txt. The watch loop sleeps 30 seconds between passes. Each
+wireless scan can classify 12 × 2,000 lines to keep 64 events per file.
+A Mac /bin/ksh benchmark of `_diag_wl_export` alone (median of five fresh
+processes per case) took 2.4 ms with files absent, 832 ms at 500 lines per
+file and 3.40 s at 2,000. Each synthetic file began with one RFCOMM event
+followed by unrelated 54-byte lines. These are elapsed times on the host,
+not QNX CPU percentages or evidence of dropped frames. With no enabled
+stick the target check skips the export entirely.
+
+First investigate skipping reclassification of unchanged rotated logs.
+Preserve ordering, redaction, same-size replacements, rotation and read errors.
+Do not persist raw logs or rely solely on timestamps.
+
+### Wired guidance workers
+
+The packaged libcpnav.so matches the navigation build (SHA-256 prefix
+`db4f7bead37c0395`). Its cpnav.c maybe_start creates a default joinable
+worker on eligible links. The worker exits after a bounded loop. The library
+imports pthread_create and has no join or detach path. [QNX thread lifetime](https://qnx.com/developers/docs/6.5.0SP1.update/com.qnx.doc.neutrino_lib_ref/p/pthread_create.html)
+requires one of those operations for full reclamation. Create detached
+workers in a future native build and verify repeated link cycles within
+one mm-ipod process. The wireless route uses a separate producer.
+
+### Changes to avoid without device measurements
+
+The wireless receiver stays open on detach and is reused. Review found no
+evidence of a new persistent receiver per reconnect or growing factory
+CarPlay listener counts. The route reader polls every 500 ms and closes
+its stream. Slowing it could delay the first instruction. Leave receiver
+lifetime, polling cadence and native navigation and voice services unchanged
+until device traces show a benefit.
