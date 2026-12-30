@@ -2,7 +2,7 @@
 # Superb add-on control script for MHI2_ER_SKG11_K3343 (MU1433). Every menu button calls this file with an argument.
 #   check | status                 read only
 #   install                        from the card: installs the add-on or trials an upgrade with the same selections
-#   on MODULE | off MODULE         MODULE = nav | wheel | wireless
+#   on MODULE | off MODULE         MODULE = nav | wheel | wireless | smooth
 #   confirm | retry                keep the set that runs in its trial start | allow one more trial start
 #   fast-on | fast-off             early CarPlay
 #   buttons maps|last|off          faceplate keys
@@ -35,7 +35,7 @@ LOCK="$RAM/superb.lock"
 LOGFILE="$M/mnt/ota/superb.log"
 LOG=""
 GAWK="${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}"
-MODULES="nav wheel wireless panel arrows fast shortcut voice"
+MODULES="nav wheel wireless panel arrows fast shortcut voice smooth"
 WP="$M/mnt/persist/wlcp"  # wireless CarPlay keeps its own places and has its own installer, wlcp/wlcp.sh, which replaces
 WR="$RAM/wlcp"            # the Bluetooth program btstack by a small script and keeps and verifies the factory file
 
@@ -281,13 +281,19 @@ EOF
         ours/lsd.sh ours/mm-ipod jars/nav.jar jars/wheel.jar jars/wireless.jar jars/keys.jar jars/fast.jar; do
         case "$checked" in *" $required "*) ;; *) fail "$2 MANIFEST missing $required" "Nothing was changed." ;; esac
     done
+    read package_version < "$1/VERSION"
+    case "$package_version" in
+        1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8) ;;
+        *)
+            case "$checked" in *" jars/smooth.jar "*) ;; *) fail "$2 MANIFEST missing jars/smooth.jar" "Nothing was changed." ;; esac ;;
+    esac
 }
 
 upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help."; }
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -589,7 +595,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7|1.7.8|1.7.9) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -732,6 +738,7 @@ do_status() {
             fi ;;
         *) say " Wheel Siri short press: off" ;;
     esac
+    case " $MODS " in *" smooth "*) say " Smooth UI/touch: ON" ;; *) say " Smooth UI/touch: off" ;; esac
     case " $MODS " in *" arrows "*) say "MaxiDot: Back hides, Menu shows directions." ;; esac
     if [ -n "$SET" ]; then
         if [ -s "$P/ok.$SET" ]; then say "Confirmed: yes"; else say "Confirmed: no"; fi

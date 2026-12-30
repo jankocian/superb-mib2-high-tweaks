@@ -12,7 +12,7 @@ import tempfile
 
 KSH = "/bin/ksh"
 PREVIOUS_MODULES = "nav wheel wireless panel arrows fast".split()
-MODULES = [*PREVIOUS_MODULES, "shortcut", "voice"]
+MODULES = [*PREVIOUS_MODULES, "shortcut", "voice", "smooth"]
 OLD = Path("build/Superb-1.6.2/SUPERBMOD")
 CUT = """
 mv() {
@@ -235,7 +235,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     assert (unit.ram / "superb-boot").read_text().endswith(" trial\n")
     unit.action("confirm")
 
-    # This unit already has 1.7.8. A second package with the same version
+    # This unit already has 1.7.9. A second package with the same version
     # and different contents must get its own trial and confirmation.
     second = work / "second"
     shutil.copytree(new / "superb", second / "superb")
@@ -256,7 +256,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     shutil.copytree(second / "superb", future / "superb")
     (future / "superb/VERSION").write_text("1.8\n")
     installer = future / "superb/superb.sh"
-    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.8"', b'VERSION="1.8"'))
+    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.9"', b'VERSION="1.8"'))
     manifest(future)
     unit.action("install", card=future)
     assert boot.read_text().startswith("1.8-fast.")
@@ -271,12 +271,12 @@ def test_boot_combinations(work, gawk, new):
     unit.action("install", card=new)
     calls = unit.ram / "wheelmem.calls"
     for i, flags in enumerate(itertools.product([False, True], repeat=len(MODULES))):
-        nav, wheel, wireless, panel, arrows, fast, shortcut, voice = flags
+        nav, wheel, wireless, panel, arrows, fast, shortcut, voice, smooth = flags
         names = " ".join(name for name, enabled in zip(MODULES, flags) if enabled)
         (unit.superb / "boot").write_text(f"case{i} {names}\n")
         expected = ["nav" if nav or arrows else "fast" if fast else "",
                     "wheel" if wheel else "keys" if panel or arrows or shortcut or voice else "",
-                    "wireless" if wireless else ""]
+                    "wireless" if wireless else "", "smooth" if smooth else ""]
         assert unit.start() == [jar for jar in expected if jar], flags
         if wheel or shortcut:
             assert calls.read_text().splitlines() == [f"-f rcc /net/mmx{unit.superb}/wheelmem on"], flags
@@ -365,6 +365,25 @@ def test_voice(work, gawk, new):
     assert not flag.exists() and not boot.exists()
 
 
+def test_smooth(work, gawk, new):
+    unit = Unit(work / "smooth", gawk, new)
+    unit.action("install", card=new)
+    boot = unit.superb / "boot"
+    unit.action("on", "smooth")
+    assert boot.read_text().split()[1:] == ["smooth"]
+    assert unit.start() == ["smooth"]
+    assert "Smooth UI/touch: ON" in unit.action("status")
+    unit.action("confirm")
+    unit.action("on", "nav")
+    assert boot.read_text().split()[1:] == ["nav", "smooth"]
+    assert unit.start() == ["nav", "smooth"]
+    unit.action("off", "nav")
+    assert unit.start() == ["smooth"]
+    unit.action("off", "smooth")
+    assert not boot.exists() and unit.start() == []
+    assert "Smooth UI/touch: off" in unit.action("status")
+
+
 if __name__ == "__main__":
     new = Path(sys.argv[1]).resolve()
     old = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else OLD.resolve()
@@ -374,7 +393,7 @@ if __name__ == "__main__":
         sp.run(["cc", "-Wno-deprecated-declarations", "-o", gawk, "tests/gawk.c"], check=True)
         test_upgrade(work, gawk, new, old)
         test_active_trial_upgrade(work, gawk, new, old)
-        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6", "1.7.7"):
+        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6", "1.7.7", "1.7.8"):
             previous = Path(f"build/Superb-{version}/SUPERBMOD").resolve()
             if previous.is_dir():
                 (work / version).mkdir()
@@ -383,4 +402,5 @@ if __name__ == "__main__":
         test_boot_combinations(work, gawk, new)
         test_shortcut(work, gawk, new)
         test_voice(work, gawk, new)
-    print("PASS preserve-settings upgrades, shortcut and voice controls and all 256 startup combinations")
+        test_smooth(work, gawk, new)
+    print("PASS preserve-settings upgrades, shortcut, voice and smooth controls and all 512 startup combinations")

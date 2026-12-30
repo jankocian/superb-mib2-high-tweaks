@@ -3,7 +3,7 @@ screen Superb Main
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Superb 1.7.8   |   Choose any feature"
+    label   "Superb 1.7.9   |   Choose any feature"
     poll    0
 
 script
@@ -71,6 +71,21 @@ script
 script
     value   sys 1 0x0102 "/mnt/app/superb/superb.sh off wheel"
     label   "OFF: restart after change"
+
+screen Superb_Smooth Superb_Controls
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Lighter touch and redraws. Restart after change."
+    poll    0
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh on smooth"
+    label   "Smooth: ON"
+
+script
+    value   sys 1 0x0102 "/mnt/app/superb/superb.sh off smooth"
+    label   "Smooth: OFF"
 
 screen Superb_Wheel_CarPlay Superb_Controls
 

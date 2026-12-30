@@ -89,6 +89,12 @@ The 1.7.1 reports show repeated start requests, hotspot departures and successfu
 
 Start wireless CarPlay requests the screen for a live session. It uses a numeric writer ID distinct from the JVM and a sequence number as in the [HMI protocol](https://github.com/chrzanowy/mhi2-wireless-carplay/blob/main/hmi/DESIGN.md). Without a session it requests one standard channel reopen when listening. The bridge can decline, especially if a channel is already open. No automatic reset or phone paging is added. Reports include timing between recognized wlcpd events, DHCP and client scan messages when available, and more specific reopen decisions.
 
+## 1.7.9 · Optional Smooth module
+
+A new jar changes the file set for the first time since the original USB kit. Only the pinned smooth.jar may be absent from an older verified stick. A conflicting file blocks the update. Interrupted upgrades can resume using the original manifest until the last write.
+
+An unconfirmed trial is single use. Confirm the working selection before changing another feature. Returning to a previously consumed trial otherwise starts the stock interface. The gesture and drawing checks use the K3343 classes. Recheck both before porting. See [measurements](UPGRADES.md).
+
 ## 1.7.8 · Wireless responsiveness
 
 The latest project name and release date do not identify a faster decoder. Check its receiver source, build and actual configuration. On K3343 the existing wireless base already has a separate urgent input path. Keep its full session poll independent of touch traffic. Compare fresh file bytes before reusing a parsed session. File timestamp and length alone can miss a replacement. Preserve stale and missing file handling.

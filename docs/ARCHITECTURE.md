@@ -25,6 +25,7 @@ Target: `MHI2_ER_SKG11_K3343` / MU1433 only (Skoda Superb III, MIB2 High). The 1
 | Control script | `/mnt/app/superb/superb.sh` | Every button calls this one script with an argument (`script` element, key `0x0102`, a factory feature of the menu). |
 | Start helper | `/mnt/app/superb/boot.sh` | Decides factory / trial / confirmed and prints the jar list. Runs as a separate process and answers through a file, so neither an error in it nor its background jobs can hold up the HMI. |
 | Module `nav` | `jars/nav.jar`, `libcpnav.so`, `/mnt/app/eso/bin/apps/mm-ipod` | elibosley/mib2-carplay-cluster (only the folder name in the launcher is ours): phone guidance and music to the cluster. The launcher `mm-ipod` is an added file that the unit finds before the factory program and that starts it with the library; no iPhone file is replaced. |
+| Module `smooth` | `jars/smooth.jar` | Optional K3343 input dispatch and scissor optimization. No background worker, RCC patch or shared helper. |
 | Module `voice` | `keys.jar` or `wheel.jar` | Reinterpret wheel microphone gestures at the factory key lock. Requires active CarPlay. No RCC change. |
 | Module `shortcut` | `keys.jar` or `wheel.jar`, `wheelmem` | Opt-in key 372 requests UI 0 for live CarPlay or calls the optional wireless runtime. |
 | Module `wheel` | `jars/wheel.jar`, `wheelmem` | `wheelmem` runs on the second board at each start and lets the three dropped wheel codes through (RAM only, checked word by word); the jar maps shortcuts and leaves Assist native. |

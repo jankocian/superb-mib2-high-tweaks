@@ -1,4 +1,4 @@
-# Status · Superb 1.7.8
+# Status · Superb 1.7.9
 
 1.6.2 field evidence and the changes awaiting confirmation on the Superb are recorded in [field notes](LESSONS.md).
 
@@ -7,15 +7,16 @@
 | Request | State |
 |---|---|
 | Green menu page with on/off buttons | Built. Uses the factory menu's own extension mechanism; run through K3343's own menu code. |
-| CarPlay navigation on the MaxiDot | 1.7 showed a fixed straight arrow with wireless Google Maps. 1.7.1 logs show different turns. Verify 1.7.8 rendering in the car. |
+| CarPlay navigation on the MaxiDot | 1.7 showed a fixed straight arrow with wireless Google Maps. 1.7.1 logs show different turns. Verify 1.7.9 rendering in the car. |
 | Phone music title on the cluster | Part of the same software (CarPlay and Android Auto). For CarPlay its author found that the factory already shows it. |
 | Android Auto navigation on the MaxiDot | Part of the same software; its author has not reported it for analogue dials. |
 | CarPlay earlier after a cold start | Built, off by default, needs its own trial start. Code of elibosley/mib2-carplay-cluster (`FastStart`), with a standalone start path when navigation is off. Its order test passes on K3343's own start list (2,235 checks). Nobody has run it in a car; the gain (about 22 s instead of 39 s) is its author's forecast. The only [documented in-car change of a start order](https://github.com/chrzanowy/mhi2-aid-carplay/blob/main/docs/en/14-fast-start-audit.md) moved other parts, gained 3 s and cost the factory navigation in that start. Advice: off until its author reports his trial. |
 | NAV, PHONE and MEDIA open CarPlay | Built, off by default. Idea from elibosley/mib2-carplay-cluster, own shorter code. 51 checks with K3343's own key, CarPlay state and mode handling code. Which app the iPhone opens for `maps:` and `nowplaying:` is up to iOS and was not tested. |
 | Wireless CarPlay | Built for K3343 from chrzanowy's 2.2.3 source, off by default, one-start Bluetooth wrapper test first. Tested on the computer inside K3343's own Bluetooth program (emulated). One program, `airplayd`, is still the author's compiled file. |
 | Wireless Android Auto | Not built. The unit's Android Auto program (`gal`) has only a USB connection. The one open project we found for this family (MIB STD2) uses parts that MIB2 High does not have. It would be new development, not a port. |
+| Smooth | Smooth reduces temporary objects in factory touch handling and screen clipping. It runs independently of Wireless, navigation, heating and the wheel patches. It does not change gesture timing, animation speed or the CarPlay video stream. The effect on in-car response time has not been measured. |
 | Wheel microphone | K3343 timer and event paths verified. Siri audio and microphone operation still need in-car confirmation. |
-| Wheel heating | Wheel button confirmed in the car. 1.7.8 icon visibility verified against K3343 on the host. In-car display pending. |
+| Wheel heating | Wheel button confirmed in the car. 1.7.9 icon visibility verified against K3343 on the host. In-car display pending. |
 | MaxiDot controls | Back withdraws cluster guidance. Menu republishes the current turn. Both controls confirmed on 1.7. |
 
 ## Verified here, on this computer
@@ -43,7 +44,7 @@
 
 ## Only the car can tell
 
-- Which arrows, text, lane details and exits the analogue display renders with wireless Google Maps on 1.7.8.
+- Which arrows, text, lane details and exits the analogue display renders with wireless Google Maps on 1.7.9.
 - Whether the new wheel sends exactly the codes from the article in this car.
 - Wireless: radio, Wi-Fi, picture, sound and microphone; whether arrows and music title also arrive over Wi-Fi.
 - Timing and tools on the real unit (the script tests its comparison tool there before trusting it).

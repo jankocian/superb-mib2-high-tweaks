@@ -27,6 +27,7 @@ case " $MODS " in
     *" panel "*|*" arrows "*|*" shortcut "*|*" voice "*) JARS="$JARS keys" ;;
 esac
 case " $MODS " in *" wireless "*) JARS="$JARS wireless" ;; esac
+case " $MODS " in *" smooth "*) JARS="$JARS smooth" ;; esac
 [ -n "$JARS" ] || exit 0
 USE=no
 # "CarPlay starts first" (cpnav.FastStart): a trial counts only in the start it ran in

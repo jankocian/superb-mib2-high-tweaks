@@ -20,10 +20,10 @@ class USBUpdateTest(unittest.TestCase):
         self.kit = self.root / 'kit'
         self.source = self.kit / 'SUPERBMOD'
         old = {updater.PAGE: b'old page', updater.VERSION: b'1.6\n',
-               'superb/boot.sh': b'old boot', 'superb/keep': b'keep'}
+               'superb/boot.sh': b'old boot', 'superb/jars/keep': b'keep', 'superb/keep': b'keep'}
         later = {**old, updater.VERSION: b'1.6.1\n', 'superb/boot.sh': b'later boot'}
-        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.8\n',
-               'superb/boot.sh': b'new boot'}
+        new = {**later, updater.PAGE: b'new page', updater.VERSION: b'1.7.9\n',
+               'superb/boot.sh': b'new boot', updater.SMOOTH: b'smooth'}
         self.old, self.later, self.new = map(self.with_manifest, (old, later, new))
         self.write_files(self.source, self.new)
         pins = []
@@ -99,6 +99,13 @@ class USBUpdateTest(unittest.TestCase):
         self.assert_payload({**self.new, **preserved})
         self.assertFalse((self.drive / removed).exists())
         self.assertFalse((self.drive / 'esd/._Launcher-sda0.esd').exists())
+
+    def test_unrelated_file_at_new_path_is_preserved(self):
+        files = {**self.old, updater.SMOOTH: b'unknown'}
+        self.write_files(self.drive, files)
+        with self.assertRaisesRegex(ValueError, 'Unrecognized file'):
+            self.update()
+        self.assert_payload(files)
 
     def test_modified_usb_file_blocks_all_writes(self):
         files = {**self.old, updater.PAGE: b'unknown page'}

@@ -4,6 +4,17 @@
 
 The most useful combination would be a native settings tile and a short performance report for each wireless session. Version 1.7.8 includes the 1.7.7 steering wheel voice option and the wireless changes below. The remaining proposals are independent.
 
+## Optional Smooth module in 1.7.9
+
+Superb → Superb_Controls → Superb_Smooth is off by default. It loads a separate jar on the next trial start. The wireless receiver, startup order, CPU clocks, heap and factory services are unchanged.
+
+- The factory touch dispatcher creates a HashSet iterator for each input event. Smooth records the sole listener at registration changes and sends all seven input values directly to it. Zero or multiple listeners use the original loop. Registration still checks the factory listener type.
+- Two UI scissor paths construct a translated rectangle just to calculate its overlap with another. Smooth computes that overlap directly, allocating only the result. It keeps the original per-axis empty intersection and overflow rules. Stencil clipping stays stock.
+
+The build runs the original and patched code on a Mac with escape analysis disabled to expose allocations. The single-listener dispatch went from 40 to 0 bytes per call in this fixture. The clipping fixture, including the mock graphics calls, went from 136 to 104 bytes. The two patched drawing modes reproduced the factory result across 40,000 comparisons. This measures a narrow part of the interface. It does not predict total RAM, frame rate or time from a tap to a displayed frame. Phone video decoding remains separate.
+
+Use `tools/build_smooth.sh` after building the wheel tools. The input firmware is pinned. The jar includes only three K3343 classes. No original firmware files are distributed in Git.
+
 ## Wireless changes in 1.7.8
 
 I compared the packaged 1.7.7 wireless build with [mib2h-wireless main](https://github.com/mib2h/mib2h-wireless/tree/8ebfaa3) and checked [next](https://github.com/mib2h/mib2h-wireless/tree/6198974). Its [source record](https://github.com/mib2h/mib2h-wireless/blob/8ebfaa3/menu/SOURCE.txt) identifies the same upstream receiver release, with a different digital cluster producer. The [startup settings](https://github.com/mib2h/mib2h-wireless/blob/8ebfaa3/card/cp/start.sh) already match our 30 fps target and audio/video priority overrides. Our analogue MaxiDot needs route data, not a second map video stream.
