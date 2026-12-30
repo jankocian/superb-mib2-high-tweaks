@@ -16,7 +16,7 @@ rm -f "${R:?}"
 read SET MODS < "$S/boot"
 [ -n "$SET" ] && [ -n "$MODS" ] || exit 0
 # Choose one implementation per shared class. Arrow mode needs the route
-# provider. Only heating and the wheel CarPlay shortcut need wheelmem.
+# provider. Only heating and the wheel CarPlay shortcut need wheelmem. Voice does not.
 JARS=""
 case " $MODS " in
     *" nav "*|*" arrows "*) JARS=nav ;;
@@ -24,7 +24,7 @@ case " $MODS " in
 esac
 case " $MODS " in
     *" wheel "*) JARS="$JARS wheel" ;;
-    *" panel "*|*" arrows "*|*" shortcut "*) JARS="$JARS keys" ;;
+    *" panel "*|*" arrows "*|*" shortcut "*|*" voice "*) JARS="$JARS keys" ;;
 esac
 case " $MODS " in *" wireless "*) JARS="$JARS wireless" ;; esac
 [ -n "$JARS" ] || exit 0

@@ -8,6 +8,7 @@
 #   buttons maps|last|off          faceplate keys
 #   wheelmenu bap|off              cluster arrow shortcuts
 #   shortcut on|off                wheel button opens CarPlay when it has no factory function
+#   voice on|off                   wheel voice short press requests Siri during active CarPlay
 #   export | repair                support actions from USB
 #   wheel-show                     the steering wheel buttons seen since the start
 #   wireless-test                  first step of wireless CarPlay: Bluetooth starts once with a library that only looks
@@ -22,6 +23,7 @@ FAST="$P/fast_start"       # "try|tried|finished|on|gaveup|refused LEVEL COUNT",
 BUTTONS="$P/buttons"       # what NAV opens, read by Wheel.java: 3 = CarPlay's maps, 0 = CarPlay as it was left; no file = the car's own
 WMENU="$P/wheelmenu"       # "bap" = the arrows move the cluster's CarPlay nav page (read by Wheel.java); no file = the big screen
 SHORTCUT="$P/shortcut"    # "on" = opt in to the wheel CarPlay shortcut
+VOICE="$P/voice"          # "on" = opt in to the wheel Siri short press
 # GEM stops reading at the first unreadable file. Sort before the optional
 # z_Launcher-sda0.esd USB link even with the drive unplugged.
 MENU="$M/mnt/app/eso/hmi/engdefs/y_superb.esd"
@@ -33,7 +35,7 @@ LOCK="$RAM/superb.lock"
 LOGFILE="$M/mnt/ota/superb.log"
 LOG=""
 GAWK="${SUPERB_GAWK:-/mnt/app/armle/usr/bin/gawk}"
-MODULES="nav wheel wireless panel arrows fast shortcut"
+MODULES="nav wheel wireless panel arrows fast shortcut voice"
 WP="$M/mnt/persist/wlcp"  # wireless CarPlay keeps its own places and has its own installer, wlcp/wlcp.sh, which replaces
 WR="$RAM/wlcp"            # the Bluetooth program btstack by a small script and keeps and verifies the factory file
 
@@ -144,6 +146,10 @@ apply() {
         *" shortcut "*) ;;
         *) [ ! -e "$SHORTCUT" ] || { rm -f "${SHORTCUT:?}" && sync; } || fail "shortcut preference not removed" ;;
     esac
+    case " $* " in
+        *" voice "*) ;;
+        *) [ ! -e "$VOICE" ] || { rm -f "${VOICE:?}" && sync; } || fail "voice preference not removed" ;;
+    esac
     case " $* " in *" nav "*|*" arrows "*) N=yes ;; *) N=no ;; esac
     [ $N = no ] || put "$D/ours/mm-ipod" "$APPS/mm-ipod" 755
     if [ $# -gt 0 ]; then
@@ -224,6 +230,7 @@ switch() {   # on|off MODULE
     apply $new
     case "$1 $2" in
         "on shortcut") keep "$SHORTCUT" on ;;
+        "on voice") keep "$VOICE" on ;;
         "off panel") rm -f "${BUTTONS:?}" ;;
         "off arrows") rm -f "${WMENU:?}" ;;
         "off fast") rm -f "${FAST:?}" ;;
@@ -280,7 +287,7 @@ upgrade_refused() { fail "$1" "Nothing was changed. Save logs from USB for help.
 
 check_upgrade() {
     read active < "$source/VERSION" || upgrade_refused "installed version missing"
-    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
+    case "$active" in 1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7) ;; *) upgrade_refused "unsupported active Superb version: $active" ;; esac
     verify_manifest "$source" Installed
 
     # Accept a selection written by switch or by a completed preserve-settings upgrade.
@@ -582,7 +589,7 @@ connection_mode() {
     installed; lock; current
     selftest; firmware
     read active < "$S/VERSION"
-    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6) ;; *) fail "unsupported installed version" ;; esac
+    case "$active" in 1.6|1.6.1|1.6.2|1.7|1.7.1|1.7.2|1.7.3|1.7.4|1.7.5|1.7.6|1.7.7) ;; *) fail "unsupported installed version" ;; esac
     with_wireless && [ -e "$WP/ENABLED" ] || fail "wireless is not selected"
     if [ "$1" = off ]; then
         [ -f "$WP/BT_STEP" ] && [ ! -s "$P/ok.$SET" ] || fail "only for unconfirmed wireless trials"
@@ -716,6 +723,15 @@ do_status() {
             fi ;;
         *) say " Wheel CarPlay shortcut: off" ;;
     esac
+    case " $MODS " in
+        *" voice "*)
+            if [ -f "$VOICE" ] && [ "`cat "$VOICE"`" = on ]; then
+                say " Wheel Siri short press: ON"
+            else
+                say " Wheel Siri short press: off"
+            fi ;;
+        *) say " Wheel Siri short press: off" ;;
+    esac
     case " $MODS " in *" arrows "*) say "MaxiDot: Back hides, Menu shows directions." ;; esac
     if [ -n "$SET" ]; then
         if [ -s "$P/ok.$SET" ]; then say "Confirmed: yes"; else say "Confirmed: no"; fi
@@ -780,6 +796,8 @@ main() {
         wheelmenu) do_wheelmenu "$2" ;;
         shortcut)
             case "$2" in on|off) switch "$2" shortcut ;; *) fail "unknown choice" ;; esac ;;
+        voice)
+            case "$2" in on|off) switch "$2" voice ;; *) fail "unknown choice" ;; esac ;;
         wheel-show) do_wheel_show ;;
         wireless-test) do_wireless_test ;;
         launch|reconnect) recover_wireless "$1" ;;

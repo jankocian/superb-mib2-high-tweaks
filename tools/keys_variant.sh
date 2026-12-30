@@ -2,7 +2,7 @@
 # Build the panel and cluster-arrow handler without wheel remapping or heating.
 set -euo pipefail
 out=${1:?use a new scratch directory}
-wheel=${2:-build/wheel-176}
+wheel=${2:-build/wheel-177}
 nav="$wheel/nav.jar"
 mkdir -p "$out"
 out=$(cd "$out" && pwd)

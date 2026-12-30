@@ -12,7 +12,7 @@ import tempfile
 
 KSH = "/bin/ksh"
 PREVIOUS_MODULES = "nav wheel wireless panel arrows fast".split()
-MODULES = [*PREVIOUS_MODULES, "shortcut"]
+MODULES = [*PREVIOUS_MODULES, "shortcut", "voice"]
 OLD = Path("build/Superb-1.6.2/SUPERBMOD")
 CUT = """
 mv() {
@@ -159,6 +159,7 @@ def test_upgrade(work, gawk, new, old):
     selected, *modules = boot.read_text().split()
     assert selected.startswith(f"{version}-") and selected != old_set and modules == PREVIOUS_MODULES
     assert not (unit.prefs / "shortcut").exists()
+    assert not (unit.prefs / "voice").exists()
     assert fast.read_text() == "try 2 0\n"
     assert (unit.prefs / "buttons").read_text() == "0\n"
     assert (unit.prefs / "wheelmenu").read_text() == "bap\n"
@@ -234,7 +235,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     assert (unit.ram / "superb-boot").read_text().endswith(" trial\n")
     unit.action("confirm")
 
-    # This unit already has 1.7.6. A second package with the same version
+    # This unit already has 1.7.7. A second package with the same version
     # and different contents must get its own trial and confirmation.
     second = work / "second"
     shutil.copytree(new / "superb", second / "superb")
@@ -255,7 +256,7 @@ def test_confirmed_upgrade(work, gawk, new, old):
     shutil.copytree(second / "superb", future / "superb")
     (future / "superb/VERSION").write_text("1.8\n")
     installer = future / "superb/superb.sh"
-    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.6"', b'VERSION="1.8"'))
+    installer.write_bytes(installer.read_bytes().replace(b'VERSION="1.7.7"', b'VERSION="1.8"'))
     manifest(future)
     unit.action("install", card=future)
     assert boot.read_text().startswith("1.8-fast.")
@@ -270,11 +271,11 @@ def test_boot_combinations(work, gawk, new):
     unit.action("install", card=new)
     calls = unit.ram / "wheelmem.calls"
     for i, flags in enumerate(itertools.product([False, True], repeat=len(MODULES))):
-        nav, wheel, wireless, panel, arrows, fast, shortcut = flags
+        nav, wheel, wireless, panel, arrows, fast, shortcut, voice = flags
         names = " ".join(name for name, enabled in zip(MODULES, flags) if enabled)
         (unit.superb / "boot").write_text(f"case{i} {names}\n")
         expected = ["nav" if nav or arrows else "fast" if fast else "",
-                    "wheel" if wheel else "keys" if panel or arrows or shortcut else "",
+                    "wheel" if wheel else "keys" if panel or arrows or shortcut or voice else "",
                     "wireless" if wireless else ""]
         assert unit.start() == [jar for jar in expected if jar], flags
         if wheel or shortcut:
@@ -328,6 +329,42 @@ def test_shortcut(work, gawk, new):
     assert unit.start() == []
 
 
+def test_voice(work, gawk, new):
+    unit = Unit(work / "voice", gawk, new)
+    unit.action("install", card=new)
+    flag = unit.prefs / "voice"
+    boot = unit.superb / "boot"
+    unit.action("voice", "invalid", rc=1)
+    assert not flag.exists() and not boot.exists()
+    assert "Wheel Siri short press: off" in unit.action("status")
+
+    unit.action("voice", "on")
+    assert flag.read_bytes() == b"on\n"
+    assert boot.read_text().split()[1:] == ["voice"]
+    assert unit.start() == ["keys"]
+    assert not (unit.ram / "wheelmem.calls").exists()
+    assert "Wheel Siri short press: ON" in unit.action("status")
+    unit.action("confirm")
+
+    unit.action("on", "wheel")
+    assert boot.read_text().split()[1:] == ["wheel", "voice"]
+    assert unit.start() == ["wheel"]
+    assert flag.read_bytes() == b"on\n"
+    unit.action("voice", "off")
+    assert not flag.exists()
+    assert unit.start() == ["wheel"]
+    unit.action("off", "wheel")
+    assert not boot.exists()
+
+    unit.action("voice", "on")
+    unit.action("export", card=new)
+    logs = unit.root / "usb/SuperbLogs-1"
+    assert "== action voice on" in (logs / "actions.log").read_text()
+    assert "voice: on" in (logs / "status.txt").read_text()
+    unit.action("voice", "off")
+    assert not flag.exists() and not boot.exists()
+
+
 if __name__ == "__main__":
     new = Path(sys.argv[1]).resolve()
     old = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else OLD.resolve()
@@ -337,7 +374,7 @@ if __name__ == "__main__":
         sp.run(["cc", "-Wno-deprecated-declarations", "-o", gawk, "tests/gawk.c"], check=True)
         test_upgrade(work, gawk, new, old)
         test_active_trial_upgrade(work, gawk, new, old)
-        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5"):
+        for version in ("1.7", "1.7.1", "1.7.2", "1.7.3", "1.7.4", "1.7.5", "1.7.6"):
             previous = Path(f"build/Superb-{version}/SUPERBMOD").resolve()
             if previous.is_dir():
                 (work / version).mkdir()
@@ -345,4 +382,5 @@ if __name__ == "__main__":
         test_confirmed_upgrade(work, gawk, new, old)
         test_boot_combinations(work, gawk, new)
         test_shortcut(work, gawk, new)
-    print("PASS preserve-settings upgrades, shortcut controls and all 128 startup combinations")
+        test_voice(work, gawk, new)
+    print("PASS preserve-settings upgrades, shortcut and voice controls and all 256 startup combinations")

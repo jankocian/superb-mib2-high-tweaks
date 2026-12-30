@@ -17,6 +17,11 @@ public class TestButtons {
         TestWheelKeys.seen.clear(); n++;
     }
     static void key(int k, int state) { t.updateKey2(13, k, state, 0, 1); }
+    static void timer(int id) throws Exception {
+        de.vw.mib.genericevents.EventGeneric e = new de.vw.mib.genericevents.EventGeneric();
+        e.setReceiverEventId(id);
+        t.gotEvent(e);
+    }
     static void tap(int k) { key(k, 1); key(k, 0); }
     static void held(int k, long ms) throws Exception {   // as if it went down ms ago
         key(k, 1); Field f = Class.forName("com.superb.Wheel").getDeclaredField("since"); f.setAccessible(true);
@@ -77,6 +82,51 @@ public class TestButtons {
         t.updateKey2(4, 372, 0, 0, 1);
         is("resume once", "ui0", "6100008");
         Files.delete(shortcut);
+        Path voice = Paths.get(a[0], "voice");
+        TestWheel.set("voice", voice);
+        Method send = t.getClass().getDeclaredMethod("submitHardkeyFilteredWithTouchInteractionCheck", int.class, int.class, int.class);
+        send.setAccessible(true);
+        for (int state : new int[]{1,0}) send.invoke(t,4,50,state);
+        is("stock wheel voice", "352","353");
+        Files.write(voice, "on\n".getBytes());
+        for (int state : new int[]{1,0}) send.invoke(t,4,50,state);
+        is("tap Siri", "352","349","350");
+        for (int state : new int[]{1,3,100}) send.invoke(t,4,50,state);
+        is("hold Columbus", "352","353");
+        for (int state : new int[]{1,3,4,100}) send.invoke(t,4,50,state);
+        is("longer hold Columbus", "352","353");
+        for (int state : new int[]{1,0}) send.invoke(t,13,50,state);
+        is("panel voice unchanged", "352","353");
+        send.invoke(t,4,50,1);
+        p.setConnectionState(2);
+        send.invoke(t,4,50,0);
+        is("phone dropped", "352","353");
+        for (int state : new int[]{1,3,100}) send.invoke(t,4,50,state);
+        is("disconnected hold unchanged", "352","349","350");
+        p.setConnectionState(3);
+        // Deliver the timer events K3343 schedules for a physical wheel press.
+        int holdTimer = 4 * 256 + 50;
+        t.updateKey2(4,50,1,0,1);
+        t.updateKey2(4,50,0,0,1);
+        is("waiting for multipress", "352");
+        timer(100300);
+        is("tap timeout requests Siri", "349","350");
+        t.updateKey2(4,50,1,0,1);
+        timer(100300);
+        timer(holdTimer);
+        t.updateKey2(4,50,0,0,1);
+        is("hold timer gives Columbus", "352","353");
+        t.updateKey2(4,50,1,0,1);
+        t.updateKey2(4,50,0,0,1);
+        timer(100300);
+        is("tap after hold", "352","349","350");
+        t.updateKey2(4,50,1,0,1);
+        t.updateKey2(4,50,0,0,1);
+        t.updateKey2(4,50,2,0,1);
+        t.updateKey2(4,50,0,0,1);
+        timer(100300);
+        is("factory double press", "352","351");
+        Files.delete(voice);
         for (int[] k : new int[][]{{15, 282, 281}, {78, 320, 319}, {6, 303, 304}}) { tap(k[0]); is("other buttons", "" + k[1], "" + k[2]); }
         // the phone answers a request by taking the screen: the factory's own code then shows CarPlay
         CarPlayModeHandling modes = (CarPlayModeHandling) TestWheelKeys.un.allocateInstance(CarPlayModeHandling.class); TestWheelKeys.fill(modes);

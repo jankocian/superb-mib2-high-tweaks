@@ -4,6 +4,7 @@ import de.vw.mib.asl.api.carplay.ASLCarPlayFactory;
 import de.vw.mib.asl.internal.carplay.common.CarPlayGlobalProperies;
 import de.vw.mib.asl.internal.carplay.target.HsmTarget;
 import de.vw.mib.asl.internal.system.AslTargetSystemKeyPanelHandling;
+import de.vw.mib.asl.internal.system.keypanel.lock.KeyLockService;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -54,6 +55,30 @@ public final class Wheel {
     }
 
     /** True = handled here, the factory code must not see the key. Never throws. */
+    static String voice = "/mnt/persist/superb/voice";
+    private static boolean swapVoice;
+
+    // After K3343 classifies the gesture. Keep the original down, touch filter,
+    // multipress detection and key lock. Only the wheel uses keyboard 4.
+    public static boolean voice(KeyLockService lock, int keyboard, int key, int state) {
+        if (key != 50 || keyboard != 4) return false;
+        if (state == 1) {
+            swapVoice = enabled(voice, "on") && carplayActive();
+            return false;
+        }
+        if (!swapVoice) return false;
+        if (state == 3 || state == 4) return true; // hold and ultra-hold thresholds
+        swapVoice = false;
+        if (state == 100) {
+            lock.processKeyEvent(4, 50, 0); // held, send normal Columbus release
+            return true;
+        }
+        if (state != 0 || !carplayActive()) return false;
+        lock.processKeyEvent(4, 50, 3);     // request factory CarPlay speech
+        lock.processKeyEvent(4, 50, 100);   // release the Siri button
+        return true;
+    }
+
     public static boolean key(AslTargetSystemKeyPanelHandling t, int keyboard, int key, int state) {
         if (keyboard == PANEL && (key == NAV || key == PHONE || key == MEDIA)) return !passOn && panel(t, key, state);
         if (keyboard != 4) return false;

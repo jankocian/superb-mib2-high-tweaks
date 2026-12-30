@@ -20,10 +20,37 @@ public class PatchWheel {
         p.add(go);
         m.instructions.insert(p);
         Guard.wrapCall(c.name, m, call, Guard.popArgsReturnZero(call.desc));   // missing or broken helper = factory behaviour
+        voice(c);
         Guard.checkAllGuarded(c, "com/superb/");
         write(c, a[1]);
         write(read(a[2]), a[3]);
         if (a.length == 6) climate(a[4], a[5]);
+    }
+
+    static void voice(ClassNode c) throws Exception {
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("submitHardkeyFilteredWithTouchInteractionCheck") || !m.desc.equals("(III)V")) continue;
+            for (AbstractInsnNode n : m.instructions) {
+                if (!(n instanceof FieldInsnNode) || !((FieldInsnNode) n).name.equals("keyLockService")) continue;
+                FieldInsnNode field = (FieldInsnNode) n;
+                AbstractInsnNode load = field.getPrevious();
+                if (load.getOpcode() != Opcodes.ALOAD || ((VarInsnNode) load).var != 0) break;
+                InsnList p = new InsnList();
+                p.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                p.add(new FieldInsnNode(Opcodes.GETFIELD, c.name, field.name, field.desc));
+                for (int i = 1; i <= 3; i++) p.add(new VarInsnNode(Opcodes.ILOAD, i));
+                MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, "com/superb/Wheel", "voice", "(" + field.desc + "III)Z", false);
+                p.add(call);
+                LabelNode original = new LabelNode();
+                p.add(new JumpInsnNode(Opcodes.IFEQ, original));
+                p.add(new InsnNode(Opcodes.RETURN));
+                p.add(original);
+                m.instructions.insertBefore(load, p);
+                Guard.wrapCall(c.name, m, call, Guard.popArgsReturnZero(call.desc));
+                return;
+            }
+        }
+        throw new IllegalStateException("K3343 key lock missing");
     }
 
     // Only the heating variant includes this class. Use the same gated popup as

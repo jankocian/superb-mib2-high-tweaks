@@ -44,9 +44,9 @@ diag_say() {
 open_log() {
     DIAG_ACTION=$1
     DIAG_CAPTURE=
-    case "$DIAG_ACTION" in launch|reconnect|phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|shortcut|wireless-test|remove) ;; *) return 0 ;; esac
+    case "$DIAG_ACTION" in launch|reconnect|phone-first|car-first|repair|install|on|off|confirm|retry|fast-on|fast-off|buttons|wheelmenu|shortcut|voice|wireless-test|remove) ;; *) return 0 ;; esac
     case "$DIAG_ACTION $2" in
-        "on nav"|"off nav"|"on wheel"|"off wheel"|"on wireless"|"off wireless"|"buttons maps"|"buttons last"|"buttons off"|"wheelmenu bap"|"wheelmenu off"|"shortcut on"|"shortcut off"|"on shortcut"|"off shortcut") DIAG_ACTION="$DIAG_ACTION $2" ;;
+        "on nav"|"off nav"|"on wheel"|"off wheel"|"on wireless"|"off wireless"|"buttons maps"|"buttons last"|"buttons off"|"wheelmenu bap"|"wheelmenu off"|"shortcut on"|"shortcut off"|"on shortcut"|"off shortcut"|"voice on"|"voice off"|"on voice"|"off voice") DIAG_ACTION="$DIAG_ACTION $2" ;;
     esac
     _diag_append "== action $DIAG_ACTION"
     # Only RAM; if unavailable, run normally without stderr capture.
@@ -238,7 +238,7 @@ _diag_actions() {
         # Reclassify on export, including logs from older builds.
         while IFS= read -r _diag_text || [ -n "$_diag_text" ]; do
             case "$_diag_text" in
-                '== action launch'|'== action reconnect'|'== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action shortcut on'|'== action shortcut off'|'== action on shortcut'|'== action off shortcut'|'== action shortcut'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
+                '== action launch'|'== action reconnect'|'== action phone-first'|'== action car-first'|'== action repair'|'== action on nav'|'== action off nav'|'== action on wheel'|'== action off wheel'|'== action on wireless'|'== action off wireless'|'== action buttons maps'|'== action buttons last'|'== action buttons off'|'== action wheelmenu bap'|'== action wheelmenu off'|'== action shortcut on'|'== action shortcut off'|'== action on shortcut'|'== action off shortcut'|'== action shortcut'|'== action voice on'|'== action voice off'|'== action on voice'|'== action off voice'|'== action voice'|'== action install'|'== action on'|'== action off'|'== action confirm'|'== action retry'|'== action fast-on'|'== action fast-off'|'== action buttons'|'== action wheelmenu'|'== action wireless-test'|'== action remove') echo "$_diag_text" ;;
                 'exit '*) _diag_code=${_diag_text#exit }; case "$_diag_code" in ''|*[!0-9]*) : ;; *) echo "$_diag_text" ;; esac ;;
                 'stderr: storage full'|'stderr: permission denied'|'stderr: read only filesystem'|'stderr: input/output error'|'stderr: required file or command missing'|'STOPPED: firmware mismatch'|'STOPPED: card file damaged'|'STOPPED: copy failed'|'STOPPED: app storage unavailable'|'STOPPED: prerequisite failed'|'STOPPED: action refused or failed'|'OK: installed'|'OK: screen requested'|'OK: receiver reset') echo "$_diag_text" ;;
                 *) _diag_line "$_diag_text" ;;
@@ -308,7 +308,7 @@ _diag_status() {
         case "$_diag_version" in ''|*[!A-Za-z0-9._-]*) echo 'Version: unknown' ;; *) if [ ${#_diag_version} -le 32 ]; then echo "Version: $_diag_version"; else echo 'Version: unknown'; fi ;; esac
         echo "Menu y_superb.esd: `_diag_present "${M:-}/mnt/app/eso/hmi/engdefs/y_superb.esd"`"
         echo "Menu zz_superb.esd: `_diag_present "${M:-}/mnt/app/eso/hmi/engdefs/zz_superb.esd"`"
-        for _diag_feature in nav wheel wireless panel arrows fast shortcut; do
+        for _diag_feature in nav wheel wireless panel arrows fast shortcut voice; do
             echo "$_diag_feature: `_diag_choice "${M:-}/mnt/app/superb/boot" "$_diag_feature"`"
         done
         for _flag in bt-pending bt-off bt-probe-ok bt-count; do

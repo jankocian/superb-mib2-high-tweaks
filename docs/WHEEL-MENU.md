@@ -1,8 +1,9 @@
-# MaxiDot directions and wheel heating in 1.7.6
+# MaxiDot directions and wheel heating in 1.7.7
 
 Keep your selected features when upgrading from 1.6.2 or any previous 1.7 release. The switches have separate jobs in **Superb → Superb_Controls**.
 
 - **Superb_MaxiDot** controls CarPlay directions on the instrument display. During guidance press **Back** to hide directions, then **Menu/OK** to show the current turn. Your route continues. Neither button requests a change on the centre screen.
+- **Superb_Wheel_Siri** Choose Wheel Siri short press ON and restart. With wired or wireless CarPlay active, tap the steering wheel microphone once for Siri. Columbus waits about half a second from button down to distinguish a double press. For built-in voice control, hold for about one second and release. The dashboard key, double press and operation without CarPlay stay factory. Confirm a good trial. To undo, select OFF and restart.
 - **Superb_Wheel_CarPlay** Leave this OFF unless the spare key has no factory function. With heating already enabled, press the spare key while parked and check Superb_Recovery → Show pressed wheel buttons for Travel Assist (0x74). If the code differs or the key operates driving assistance, leave it OFF. Select ON, restart and press once to bring active CarPlay to the front. With Wireless ON the same key can request a connection. Confirm the trial after checking it. Pressing again stays in CarPlay.
 - **Superb_Heating** Leave Superb_Heating OFF on cars without a heated wheel. Only this switch adds the wheel icon to the driver’s seat popup. It handles the heat key on a compatible heated wheel. The add-on assigns no navigation shortcut to the limiter or Travel Assist key.
 - **Superb_NAV_PHONE_MEDIA** applies only to the physical buttons on Columbus. Leave it on factory actions to keep the original behaviour.

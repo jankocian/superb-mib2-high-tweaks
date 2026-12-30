@@ -14,14 +14,15 @@ dials, switched on and off from the unit's own green engineering menu:
 | **Wireless CarPlay** | CarPlay over the Columbus hotspot | Connected in the car. Automatic reconnection is intermittent. Opening SmartLink requests a connection when available. No extra timer. |
 | **NAV, PHONE, MEDIA open CarPlay** | While an iPhone is connected, the unit's own buttons open its maps, phone and the app that is playing; held for 2 seconds they are the car's own | Finished, desk-tested. **Not yet tried in any car.** |
 | **CarPlay starts first** (experiment) | After a cold start CarPlay comes before navigation and voice control. Its author expects about 22 s instead of 39 s for the cable | **Leave it off for now:** nobody has tried it in a car, not even its author |
-| **Wheel heating** | Heated wheel button where wired and coded | 1.7.6 shows the factory wheel icon in the driver’s seat popup when wheel heating is available. |
+| **Wheel microphone** | Tap for Siri, hold for Columbus during CarPlay | Optional. K3343 events checked. In-car confirmation pending. |
+| **Wheel heating** | Heated wheel button where wired and coded | 1.7.7 shows the factory wheel icon in the driver’s seat popup when wheel heating is available. |
 | **MaxiDot controls** | Back hides guidance. Menu shows the current turn | [How it works](docs/WHEEL-MENU.md). Back and Menu confirmed in the Superb on 1.7. |
 | Wireless Android Auto | – | **Not included**, see [Limits](#limits) |
 
 Every feature is off on a fresh install and can be switched on and off on its own.
 
 > [!WARNING]
-> This changes software in your car. 1.7.6 still needs in-car confirmation. It is made for one exact
+> This changes software in your car. 1.7.7 still needs in-car confirmation. It is made for one exact
 > firmware and refuses every other. You use it at your own risk; have a backup first. Try things out while parked.
 
 ## Contents
@@ -60,6 +61,7 @@ Two things around the wheel are retrofits of their own, which software in the in
 
 - **Heated wheel.** The heating button only works in a car whose wheel heater is wired and coded. See the
   [wirer.sk guide](https://wirer.sk/o3_volant22-vyhrev/2/) (Slovak) and this [Škoda forum thread](https://forum.skodahome.cz/topic/137138-vyh%C5%99%C3%ADvan%C3%BD-volant/page/5/) (Czech).
+- **Tap the wheel microphone for Siri.** Superb → Superb_Controls → Superb_Wheel_Siri. Choose Wheel Siri short press ON and restart. With wired or wireless CarPlay active, tap the steering wheel microphone once for Siri. Columbus waits about half a second from button down to distinguish a double press. For built-in voice control, hold for about one second and release. The dashboard key, double press and operation without CarPlay stay factory. Confirm a good trial. To undo, select OFF and restart.
 - **Wheel CarPlay shortcut.** Superb_Controls → Superb_Wheel_CarPlay is off by default. Leave this OFF unless the spare key has no factory function. With heating already enabled, press the spare key while parked and check Superb_Recovery → Show pressed wheel buttons for Travel Assist (0x74). If the code differs or the key operates driving assistance, leave it OFF. Select ON, restart and press once to bring active CarPlay to the front. With Wireless ON the same key can request a connection. Confirm the trial after checking it. Pressing again stays in CarPlay. Leave Superb_Heating OFF on cars without a heated wheel. Only this switch adds the wheel icon to the driver’s seat popup.
 
 Before you change any coding with a diagnostic tool, save an auto-scan and the long coding of 5F, 16 and 17.
@@ -81,7 +83,7 @@ Only this stick goes through Software Update. Verify M.I.B. opens and complete t
 **4 GB · SUPERBMOD** Use the [build steps](#build-it-yourself) below and the [interactive checklist](docs/superb-checklist.html).
 
 Keep backups from M.I.B. before installing any features. With the 4 GB add-on stick connected, open **Superb_Card_USB**.
-Running 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.6. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
+Running 1.7.6, 1.7.5, 1.7.4, 1.7.3, 1.7.2, 1.7.1, 1.7 or 1.6.2? Leave your settings on. While parked, unplug the phone and insert SUPERBMOD. In the green menu choose Superb_Card_USB → 3. Install / upgrade 1.7.7. Wait for OK, exit, safely eject USB and restart Columbus once. Check the selected features as soon as Columbus starts. Allow 90 seconds of stable Bluetooth before confirming a wireless trial. If Installed status shows TRIAL and everything works, choose Superb → Confirm after a good trial restart once before powering off. This saves the whole selection. Skip the individual activation steps.
 
 ## Wireless start
 
@@ -89,7 +91,7 @@ With USB disconnected, open **Superb → Start wireless CarPlay**. An existing s
 
 ## Collecting logs
 
-With 1.7.6 installed and at least one feature selected after restart, use the marked SUPERBMOD stick in the original port. Allow a minute for the latest changes and eject safely. See [automatic collection](docs/IN-CAR.md#collect-logs-without-pressing-buttons) for the manual fallback. The kit contains 41 package files plus the marker. Removing SuperbAuto/ENABLE.txt on the Mac disables automatic writes to that stick.
+With 1.7.7 installed and at least one feature selected after restart, use the marked SUPERBMOD stick in the original port. Allow a minute for the latest changes and eject safely. See [automatic collection](docs/IN-CAR.md#collect-logs-without-pressing-buttons) for the manual fallback. The kit contains 41 package files plus the marker. Removing SuperbAuto/ENABLE.txt on the Mac disables automatic writes to that stick.
 
 ## Using it
 
@@ -183,12 +185,12 @@ tools/prepare.sh firmware /path/to/archive.7z  # the needed factory files, each 
 docker build -t mibdev refs/mib2-carplay-cluster/docker
 
 tools/build_nav.sh build/nav                   # each one also runs its tests
-tools/build_wheel.sh build/wheel-176
+tools/build_wheel.sh build/wheel-177
 tools/build_native.sh
 tools/build_wireless.sh build/wireless
-bash tools/keys_variant.sh build/key-variants-176
+bash tools/keys_variant.sh build/key-variants-177
 tools/build_smartlink.sh
-python3 -IB tools/superb_usb.py --stage build/Superb-1.7.6/SUPERBMOD
+python3 -IB tools/superb_usb.py --stage build/Superb-1.7.7/SUPERBMOD
 ```
 
 For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` on macOS after staging. It verifies the old release against the published manifests, preserves numbered reports and adds the automatic logging marker. Verify the drive with `python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD` and eject safely.
@@ -196,25 +198,25 @@ For an existing supported SUPERBMOD stick, run `tools/Update-SUPERBMOD.command` 
 For a new stick, copy to a separate empty primary FAT32 volume named SUPERBMOD. Stop on any mismatch and check the source versions.
 
 ```sh
-COPYFILE_DISABLE=1 cp -R build/Superb-1.7.6/SUPERBMOD/. /Volumes/SUPERBMOD/
+COPYFILE_DISABLE=1 cp -R build/Superb-1.7.7/SUPERBMOD/. /Volumes/SUPERBMOD/
 python3 -IB tools/superb_usb.py /Volumes/SUPERBMOD
 ```
 
 Eject safely after all 41 files verify. Run these checks on the host when changing the package.
 
 ```sh
-python3 -IB tests/test_superb_upgrade.py build/Superb-1.7.6/SUPERBMOD
+python3 -IB tests/test_superb_upgrade.py build/Superb-1.7.7/SUPERBMOD
 python3 -IB tests/test_diagnostics.py
 python3 -IB tests/test_auto_logs.py
 python3 -IB tests/test_usb_update.py
-python3 -IB tests/test_pairing.py build/Superb-1.7.6/SUPERBMOD
-python3 -IB tests/test_reconnect.py build/Superb-1.7.6/SUPERBMOD
-python3 -IB tests/test_fast_only.py build/Superb-1.7.6/SUPERBMOD
+python3 -IB tests/test_pairing.py build/Superb-1.7.7/SUPERBMOD
+python3 -IB tests/test_reconnect.py build/Superb-1.7.7/SUPERBMOD
+python3 -IB tests/test_fast_only.py build/Superb-1.7.7/SUPERBMOD
 ```
 
 ```sh
-tests/test_menu.sh build/Superb-1.7.6/SUPERBMOD                  # our pages in the unit's own menu program
-for t in logic wireless start power; do tests/test_unit.sh build/Superb-1.7.6/SUPERBMOD ksh $t; done    # the scripts on a simulated unit
+tests/test_menu.sh build/Superb-1.7.7/SUPERBMOD                  # our pages in the unit's own menu program
+for t in logic wireless start power; do tests/test_unit.sh build/Superb-1.7.7/SUPERBMOD ksh $t; done    # the scripts on a simulated unit
 tests/test_wheelmem.sh                         # the key table on a real QNX 6.5 in an emulator
 docker build -t superb-armemu tests/armemu && tests/test_bthook.sh build/wireless/lib # inside the real Bluetooth program
 ```
@@ -257,3 +259,5 @@ Not in this repository, on purpose: firmware, anything extracted from it, and th
 > Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)
 
 This project has no connection to Škoda, Volkswagen, Harman, Apple or Google. Names are used only to say what it works with.
+
+See the [December 2026 project survey](docs/UPGRADES.md) for performance and interface recommendations.
